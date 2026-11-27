@@ -4235,12 +4235,12 @@ namespace Werewolf_Node
 
                 foreach (var player in Players)
                 {
-                    player.Won = player.Team == team;
+                    player.Won = !player.IsDead && !player.Fled && player.Team == team && team != ITeam.NoOne;
                     GetDBGamePlayer(player, db).Won = player.Won;
                 }
                 game.Winner = team.ToString();
-                msg = tannerLynched ? "Làng đã xử Kẻ cầu án. Toàn bộ phe Người Xấu thắng ngay." : team == ITeam.Village ? "Cả làng đã loại hết Người Xấu."
-                    : team == ITeam.Wolf ? "Người Xấu đã giành quyền kiểm soát làng." : "Không còn người sống.";
+                msg = tannerLynched ? "Chưa tày đâu, hihihihihi." : team == ITeam.Village ? "Toàn bộ đàn Sói đã lên nồi rượu mận. Từ mai thèm thì mua thịt lợn về nấu giả cầy, Sói hết hàng rồi."
+                    : team == ITeam.Wolf ? "Đóng cửa thả chó? Chó xé tan làng rồi còn đâu mà thả. Xin cái tuổi." : "Không còn người sống.";
                 db.SaveChanges();
                 var resultCaption = msg;
                 switch (DbGroup.ShowRolesEnd)
@@ -4249,7 +4249,7 @@ namespace Werewolf_Node
                         msg = $"{GetLocaleString("PlayersAlive")}: {Players.Count(x => !x.IsDead)} / {Players.Count}\n" + Players.OrderBy(x => x.TimeDied).Aggregate(msg, (current, p) => current + $"\n{p.GetName()}");
                         break;
                     case "All":
-                        msg = $"{GetLocaleString("PlayersAlive")}: {Players.Count(x => !x.IsDead)} / {Players.Count}\n" + Players.OrderBy(x => x.TimeDied).Aggregate("", (current, p) => current + ($"{p.GetName()}: {(p.IsDead ? (p.Fled ? GetLocaleString("RanAway") : GetLocaleString("Dead")) : GetLocaleString("Alive")) + " - " + GetDescription(p.PlayerRole) + (p.InLove ? "❤️" : "")} {(p.Won ? GetLocaleString("Won") : GetLocaleString("Lost"))}\n"));
+                        msg = $"{GetLocaleString("PlayersAlive")}: {Players.Count(x => !x.IsDead)} / {Players.Count}\n" + Players.OrderBy(x => x.TimeDied).Aggregate("", (current, p) => current + ($"{p.GetName()}: {(p.IsDead ? (p.Fled ? GetLocaleString("RanAway") : GetLocaleString("Dead")) : GetLocaleString("Alive")) + " - " + GetDescription(p.PlayerRole) + (p.InLove ? "❤️" : "")}{(p.IsDead || p.Fled ? "" : " " + GetLocaleString(p.Won ? "Won" : "Lost"))}\n"));
                         break;
                     default:
                         msg = GetLocaleString("RemainingPlayersEnd") + Environment.NewLine;

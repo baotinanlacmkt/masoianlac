@@ -1,4 +1,4 @@
-# Ma Sói Hội Bạn trên host online
+# Ma Sói trên host online
 Chạy một tiến trình bot liên tục. Người chơi chỉ mở Telegram. Bot chủ động kết nối Telegram bằng long polling, không cần tên miền, webhook hoặc cổng vào công khai.
 
 ## Railway (qua trình duyệt)
@@ -33,3 +33,15 @@ Khi kết ván, bot gửi ảnh kết quả cùng nút Chơi ván nữa, sau đ�
 
 ## Hướng dẫn cho người mới
 Gõ /luat trong nhóm hoặc trong tin riêng với Quản trò. Nút Cách chơi ở sảnh mở cùng hướng dẫn, gồm cách vào ván, mục tiêu từng phe, cách dùng kỹ năng, thảo luận và bỏ phiếu.
+
+## Ảnh diễn biến trong ván
+Bản tin sáng dùng hai ảnh bình minh tùy có người bị loại hay không. Ảnh khi có người bị loại dùng chung cho mọi nguyên nhân để giữ kín manh mối. Một số sự kiện công khai như xử án, nổ súng, người yêu chết theo và một số kỹ năng cũng có ảnh. Thông báo riêng về Sói tấn công, phóng hỏa, Sát nhân và các kết quả kỹ năng chính có ảnh kèm. Khi gửi ảnh lỗi, Quản trò thử gửi lại nội dung dạng chữ.
+
+Khi cập nhật từ v4, tải lên thư mục src, thư mục media (bao gồm media/events) và tệp MaSoi.csproj tại gốc repo. Nếu cập nhật từ bản cũ hơn, dùng cả các tệp của gói này cần cho bản cài hiện tại.
+
+
+## Luật hai phe
+Người chơi được tính thắng nếu còn sống và thuộc phe thắng khi kết ván. Các kỹ năng gốc có thể đổi vai hoặc đổi phe. Nếu làng bỏ phiếu xử Kẻ cầu án, Người Xấu thắng ngay.
+
+## Bản v9
+Cương Thi thay Hội viên bí mật, Người hùng cảm tử thay Thợ săn Hội kín. Cập nhật cả src và media/roles cùng các sổ vai đi kèm.
