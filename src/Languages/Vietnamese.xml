@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version='1.0' encoding='UTF-8'?>
 <strings>
   <language name="Tiếng Việt" base="Tiếng Việt" variant="Normal" owner="VozBa Con Sói" code="vi" isDefault="true"/>
   <string key="NotInGame" deprecated="true">
@@ -157,37 +157,117 @@
     <value> và </value>
   </string>
   <string key="RoleInfoCursed">
-    <value>Người trúng lời nguyền • Bạn bắt đầu ở phe Dân. Nếu bị đàn Sói chọn làm mồi, bạn hóa Sói.</value></string>
+    <value>&lt;b&gt;Kẻ mang lời nguyền · Phe Dân, có thể chuyển sang Sói&lt;/b&gt;
+&lt;i&gt;Bạn sống giữa làng như bao người, cho đến khi nanh Sói đánh thức điều đang ngủ trong máu.&lt;/i&gt;
+
+Bạn bắt đầu ở phe Dân. Khi đàn Sói tấn công và lời nguyền được xử lý, bạn hóa thành Ma Sói thay vì bị ăn. Từ đó bạn thắng cùng phe Sói và nhận thông tin về đàn.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoDetective">
-    <value>Thám tử • Ban ngày, chọn một người để điều tra vai. Mỗi lần điều tra có 40% khả năng đàn Sói phát hiện bạn.</value></string>
+    <value>&lt;b&gt;Thám tử · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn lần theo dấu vết giữa ban ngày, khi mọi người còn mải nhìn nhau mà đoán.&lt;/i&gt;
+
+Ban ngày, chọn một người để điều tra. Bot trả về vai của mục tiêu trong tin riêng. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoDrunk">
-    <value>Bợm rượu • Nếu đàn Sói ăn bạn, chúng say và bỏ lỡ lượt tấn công kế tiếp.</value></string>
+    <value>&lt;b&gt;Bợm rượu · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn có thể khiến cả một đàn Sói phải trả giá cho bữa ăn của chúng.&lt;/i&gt;
+
+Nếu đàn Sói ăn bạn, những Sói tham gia bị say và lỡ cuộc săn kế tiếp. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoGuardianAngel">
-    <value>Người hộ mệnh • Mỗi đêm, chọn một người để bảo vệ. Nếu chọn trúng Sói, bạn có 50% khả năng mất mạng.</value></string>
+    <value>&lt;b&gt;Người hộ mệnh · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn chọn đứng trước cửa một nhà, mong bình minh còn gọi được tên người bên trong.&lt;/i&gt;
+
+Mỗi đêm, chọn một người để bảo vệ. Kỹ năng có thể chặn Sói, Sát nhân đơn độc, đóng băng hoặc lửa trong những tình huống được xử lý tương ứng. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoGunner">
-    <value>Xạ thủ • Bạn có hai viên đạn cho cả ván. Ban ngày bạn có thể bắn một người. Tiếng súng sẽ làm lộ thân phận của bạn.</value></string>
+    <value>&lt;b&gt;Xạ thủ · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn giữ hai viên đạn, và mỗi viên đều có thể đổi hướng cả cuộc chơi.&lt;/i&gt;
+
+Bạn có hai viên đạn cho cả ván. Ban ngày, chọn một người để bắn hoặc bỏ qua. Nổ súng làm lộ thân phận. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoHarlot">
-    <value>Khách thăm đêm • Mỗi đêm, bạn có thể ghé một nhà. Sói đến nhà bạn sẽ vồ hụt nếu bạn đi vắng. Ghé nhà Sói hoặc nhà nạn nhân bị Sói ăn khiến bạn mất mạng.</value></string>
+    <value>&lt;b&gt;Khách đêm · Phe Dân&lt;/b&gt;
+&lt;i&gt;Đêm xuống, bạn lại gõ cửa một nhà khác. Có khi chuyến ghé thăm cứu bạn, có khi chính nó mang tai họa về.&lt;/i&gt;
+
+Mỗi đêm, chọn một người để ghé thăm hoặc ở nhà nếu lượt cho phép. Khi đi vắng, bạn có thể tránh cuộc săn của Sói nhắm vào nhà mình. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoTraitor">
-    <value>Kẻ phản bội • Bạn sống như Dân làng cho tới khi đàn Sói bị diệt hết. Khi ấy bạn hóa Sói. Tiên tri có thể soi bạn ra Sói.</value></string>
+    <value>&lt;b&gt;Kẻ phản bội · Khởi đầu mang thuộc tính phe Dân, có thể hóa Sói&lt;/b&gt;
+&lt;i&gt;Bạn vẫn đứng giữa làng, nhưng một đàn Sói tàn lụi có thể gọi dậy thân phận khác trong bạn.&lt;/i&gt;
+
+Khi hết Sói săn mồi và điều kiện chuyển vai được đáp ứng, bạn trở thành Ma Sói để tiếp tục cuộc săn. Trước khi chuyển, mã nguồn gắn bạn với phe Dân. Sau khi chuyển, bạn theo phe Sói.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoWolf">
-    <value>Ma Sói • Ban đêm cùng đàn chọn người để tấn công. Ban ngày hãy giữ kín thân phận và thuyết phục cả làng.</value></string>
+    <value>&lt;b&gt;Ma Sói · Phe Sói&lt;/b&gt;
+&lt;i&gt;Ban ngày bạn cùng làng tìm thủ phạm. Ban đêm bạn cùng đàn chọn nạn nhân.&lt;/i&gt;
+
+Mỗi đêm, chọn mục tiêu trong tin riêng. Bot tổng hợp lựa chọn của đàn để xử lý cuộc săn. Ban ngày, bạn vẫn thảo luận và bỏ phiếu. Bạn thắng cùng phe Sói.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoSeer">
-    <value>Tiên tri • Mỗi đêm, chọn một người để soi vai. Chỉ bạn nhận kết quả. Một số vai có thể đánh lừa phép soi.</value></string>
+    <value>&lt;b&gt;Tiên tri · Phe Dân&lt;/b&gt;
+&lt;i&gt;Khi cả làng khép cửa, bạn đi tìm sự thật sau những gương mặt quen.&lt;/i&gt;
+
+Mỗi đêm, chọn một người trong tin riêng để soi. Bot gửi kết quả chỉ cho bạn. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoVillager">
-    <value>Dân làng • Ban ngày, nghe lời khai và bỏ phiếu cùng làng để tìm Sói. Ban đêm bạn được nghỉ.</value></string>
+    <value>&lt;b&gt;Dân làng · Phe Dân&lt;/b&gt;
+&lt;i&gt;Giữa những lời thật giả trong làng, sự tỉnh táo của bạn cũng là một sức mạnh.&lt;/i&gt;
+
+Ban ngày, nghe lời khai, đối chiếu diễn biến và bỏ phiếu tìm kẻ địch. Bạn không có lượt chọn mục tiêu ban đêm. Bạn thắng khi bot xử thắng cho phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoTanner">
-    <value>Kẻ muốn bị xử • Bạn thắng khi chính mình bị cả làng bỏ phiếu loại.</value></string>
+    <value>&lt;b&gt;Kẻ cầu án · Mục tiêu riêng&lt;/b&gt;
+&lt;i&gt;Bạn cần cả làng tin rằng mình đáng bị xử, rồi để chính lá phiếu của họ trao chiến thắng cho bạn.&lt;/i&gt;
+
+Bạn thắng khi bị làng bỏ phiếu loại. Hãy sống tới cuộc bỏ phiếu và khiến người khác đủ nghi ngờ để chọn mình.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoWildChild">
-    <value>Đứa trẻ hoang • Đầu ván, chọn một người làm hình mẫu. Nếu họ chết, bạn hóa Sói.</value></string>
+    <value>&lt;b&gt;Đứa trẻ hoang · Phe Dân, có thể chuyển sang Sói&lt;/b&gt;
+&lt;i&gt;Bạn chọn một người để tin vào. Khi người ấy mất đi, phần hoang dã trong bạn thức giấc.&lt;/i&gt;
+
+Đêm đầu, chọn một người làm hình mẫu. Khi hình mẫu chết, bạn hóa Ma Sói và nhận thông tin về đàn. Trước đó bạn thuộc phe Dân, sau đó bạn thắng cùng phe Sói.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoBeholder">
-    <value>Người biết Tiên tri • Bạn được biết ai là Tiên tri thật nếu trong làng có vai này.</value></string>
+    <value>&lt;b&gt;Tri kỷ Tiên tri · Phe Dân&lt;/b&gt;
+&lt;i&gt;Giữa những người tự nhận biết hết chuyện làng, bạn biết ai thực sự mang đôi mắt tiên tri.&lt;/i&gt;
+
+Bot cho bạn biết Tiên tri thật đang còn sống nếu có người mang vai ấy. Bạn không có lượt soi riêng và thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoApprenticeSeer">
-    <value>Tiên tri tập sự • Khi Tiên tri thật chết, bạn kế nhiệm và bắt đầu được soi người.</value></string>
+    <value>&lt;b&gt;Tiên tri tập sự · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn chưa nhìn thấu màn đêm, nhưng ngọn đèn của người đi trước đang chờ được trao lại.&lt;/i&gt;
+
+Khi không còn Tiên tri thật còn sống và điều kiện chuyển vai được kiểm tra, bạn trở thành Tiên tri. Bot báo riêng và mở kỹ năng soi theo lượt tiếp theo. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoCultist">
-    <value>Người của Hội kín • Mỗi đêm cùng hội chọn một người để kết nạp. Hội thắng khi tất cả người còn sống đều là hội viên.</value></string>
+    <value>&lt;b&gt;Hội viên bí mật · Phe Hội kín&lt;/b&gt;
+&lt;i&gt;Bạn mở cửa cho một người mới, và bí mật của hội lại lan thêm một nhà.&lt;/i&gt;
+
+Mỗi đêm, các hội viên chọn người để kết nạp. Thành công khiến mục tiêu chuyển thành Hội viên bí mật, theo phe Hội kín và nhận danh sách đồng đội. Hội hướng tới việc kiểm soát những người còn sống.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoCultistHunter">
-    <value>Thợ săn Hội kín • Mỗi đêm chọn một người. Nếu họ là hội viên, họ bị loại. Nếu Hội kín tìm cách kết nạp bạn, hội viên mới nhất bị loại.</value></string>
+    <value>&lt;b&gt;Thợ săn Hội kín · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn tìm những cánh cửa vừa mở cho một lời thề bí mật.&lt;/i&gt;
+
+Mỗi đêm, chọn một người để săn tìm hội viên. Nếu tới được mục tiêu và họ là Hội viên bí mật, bạn loại họ. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="LynchTime">
     <value>🗳 Đến giờ bỏ phiếu. Cả làng có {0} giây.</value></string>
   <string key="DayTime">
@@ -242,7 +322,7 @@
     <value>Sáng hôm sau, mọi người tụ họp lại, cảm thấy thật nhẹ nhõm - đêm qua chả ai bị thịt.</value>
   </string>
   <string key="CursedBitten">
-    <value>Bạn đã bị sói thịt. Vì dính phải quả lời nguyền từ ai kia, giờ bạn bạn lại thành sói rồi đó! </value>
+    <value>Lời nguyền đã thức tỉnh sau cuộc tấn công. Bạn vừa hóa Ma Sói và gia nhập đàn. </value>
   </string>
   <string key="WolfTeam" deprecated="true">
     <!-- 0 - teammate names -->
@@ -314,11 +394,7 @@
     <!-- 1 - target role -->
     <value>Bạn đã biết được {0} là {1} thông qua nghiệp vụ rình của mình.</value>
   </string>
-  <string key="HarlotShot">
-    <!-- 0 - gunner's name -->
-    <!-- 1 - Harlot's name -->
-    <value>Có vẻ như {0} came back positive after a night with the Harlot! The gunner got revenge. {1} is dead.</value>
-  </string>
+  <string key="HarlotShot"><value>Sau đêm gặp Khách đêm, {0} đã bị Xạ thủ trả đũa. {1} đã bị loại.</value></string>
   <string key="DefaultShot">
     <!-- 0 - Gunner's name -->
     <!-- 1 - target name -->
@@ -340,25 +416,17 @@
   <string key="RemainingPlayersEnd">
     <value>Những người chơi, đội chơi, và các vai trò còn lại:</value>
   </string>
-  <string key="CultistVotedConvert">
-    <!-- 0 - Voter's name -->
-    <!-- 1 - target name -->
-    <value>{0} đã vote cải đạo {1}</value>
-  </string>
+  <string key="CultistVotedConvert"><value>{0} đã chọn kết nạp {1}.</value></string>
   <string key="CultConvertCultHunter">
     <!-- 0 - Yougest Cultist (killed)'s name' -->
     <!-- 1 - CultHunter's name -->
     <value>{0} đã được sai đi truyền đạo cho {1}... nhưng đó lại là thợ săn nên vỡ mồm! {0} hẹo!</value>
   </string>
-  <string key="CultHunterKilledCultVisit">
-    <!-- 0 - Youngest Cultist's name -->
-    <!-- 1 - Number of cultists left -->
-    <value>{0} đã đến nhà bạn tối qua, đọc kinh để cải đạo cho bạn.... nhưng bạn tụng kinh trả lại:"Nam mô AK47 điểm xạ đại từ đại bi hoằng pháp an dân hộ quốc" và cứ thế mà bóp cò. Và giờ giáo hội còn lại {1}.</value>
-  </string>
+  <string key="CultHunterKilledCultVisit"><value>{0} tìm đến kết nạp bạn, nhưng đã bị bạn loại. Hội kín còn {1} người.</value></string>
   <string key="CultConvertYou">
-    <value>Tà đạo đã nhồi sọ bạn thành công! Chào mừng người anh em thiện lành đến với cộng đồng lây nhanh nhất game. Mỗi đêm bạn sẽ có cơ hội cải đạo thêm một người chơi khác.</value>
+    <value>Bạn đã được Hội kín kết nạp. Từ giờ bạn là Hội viên bí mật và theo mục tiêu của hội. Hãy đọc hướng dẫn mới bên dưới.</value>
   </string>
-  <string key="CultTeam">
+  <string key="CultTeam" deprecated="true">
     <!-- 0 - Number of cultists -->
     <value>Tà giáo: {0}</value>
   </string>
@@ -371,9 +439,7 @@
     <!-- 1 - target name -->
     <value>{0} đã được cử tới nhà dụ dỗ {1}... nhưng không có ai ở nhà!</value>
   </string>
-  <string key="CultWins" isgif="true">
-    <value>Sói thì đã chết hết, và đứa dân làng cuối cùng cũng đã theo đạo rồi. Tôi đã lừa anh em bao giờ chưa, theo tà giáo chỉ có nước win thôi hỡi các anh em winner thiện lành!</value>
-  </string>
+  <string key="CultWins" isgif="true"><value>Hội kín đã kiểm soát làng và giành chiến thắng!</value></string>
   <string key="HunterVisitDead">
     <!-- 0 - target name -->
     <value>Bạn ra ngoài săn {0}, nhưng không kịp nữa rồi!</value>
@@ -402,7 +468,7 @@
   <string key="Drunk">
     <value>Bợm rượu</value></string>
   <string key="Harlot">
-    <value>Khách thăm đêm</value></string>
+    <value>Khách đêm</value></string>
   <string key="Seer">
     <value>Tiên tri</value></string>
   <string key="Traitor">
@@ -414,21 +480,21 @@
   <string key="Wolf">
     <value>Ma Sói</value></string>
   <string key="Cursed">
-    <value>Người trúng lời nguyền</value></string>
+    <value>Kẻ mang lời nguyền</value></string>
   <string key="Gunner">
     <value>Xạ thủ</value></string>
   <string key="Tanner">
-    <value>Kẻ muốn bị xử</value></string>
+    <value>Kẻ cầu án</value></string>
   <string key="Fool">
-    <value>Tiên tri nhầm</value></string>
+    <value>Tiên tri lạc lối</value></string>
   <string key="WildChild">
     <value>Đứa trẻ hoang</value></string>
   <string key="Beholder">
-    <value>Người biết Tiên tri</value></string>
+    <value>Tri kỷ Tiên tri</value></string>
   <string key="ApprenticeSeer">
     <value>Tiên tri tập sự</value></string>
   <string key="Cultist">
-    <value>Người của Hội kín</value></string>
+    <value>Hội viên bí mật</value></string>
   <string key="CultistHunter">
     <value>Thợ săn Hội kín</value></string>
   <!-- These are for the player list -->
@@ -448,7 +514,12 @@
   <string key="Mason">
     <value>Thợ xây</value></string>
   <string key="RoleInfoMason">
-    <value>Thợ xây • Bạn nhận ra những Thợ xây khác trong ván. Nếu chỉ có mình bạn, hãy chơi như Dân làng.</value></string>
+    <value>&lt;b&gt;Thợ xây · Phe Dân&lt;/b&gt;
+&lt;i&gt;Những người từng dựng mái nhà cùng bạn nhận ra nhau giữa đám đông.&lt;/i&gt;
+
+Bạn được biết các Thợ xây khác trong ván. Bạn tham gia thảo luận, bỏ phiếu và thắng cùng phe Dân. Nếu chỉ có một Thợ xây, bạn không có đồng đội cùng nghề để nhận biết.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="MasonEaten">
     <!-- 0 - dead man's name -->
     <value>Khi mọi người thức giấc, họ phát hiện thi thể {0} đập vào đống đá gần đó , một người phụ hồ chân chính đã ra đi!</value>
@@ -572,17 +643,34 @@
   </string>
   <!-- new strings june 10 2016 -->
   <string key="RoleInfoCupid">
-    <value>Thần Se Duyên • Đêm đầu, chọn hai người để se duyên. Nếu một người chết, người kia cũng chết theo.</value></string>
+    <value>&lt;b&gt;Thần se duyên · Phe Dân lúc bắt đầu&lt;/b&gt;
+&lt;i&gt;Bạn buộc hai số phận vào cùng một sợi chỉ, rồi để cả làng chứng kiến điều tình yêu có thể làm.&lt;/i&gt;
+
+Đêm đầu, chọn hai người khác nhau để se duyên. Danh sách cho phép bạn chọn cả chính mình. Hai người yêu nhau được bot thông báo riêng. Bạn vốn thắng cùng phe Dân, trừ những thay đổi hoặc liên kết ảnh hưởng đến chính bạn.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoDoppelganger">
-    <value>Người hóa thân • Đầu ván, chọn một người làm hình mẫu. Khi họ chết, bạn thừa hưởng vai theo luật hóa thân.</value></string>
+    <value>&lt;b&gt;Kẻ thế thân · Phe phụ thuộc vai thừa hưởng&lt;/b&gt;
+&lt;i&gt;Bạn chờ một số phận khép lại, để bước vào chính thân phận người ấy bỏ lại.&lt;/i&gt;
+
+Đêm đầu, chọn một hình mẫu. Khi họ chết, bạn thừa hưởng vai họ đang mang lúc đó và được bot thông báo vai mới. Phe và mục tiêu của bạn sẽ theo vai được nhận.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoHunter">
-    <value>Thợ săn • Khi được quyền bắn phát cuối, hãy chọn người bạn nghi. Nếu bị Sói ăn, bạn có cơ hội hạ Sói nhưng không tự chọn mục tiêu.</value></string>
+    <value>&lt;b&gt;Thợ săn · Phe Dân&lt;/b&gt;
+&lt;i&gt;Ngay cả khi bị dồn đến bước cuối, bạn vẫn có thể khiến kẻ địch phải trả giá.&lt;/i&gt;
+
+Khi được kích hoạt phát bắn cuối, bot cho bạn 30 giây để chọn một người còn sống hoặc bỏ qua. Bị làng bỏ phiếu loại là một trường hợp có lượt này. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoSerialKiller">
-    <value>Sát nhân đơn độc • Mỗi đêm chọn một người để ra tay. Mục tiêu của bạn là sống sót đến cuối cùng.</value></string>
-  <string key="CupidChosen">
-    <value>Bạn đã trúng tiếng sét ái tình. Những kí ức về {0} sẽ mãi trong tim bạn đến thiên thu vạn kiếp. Nếu một trong hai có hẹo thì người kia cũng nguyện sẽ chuyển khẩu lên thiên đường ngay và luôn. Còn nếu một trong hai thắng thì sẽ mặc định là của chồng công vợ, cả 2 cùng win.</value>
-    <value>Mũi tên của Cupid vừa bắn trúng bạn rồi! Giờ bạn đã điên đảo vì {0}! Nếu người ta hẹo thì bạn cũng chẳng thiết sống nữa. Nếu người ta thắng thì bạn cũng sẽ win theo.</value>
-  </string>
+    <value>&lt;b&gt;Sát nhân đơn độc · Phe riêng&lt;/b&gt;
+&lt;i&gt;Bạn bước qua đêm với một mục tiêu của riêng mình, và không chia chiến thắng với một đàn nào.&lt;/i&gt;
+
+Mỗi đêm, chọn một người để giết. Bạn cạnh tranh với Dân, Sói, Hội kín và những vai độc lập khác. Người hộ mệnh có thể chặn đòn của bạn trong những tình huống tương ứng.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
+  <string key="CupidChosen"><value>Thần se duyên đã kết đôi bạn với {0}.</value></string>
   <string key="HunterLynchedChoice">
     <value>Dân làng đã quyết định treo cổ bạn! Đây là cơ hội cuối rồi, hãy bắn ai đó đi!</value>
   </string>
@@ -707,11 +795,11 @@
   <string key="Hunter">
     <value>Thợ săn</value></string>
   <string key="Cupid">
-    <value>Thần Se Duyên</value></string>
+    <value>Thần se duyên</value></string>
   <string key="SerialKiller">
     <value>Sát nhân đơn độc</value></string>
   <string key="Doppelgänger">
-    <value>Người hóa thân</value></string>
+    <value>Kẻ thế thân</value></string>
   <string key="NewWCRoleModel">
     <!-- 0 - target's name -->
     <value>Bạn đã trở thành Đứa Trẻ Hoang Dã. Thần tượng của bạn là {0}.</value>
@@ -1093,19 +1181,54 @@ Trốn thoát viện tâm thần, kẻ giết người điên loạn lại bắt
 
   <!-- Update 4.0-->
   <string key="RoleInfoMayor">
-    <value>Trưởng làng • Bạn có thể công khai thân phận. Từ lúc đó, lá phiếu của bạn được tính thành hai.</value></string>
+    <value>&lt;b&gt;Trưởng làng · Phe Dân&lt;/b&gt;
+&lt;i&gt;Lời nói của bạn có sức nặng. Khi công khai chức vị, lá phiếu cũng vậy.&lt;/i&gt;
+
+Bạn có thể công khai thân phận một lần. Từ lúc đó, phiếu của bạn được tính thành hai phiếu. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoPrince">
-    <value>Hoàng tử • Lần đầu bị làng bỏ phiếu loại, bạn lộ thân phận và được ở lại. Lượt đó không ai bị loại.</value></string>
+    <value>&lt;b&gt;Hoàng tử · Phe Dân&lt;/b&gt;
+&lt;i&gt;Cả làng có thể kết tội bạn, nhưng lần đầu ấy, thân phận sẽ giữ bạn lại.&lt;/i&gt;
+
+Lần đầu bị bỏ phiếu loại, bạn lộ thân phận và sống tiếp. Cuộc bỏ phiếu đó kết thúc mà bạn được miễn xử. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoClumsyGuy">
-    <value>Người vụng về • Bạn thuộc phe Dân. Mỗi lần bỏ phiếu có 50% nguy cơ bạn chọn nhầm người.</value></string>
+    <value>&lt;b&gt;Gã hậu đậu · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn đã quyết rất chắc. Chỉ tiếc, lá phiếu đôi khi lại đi lạc.&lt;/i&gt;
+
+Bạn thảo luận và chọn người bỏ phiếu như mọi người. Mỗi lần bầu có 50% khả năng bot chuyển phiếu sang một người khác. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoSorcerer">
-    <value>Kẻ chỉ điểm • Mỗi đêm dò một người để tìm Sói hoặc Tiên tri. Bạn thắng cùng đàn Sói.</value></string>
+    <value>&lt;b&gt;Kẻ chỉ điểm · Phe Sói&lt;/b&gt;
+&lt;i&gt;Bạn lần tìm ngọn đèn tiên tri để trao hướng đi cho bóng tối.&lt;/i&gt;
+
+Mỗi đêm, chọn một người để dò. Bạn nhận ra Ma Sói, Sói đầu đàn, Sói con, Sói băng hoặc Tiên tri thật theo nhóm kết quả tương ứng. Các vai khác cho kết quả ngoài những nhóm này. Bạn thắng cùng phe Sói.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoBlacksmith">
-    <value>Thợ rèn • Một lần trong ván, bạn được rải bạc ban ngày để ngăn đàn Sói tấn công đêm đó.</value></string>
+    <value>&lt;b&gt;Thợ rèn · Phe Dân&lt;/b&gt;
+&lt;i&gt;Lò than vẫn đỏ, và một nắm bạc có thể giữ cửa làng yên qua đêm.&lt;/i&gt;
+
+Một lần trong ván, dùng kỹ năng ban ngày để rải bạc, chặn cuộc săn của đàn Sói vào đêm đó. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoAlphaWolf">
-    <value>Sói đầu đàn • Khi bạn tham gia cuộc săn, nạn nhân có 20% cơ hội hóa Sói thay vì chết.</value></string>
+    <value>&lt;b&gt;Sói đầu đàn · Phe Sói&lt;/b&gt;
+&lt;i&gt;Đàn của bạn có thể lớn lên từ chính người mà cả làng vừa nghĩ là nạn nhân.&lt;/i&gt;
+
+Bạn đi săn cùng đàn. Khi có bạn tham gia, cuộc tấn công có 20% khả năng tạo vết cắn chuyển hóa thay vì cái chết thông thường, tùy vai mục tiêu và kết quả xử lý cuộc săn. Bạn thắng cùng phe Sói.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoWolfCub">
-    <value>Sói con • Bạn đi săn cùng đàn. Nếu bạn chết, đàn Sói có thể tấn công hai người vào đêm kế tiếp.</value></string>
+    <value>&lt;b&gt;Sói con · Phe Sói&lt;/b&gt;
+&lt;i&gt;Bạn còn nhỏ, nhưng cái chết của bạn có thể khiến cả đàn nổi giận.&lt;/i&gt;
+
+Bạn tham gia cuộc săn cùng đàn. Khi bạn chết và hiệu ứng được kích hoạt, đàn có thể chọn hai mục tiêu vào đêm kế tiếp. Bạn thắng cùng phe Sói.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="PrinceLynched">
     <value>Khi dân làng chuẩn bị xiên {0}, y kêu lên “Lạy các bố!! Em bên Hoàng Gia đây ạ.Đây,nhẫn hoàng tộc đây, hàng auth đấy. Đêm nào tôi cũng ở trong nhà cùng với tùy tùng thì theo phe ác làm sao được.” Dân làng rỉ tai nhau cởi trói thả vị vương tử ra vì chẳng ai muốn trải nghiệm quả combo tru di cửu tộc.</value>
   </string>
@@ -1133,7 +1256,7 @@ Trốn thoát viện tâm thần, kẻ giết người điên loạn lại bắt
   <string key="Sorcerer">
     <value>Kẻ chỉ điểm</value></string>
   <string key="ClumsyGuy">
-    <value>Người vụng về</value></string>
+    <value>Gã hậu đậu</value></string>
   <string key="Blacksmith">
     <value>Thợ rèn</value></string>
   <string key="AlphaWolf">
@@ -1144,10 +1267,10 @@ Trốn thoát viện tâm thần, kẻ giết người điên loạn lại bắt
     <value>Trong khi đàn sói bao vây {0}, {1} đứng ra ngăn cản, Là con sói đầu đàn. {1} ra lệnh cho đàn sói chào đón {0} .  Đêm sau {0} sẽ thành sói.</value>
   </string>
   <string key="PlayerBitten">
-    <value>Bạn bị đàn sói tấn công, Nhưng sói đầu đàn đã chọn bạn. Thay vì phải chết, bạn sẽ trở thành 1 chú sói!</value>
+    <value>Bạn đã bị Sói đầu đàn cắn và đang chờ chuyển hóa. Khi bot xác nhận bạn hóa Sói, phe và mục tiêu của bạn sẽ đổi. Bot sẽ gửi lá bài cùng hướng dẫn mới vào tin riêng.</value>
   </string>
   <string key="BittenTurned">
-    <value>Màn đêm buông xuống, bạn nhận ra kẻ đứng trước gương không còn là mình nữa. Chúc mừng. Bạn là 1 con sói!</value>
+    <value>Vết cắn đã thức tỉnh. Bạn vừa hóa Ma Sói và gia nhập phe Sói.</value>
   </string>
   <string key="AboutMayor">
     <value>Là Thị Trưởng, bạn cũng mang chức năng dân thường cho đến khi bạn hé lộ thân phận. Khi đó bạn sẽ được vote gấp đôi dân thường. Hãy dùng quyền năng một cách thông thái để giúp phe Dân Làng chiến thắng nhé.</value>
@@ -1189,12 +1312,12 @@ Sói con nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con và l
   <string key="DGTransformToAlpha">
     <!-- 0 - target's name -->
     <!-- 1 - teammates's name -->
-    <value>{0} đã chết, và bạn được chọn để trở thành Alpha wolf. Những con sói trong bầy là: {1}</value>
+    <value>{0} đã chết, và bạn được chọn để trở thành Sói đầu đàn. Những con sói trong bầy là: {1}</value>
   </string>
   <string key="DGTransformToWolfCub">
     <!-- 0 - target's name -->
     <!-- 1 - teammates's name -->
-    <value>{0} đã chết, bạn trở thành Wolf Cub. Những con sói trong bầy (if any) là: {1}</value>
+    <value>{0} đã chết, bạn trở thành Wolf Cub. Những con sói trong bầy (nếu có) là: {1}</value>
   </string>
 
   <string key="VillageTeam" deprecated="true">
@@ -1306,12 +1429,7 @@ Sói con nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con và l
   </string>
 
   <!--1vs1 finales-->
-  <string key="HunterKillsWolfEnd">
-    <!--{0} = hunter's name, {1} = wolf's name-->
-    <value>
-      Biết rằng chỉ còn lại {0}, {1} định thịt cả {0}, nhưng một đệ tử chân truyền của Trần Dần như {0} thì đâu phải dạng vừa! Chỉ với vài đường Thần Quyền môn, Thợ Săn đã khiến sói ước rằng mình chưa từng được sinh ra. Để hạ màn, Thợ Săn tung chiêu cuối "Tao Có Súng Nè Mày" và... đùng, một lỗ đạn to trên ngực, kết liễu cuộc đời chú sói ngu ngơ!
-    </value>
-  </string>
+  <string key="HunterKillsWolfEnd"><value>Trong cuộc đối đầu cuối cùng, Thợ săn {0} đã hạ Sói {1}.</value></string>
   <string key="WolfKillsHunterEnd">
     <!--{0} = hunter's name, {1} = wolf's name-->
     <value>Biết rằng chỉ còn lại {0}, {1} canh đến lúc {0} mất cảnh giác nhất. Tiêu diệt dân làng cuối cùng thật dễ dàng cho {1}.</value>
@@ -1332,9 +1450,7 @@ Sói con nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con và l
     <!-- 1 - Total seconds remaining -->
     <value>Join time decreased by {0} seconds!\n{1} left to Join</value>
   </string>
-  <string key="CantExtend">
-    <value>Only group admins can extend the time more than once!</value>
-  </string>
+  <string key="CantExtend"><value>Chỉ quản trị viên nhóm mới được gia hạn thêm lần nữa.</value></string>
   <string key="AllowExtendQ">
     <!--{0} = "Allow" / "Disallow" string-->
     <value>Allow players to extend join time?\nCurrent: {0} extending\nNote: Admins will always be able to extend</value>
@@ -1451,7 +1567,7 @@ Sói con nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con và l
   <string key="DGTransformToLycan">
     <!-- 0 - target's name -->
     <!-- 1 - teammates's name -->
-    <value>{0} đã chết. Bạn đã bị đồng hoá thành Lyncan. Đồng đội của bạn (if any) là: {1}</value>
+    <value>{0} đã chết. Bạn đã bị đồng hoá thành Lyncan. Đồng đội của bạn (nếu có) là: {1}</value>
   </string>
   <string key="NegSeerSees">
     <!-- 0 - target's name -->
@@ -1488,47 +1604,77 @@ Sói con nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con và l
   </string>
 
   <string key="RoleInfoWolfMan">
-    <value>Người mang hơi Sói • Bạn thuộc phe Dân nhưng hiện ra là Sói khi Tiên tri soi.</value></string>
+    <value>&lt;b&gt;Dân mang dấu Sói · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn thuộc về làng, dù ánh mắt tiên tri lại thấy nanh Sói trên gương mặt bạn.&lt;/i&gt;
+
+Bạn tham gia thảo luận và bỏ phiếu, thắng cùng phe Dân. Bạn không đi săn và không biết danh tính đàn Sói từ vai này.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="WolfMan">
-    <value>Người mang hơi Sói</value></string>
+    <value>Dân mang dấu Sói</value></string>
   <string key="AboutWolfMan">
     <value>Bạn chỉ là 1 tên nông dân vô dung, tuy nhiên, do phần lớn thời gian bạn ở trong rừng và bị ám mùi sói, the Seer sẽ cảm thấy khó xử và cho rằng bạn là sói! Oh no........</value>
   </string>
 
   <string key="RoleInfoLycan">
-    <value>Sói đội lốt người • Bạn đi săn cùng đàn Sói. Khi Tiên tri soi, bạn hiện ra là Dân làng.</value></string>
+    <value>&lt;b&gt;Sói ẩn mình · Phe Sói&lt;/b&gt;
+&lt;i&gt;Bạn có nanh Sói, nhưng dưới ánh nhìn tiên tri lại mang gương mặt của một người dân.&lt;/i&gt;
+
+Bạn nhận đồng đội và tham gia cuộc săn như Ma Sói. Khi Tiên tri soi, bạn hiện thành Dân làng. Bạn thắng cùng phe Sói.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="Lycan">
-    <value>Sói đội lốt người</value></string>
+    <value>Sói ẩn mình</value></string>
   <string key="AboutLycan">
     <value>The lycan là sói, nhưng trong mắt the seer sẽ là dân làng</value>
   </string>
 
   <string key="RoleInfoOracle">
-    <value>Thầy đoán • Mỗi đêm chọn một người. Bạn biết một vai họ không mang và vai ấy thuộc về người khác còn sống.</value></string>
+    <value>&lt;b&gt;Nhà tiên đoán · Phe Dân&lt;/b&gt;
+&lt;i&gt;Sự thật đôi khi bắt đầu từ một điều chắc chắn có thể gạch bỏ.&lt;/i&gt;
+
+Mỗi đêm, chọn một người. Bot cho bạn biết một vai mà người ấy không mang. Vai dùng làm kết quả được lấy từ những vai khác đang có ở người còn sống. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="Oracle">
-    <value>Thầy đoán</value></string>
+    <value>Nhà tiên đoán</value></string>
   <string key="AboutOracle">
     <value>Bạn là Oracle 🌀. Hàng đêm, bạn sẽ được nhìn một người trong làng, nhưng bạn sẽ chỉ biết được họ KHÔNG phải là gì. vai bạn nhìn được sẽ là vai của một người khác CÒN SỐNG, vì vậy nên hãy để ý là vai gì nhé :)</value>
   </string>
 
   <string key="RoleInfoSandman">
-    <value>Thần Ngủ • Một lần trong ván, khiến cả làng ngủ say để bỏ qua hành động của đêm đó.</value></string>
+    <value>&lt;b&gt;Thần ru ngủ · Phe Dân&lt;/b&gt;
+&lt;i&gt;Một giấc ngủ sâu phủ xuống làng, giữ mọi bước chân lại sau cánh cửa.&lt;/i&gt;
+
+Một lần trong ván, bạn có thể khiến hành động của đêm kế tiếp được bỏ qua theo lượt kích hoạt của bot. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="Sandman">
-    <value>Thần Ngủ</value></string>
+    <value>Thần ru ngủ</value></string>
   <string key="AboutSandman">
     <value>Bạn chính là sandman 💤. Mỗi game, bạn sẽ có 1 lần chuốc thuốc mê cả làng để không ai sử dụng được chức năng.</value>
   </string>
 
   <string key="RoleInfoPacifist">
-    <value>Người hòa giải • Một lần trong ván, bạn có thể thuyết phục cả làng hủy cuộc bỏ phiếu loại người hôm đó.</value></string>
+    <value>&lt;b&gt;Sứ giả hòa bình · Phe Dân&lt;/b&gt;
+&lt;i&gt;Khi sân đình chỉ còn tiếng buộc tội, bạn có một lần khiến mọi người hạ tay xuống.&lt;/i&gt;
+
+Một lần trong ván, bạn có thể hủy việc bỏ phiếu loại người trong ngày. Mở /vai trong tin riêng và chọn Hòa giải khi kỹ năng còn khả dụng. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="Pacifist">
-    <value>Người hòa giải</value></string>
+    <value>Sứ giả hòa bình</value></string>
   <string key="AboutPacifist">
     <value>The Pacifist có thể thuyết phục cả làng không sát sinh vào buổi sáng. Chỉ có thể sử dụng 1 lần.</value>
   </string>
 
   <string key="RoleInfoWiseElder">
-    <value>Già làng • Bạn sống sót qua lần đầu bị Sói tấn công. Xạ thủ hoặc Thợ săn giết bạn bằng kỹ năng sẽ trở thành Dân làng.</value></string>
+    <value>&lt;b&gt;Già làng · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn đã sống qua nhiều mùa trăng dữ, và vẫn còn một lần đứng vững trước nanh Sói.&lt;/i&gt;
+
+Bạn chịu được lần đầu bị Sói ăn theo cơ chế chống chịu của vai. Sau khi quyền này đã dùng, cuộc tấn công tiếp theo có thể giết bạn. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="WiseElder">
     <value>Già làng</value></string>
   <string key="AboutWiseElder">
@@ -1536,9 +1682,17 @@ Sói con nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con và l
   </string>
 
   <string key="RoleInfoThief">
-    <value>Kẻ trộm vai • Đêm đầu, bạn có thể lấy vai của một người rồi biến họ thành Dân làng.</value></string>
+    <value>&lt;b&gt;Kẻ trộm vai · Phe phụ thuộc vai lấy được&lt;/b&gt;
+&lt;i&gt;Bạn không chỉ lấy đi một món đồ. Bạn có thể lấy cả cuộc đời mà người khác đang đóng.&lt;/i&gt;
+
+Trong chế độ thường, đêm đầu bạn chọn một người để lấy vai. Khi thành công, bạn nhận vai đó và họ trở thành Dân làng. Bạn theo mục tiêu của vai mới. Nếu không chọn, bot có thể chọn mục tiêu thay bạn.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoThiefFull">
-    <value>Kẻ trộm vai • Mỗi đêm có 50% khả năng lấy vai. Thành công thì người bị lấy trở thành Kẻ trộm mới.</value></string>
+    <value>&lt;b&gt;Kẻ trộm vai · Chế độ mở rộng&lt;/b&gt;
+Mỗi đêm, chọn một người để thử lấy vai. Có 50% cơ hội thành công khi mục tiêu hợp lệ. Người bị lấy trở thành Kẻ trộm mới, còn bạn theo phe và kỹ năng của vai vừa nhận. Bạn không lấy được vai Sói hoặc Hội viên bí mật. Ghé nhà Sát nhân đơn độc, nhà cháy hay nơi có huyệt có thể khiến bạn chết.
+
+Mở /sovai để xem chi tiết.</value></string>
   <string key="Thief">
     <value>Kẻ trộm vai</value></string>
   <string key="AboutThief">
@@ -1573,10 +1727,7 @@ Sói con nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con và l
     <value>Xạ Thủ 🔫, {0} đã bắn Già Làng 📚, {1}. {0} vô cùng hối hận, quyết định rửa tay gác súng, biến thành Dân Làng👱 hàng ngày chăn rau... à không trồng rau và nuôi cá.</value>
   </string>
 
-  <string key="ThiefStealFailed">
-  <!-- {0} - The name of the thief's target -->
-    <value>Bạn định trộm chức năng của {0}, nhưng bạn đã fail sml...</value>
-  </string>
+  <string key="ThiefStealFailed"><value>Bạn tìm cách trộm vai của {0}, nhưng không thành công.</value></string>
   <string key="ThiefStealDead">
   <!-- {0} - The name of the thief's target -->
     <value>Bạn định trộm chức năng của {0}, nhưng {0} đã chuyển hộ khẩu lên thiên đường rồi...</value>
@@ -1675,7 +1826,7 @@ Sói con nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con và l
     <value>Chức năng của bạn đã bị trộm! Giờ bạn là Kẻ Trộm 😈 mới và đêm sau là được cấp giấy phép hành nghề!</value>
   </string>
   <string key="ThiefStoleYourRoleVillager">
-    <value>Chức năng của bạn đã bị trộm mất! Giờ bạn trở thành Dân Làng👱, kiếp này coi như bỏ.</value>
+    <value>Vai của bạn đã bị lấy mất. Bạn trở thành Dân làng, cùng làng suy luận và bỏ phiếu tìm kẻ địch. Hãy đọc lại lá bài và mục tiêu mới.</value>
   </string>
 
   <string key="SerialKillerKilledYou" isgif="true">
@@ -1700,13 +1851,18 @@ Sói con nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con và l
 
   <!-- New roles 28.12.2018 -->
   <string key="Troublemaker">
-	<value>Người gây náo loạn</value></string>
+	<value>Kẻ khuấy động</value></string>
   <string key="AboutTroublemaker">
 	<value>The troublemaker is on the verge of puberty! Once per game, at day, you can choose to make trouble, that will annoy all the villagers and they will lynch twice that day.
 Kẻ gây rối đang dậy thì nên rất bất ổn và khó chịu, chức năng này cho phép bạn đề nghị dân làng bỏ phiếu giết 2 lần vào ban ngày.</value>
   </string>
   <string key="RoleInfoTroublemaker">
-	<value>Người gây náo loạn • Một lần trong ván, khiến cả làng mở thêm một lượt bỏ phiếu ngay trong ngày.</value></string>
+	<value>&lt;b&gt;Kẻ khuấy động · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn chỉ cần châm thêm một câu chuyện, sân đình đã có thể mở phiên xử thứ hai.&lt;/i&gt;
+
+Một lần trong ván, dùng kỹ năng để tạo thêm một lượt bỏ phiếu trong cùng ngày. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="AskTroublemaker">
 	<value>Nay bạn có muốn gây rối không?</value>
   </string>
@@ -1723,7 +1879,12 @@ Kẻ gây rối đang dậy thì nên rất bất ổn và khó chịu, chức n
 Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế các loại thuốc. Vào đêm nhà Hóa Học sẽ pha chế 2 bình thuốc- 1 bình thuốc độc và một bình thuốc không độc. Mỗi đêm khác nhà Hóa Học có thể chọn viếng thăm 1 người chơi và uống rượu cùng nhau, người chơi được nhà Hóa Học viếng thăm sẽ chọn ngẫu nhiên một lọ thuốc và nhà Hóa Học sẽ uống lọ còn lại. Người nào uống phải bình thuốc độc sẽ ngỏm củ tỏi. Hãy cẩn thận vì bạn cũng có 50% ngỏm củ tỏi.</value>
   </string>
   <string key="RoleInfoChemist">
-	<value>Nhà hóa học • Cách một đêm, chọn người uống cùng. Một ly an toàn, một ly độc. Nếu họ uống ly an toàn, bạn trúng độc.</value></string>
+	<value>&lt;b&gt;Nhà hóa học · Phe Dân&lt;/b&gt;
+&lt;i&gt;Hai chiếc cốc đặt lên bàn. Một người sẽ biết công thức của bạn có đúng hay không.&lt;/i&gt;
+
+Bạn cần một đêm pha chế trước khi có lượt mời uống. Khi bot mở kỹ năng, chọn một người. Nếu cuộc ghé thăm thành công, có 50% khả năng mục tiêu chết và 50% khả năng chính bạn chết. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="ChemistBrewing">
 	<value>Khi tất cả dân làng đã đi ngủ, bạn vẫn cặm cụi trong phòng thí nghiệm của mình, bào chế 2 lọ thuốc cho đêm mai. Nhớ chú ý coi chừng lũ sói nhé!</value>
   </string>
@@ -1739,9 +1900,7 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
   <string key="ChemistSK">
 	<value>Bạn đến mời {0} chơi đồ bạn mới chế xong, nhưng đó lại là Sát Thủ, mà sát thủ không chơi đồ, họ chơi dao! 🔪</value>
   </string>
-  <string key="ChemistSKPublic">
-	<value>The chemist 👨‍🔬 {0} cố ép Sát Thủ cùng mình cá cược tối nay. Nhưng Sát Thủ không có hứng... {0} được phát hiện đã bị đâm, với 2 lọ thuốc còn nguyên trong cặp!</value>
-  </string>
+  <string key="ChemistSKPublic"><value>Nhà hóa học {0} ghé nhà Sát nhân đơn độc. Sáng ra, dân làng tìm thấy {0} cùng hai lọ thuốc vẫn còn nguyên.</value></string>
   <string key="ChemistVisitYouSuccess">
 	<value>Nhà Hóa Học 👨‍🔬 đến nhà bạn, ép bạn chọn một trong 2 lọ thuốc và bạn đã đớp phải lọ có độc. Goodbye bây bi...</value>
   </string>
@@ -1769,9 +1928,14 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
 	<value>Thành viên tà giáo hiện còn: {0}</value>
   </string>
   <string key="SnowWolf">
-	<value>Sói tuyết</value></string>
+	<value>Sói băng</value></string>
   <string key="RoleInfoSnowWolf">
-    <value>Sói tuyết • Mỗi đêm có thể đóng băng một người ngoài đàn để chặn kỹ năng đêm. Không được đóng băng cùng người hai đêm liên tiếp.</value></string>
+    <value>&lt;b&gt;Sói băng · Phe Sói&lt;/b&gt;
+&lt;i&gt;Bạn khóa một cánh cửa trong đêm, khiến người bên trong mất lượt ra tay.&lt;/i&gt;
+
+Mỗi đêm, chọn một người ngoài đàn để đóng băng, chặn kỹ năng đêm của họ. Bạn không được đóng băng cùng người trong hai đêm liên tiếp. Bạn thắng cùng phe Sói.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="AboutSnowWolf">
     <value>Sói Bạc 🐺☃️ là giống sói sống tự nhiên ở những dãy núi tuyết quanh làng. Nhờ vậy, chúng đã luyện thành khả năng điều khiển băng tuyết. Và đã sống cô độc từ khá lâu, Sói Bạc thích đi săn một mình . Thay vì đi theo đàn vào ban đêm, chúng chọn những nạn nhân cô lập để đóng băng, khiến họ không thể dùng chức năng của mình. Tuy nhiên , vẫn sẽ còn những dư lượng phép của Sói Bạc tồn trong người họ, giúp họ tạo được kháng thể cho một đêm tiếp theo. </value>
   </string>
@@ -1782,22 +1946,22 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
     <value>Đàn sói bao gồm {0}</value>
   </string>
   <string key="WolfPackSnowList">
-    <value>Bầy sói bao gồm {0} và Sói Bạc-SNOW WOLF {1}</value>
+    <value>Bầy sói bao gồm {0} và Sói băng {1}</value>
   </string>
   <string key="DGTransformToAlphaWithSnow">
-    <value>{0} đã chết, giờ bạn trở thành Sói Đầu Đàn-ALPHA WOLF. Đồng đội của bạn là: {1} và Sói Bạc-SNOW WOLF {2}</value>
+    <value>{0} đã chết, giờ bạn trở thành Sói đầu đàn. Đồng đội của bạn là: {1} và Sói băng {2}</value>
   </string>
   <string key="DGTransformToWolfCubWithSnow">
-    <value>{0} đã chết, bạn đã biến thành Sói Con-WOLF CUB. Đồng đội của bạn là: {1} Và Sói Bạc-SNOW WOLF {2}</value>
+    <value>{0} đã chết, bạn đã biến thành Sói con. Đồng đội của bạn là: {1} Và Sói băng {2}</value>
   </string>
   <string key="DGTransformToWolfWithSnow">
-    <value>{0} đã chết, bạn đã trở thành Sói-Werewolf. Đồng đội của bạn là: {1} và Sói Bạc-SNOW WOLF {2}</value>
+    <value>{0} đã chết, bạn đã trở thành Ma Sói. Đồng đội của bạn là: {1} và Sói băng {2}</value>
   </string>
   <string key="DGTransformToLycanWithSnow">
-    <value>{0} đã chết, bạn biến thành Bán Sói-Lycan.Đồng đội của bạn là: {1} và Sói Bạc-SNOW WOLF {2}</value>
+    <value>{0} đã chết, bạn biến thành Sói ẩn mình.Đồng đội của bạn là: {1} và Sói băng {2}</value>
   </string>
   <string key="DGTransformToSnowWolf">
-    <value>{0} đã chết,bạn biến thành Sói Bạc-SNOW WOLF. Đồng đội của bạn là (if any) : {1}</value>
+    <value>{0} đã chết,bạn biến thành Sói băng. Đồng đội của bạn là (nếu có) : {1}</value>
   </string>
   <string key="DGToSnowWolf">
     <value>The doppelganger-kẻ biến hình {0} đã trở thành Sói Bạc-snow wolf!</value>
@@ -1908,7 +2072,12 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
 	<value>Bạn là Người đào mộ (Grave Digger ☠️). Mỗi đêm người đào mộ sẽ ra ngoài chôn cất tất cả những người đã chết vào đêm trước đó (cả sói cũng xứng đáng được chôn).Khi ra ngoài đào mộ bạn có khả năng bị sói và kẻ giết người nhìn thấy và giết chết . Và vì bạn ra ngoài cả đêm nên sói và giáo phái không thể tìm bạn ở nhà của bạn, trừ khi bạn không có việc gì làm ( hôm trước không có ai chết nên không có người để chôn ), trong trường hợp đó bạn sẽ ở nhà. Tất cả những ai ghé thăm bạn có nguy cơ ngã xuống nấm mộ bạn đã đào sẵn-tùy vào số mộ bạn đã đào. Càng đào nhiều mộ và ra ngoài nhiều thì bạn càng có khả năng gặp phải sói hoặc kẻ giết người. Có khả năng kẻ giết người sẽ rơi xuống hố bạn đã đào và bị thương ở chân dẫn đến mất kiểm soát mục tiêu hắn định giết vào đêm sau....</value>
   </string>
   <string key="RoleInfoGraveDigger">
-	<value>Người đào huyệt • Khi có người chết cần chôn, bạn ra ngoài đào huyệt. Sói tìm đến nhà bạn sẽ vồ hụt. Người ghé chỗ bạn có thể rơi xuống huyệt.</value></string>
+	<value>&lt;b&gt;Người đào huyệt · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn làm công việc lặng lẽ nhất làng, nhưng những hố đất mới có thể làm đổi đường cả cuộc săn.&lt;/i&gt;
+
+Khi có người chết cần chôn, bạn ra ngoài đào huyệt. Trong lúc làm việc, Sói tìm đến nhà có thể vồ hụt, còn người ghé có nguy cơ rơi xuống huyệt. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="GraveDigger">
 	<value>Người đào huyệt</value></string>
   <string key="DigNoGraves">
@@ -2073,7 +2242,12 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
 	<value>Bạn là kẻ phóng hỏa (arsonist) . Giống kẻ giết người, mục tiêu của bạn là giết tất cả mọi người. Mỗi đêm bạn có thể tưới dầu hỏa vào nhà của một người chơi khác. Khi một hoặc nhiều căn nhà đã bị bạn tưới dầu hỏa, bạn có thể chọn đốt những căn nhà đó và giết tất cả những ai ở bên trong, cả chủ nhà và khách của họ. Bạn sẽ thắng nếu bạn là người duy nhất còn sống.</value>
   </string>
   <string key="RoleInfoArsonist">
-	<value>Kẻ phóng hỏa • Mỗi đêm, chọn tẩm dầu một nhà hoặc châm lửa những nhà đã tẩm dầu. Bạn muốn là người sống sót cuối cùng.</value></string>
+	<value>&lt;b&gt;Kẻ phóng hỏa · Phe riêng&lt;/b&gt;
+&lt;i&gt;Bạn để lại một vệt dầu giữa đêm yên, chờ lúc nhiều mái nhà cùng bừng sáng.&lt;/i&gt;
+
+Mỗi đêm, chọn tẩm dầu một mục tiêu chưa bị tẩm hoặc châm lửa những mục tiêu đã tẩm. Bạn có thể chuẩn bị qua nhiều đêm trước khi đốt. Bạn cần còn sống để nhận chiến thắng của phe riêng.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="Arsonist">
 	<value>Kẻ phóng hỏa</value></string>
   <string key="AskArsonist">
@@ -2083,9 +2257,7 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
   <string key="ArsonistVisitKiller">
 	<value>Kẻ Phóng hỏa (The arsonist ){0} muốn tưới dầu hỏa căn nhà của kẻ giết người hàng loạt(the serial killer)…{0} chết mất xác..</value>
   </string>
-  <string key="Spark">
-	<value>Spark</value>
-  </string>
+  <string key="Spark"><value>Châm lửa</value></string>
   <!--{0}: person whose house was doused-->
   <string key="Doused">
 	<value>Bạn đã tưới dầu hỏa vào nhà của {0} !!căn nhà này có thể bị bạn đốt cháy một cách dễ dàng, ước ao đốt chết người rạo rực trong bạn.</value>
@@ -2112,7 +2284,7 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
 	<value>Bạn không nên tiết kiệm tiền mua thiết bị phòng cháy chữa cháy, bây giờ nhà bạn cháy thành tro và bạn chết ngạt bên trong…...</value>
   </string>
   <string key="Augur">
-	<value>Người đọc điềm</value></string>
+	<value>Người giải điềm</value></string>
   <!--{0}: role that is not part of the village-->
   <string key="AugurSees">
 	<value>Khi bạn nhìn lên bầu trời, bầy chim bay một cách hoảng sợ. Điều đó ám chỉ rằng {0} không xuất hiện trong ván đấu này!..</value>
@@ -2122,7 +2294,12 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
 	<value>Mỗi buổi sáng  Nhà Chiêm Tinh(the Augur 🦅) quan sát các loài chim và suy luận ra một vai trò không có trong ván đấu vào lúc đó. Các loài chim cũng sẽ không bao giờ nhắc đến 1 vai trò 2 lần vậy nên hãy biết cách tận dụng thông tin đó.</value>
   </string>
   <string key="RoleInfoAugur">
-	<value>Người đọc điềm • Bạn biết từng vai vắng mặt trong làng. Mỗi vai vắng mặt chỉ được báo một lần.</value></string>
+	<value>&lt;b&gt;Người giải điềm · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn đọc những khoảng trống trong vận mệnh của làng, nơi một thân phận đã vắng bóng.&lt;/i&gt;
+
+Ban đêm, bot tự gửi một vai đang vắng mặt trong tập vai được xét của ván. Mỗi vai chỉ được báo một lần. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="AugurSeesNothing">
 	<value>Không có con chim nào trên trời hôm nay, bạn đã xem hết tất cả những chức năng không có trong ván đấu lần này....</value>
   </string>
@@ -2166,11 +2343,7 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
 	<value>The role configuration is invalid! Please try turning on more roles to allow the bot to create balanced games!</value>
   </string>
   
-  <string key="GroupIdleCount">
-  <!-- {0} - Idle count in the last 24 hours in the current group -->
-  <!-- This string is appended to the "IdleCount" string, make sure this string fits as next sentence after "IdleCount" -->
-	<value>{0} of those kills were in this group.</value>
-  </string>
+  <string key="GroupIdleCount"><value>Trong số đó, có {0} lượt bị loại vì vắng mặt ở nhóm này.</value></string>
   
   <string key="NewDGRoleModel">
     <!-- 0 - target's name -->
@@ -2189,4 +2362,498 @@ Nhà Hóa Học là một dân làng điên khùng và rất thích pha chế c�
   <string key="CHHuntedYou">
     <value>Thợ săn giáo Phái(The Cultist Hunter 💂‍♀‍) ghé thăm đúng lúc bạn đang cầu nguyện. Bạn bị thợ săn giáo phái xiên chết ngay lập tức.</value>
   </string>
-<string key="BookVillager"><value>Ban ngày, nghe lời khai và bỏ phiếu cùng làng để tìm Sói. Ban đêm bạn được nghỉ.</value></string><string key="BookDrunk"><value>Nếu đàn Sói ăn bạn, chúng say và bỏ lỡ lượt tấn công kế tiếp.</value></string><string key="BookHarlot"><value>Mỗi đêm, bạn có thể ghé một nhà. Sói đến nhà bạn sẽ vồ hụt nếu bạn đi vắng. Ghé nhà Sói hoặc nhà nạn nhân bị Sói ăn khiến bạn mất mạng.</value></string><string key="BookSeer"><value>Mỗi đêm, chọn một người để soi vai. Chỉ bạn nhận kết quả. Một số vai có thể đánh lừa phép soi.</value></string><string key="BookTraitor"><value>Bạn sống như Dân làng cho tới khi đàn Sói bị diệt hết. Khi ấy bạn hóa Sói. Tiên tri có thể soi bạn ra Sói.</value></string><string key="BookGuardianAngel"><value>Mỗi đêm, chọn một người để bảo vệ. Nếu chọn trúng Sói, bạn có 50% khả năng mất mạng.</value></string><string key="BookDetective"><value>Ban ngày, chọn một người để điều tra vai. Mỗi lần điều tra có 40% khả năng đàn Sói phát hiện bạn.</value></string><string key="BookWolf"><value>Ban đêm cùng đàn chọn người để tấn công. Ban ngày hãy giữ kín thân phận và thuyết phục cả làng.</value></string><string key="BookCursed"><value>Bạn bắt đầu ở phe Dân. Nếu bị đàn Sói chọn làm mồi, bạn hóa Sói.</value></string><string key="BookGunner"><value>Bạn có hai viên đạn cho cả ván. Ban ngày bạn có thể bắn một người. Tiếng súng sẽ làm lộ thân phận của bạn.</value></string><string key="BookTanner"><value>Bạn thắng khi chính mình bị cả làng bỏ phiếu loại.</value></string><string key="BookFool"><value>Bạn tưởng mình là Tiên tri. Kết quả soi ngẫu nhiên đôi khi tình cờ đúng.</value></string><string key="RoleInfoFool"><value>Tiên tri nhầm • Bạn tưởng mình là Tiên tri. Kết quả soi ngẫu nhiên đôi khi tình cờ đúng.</value></string><string key="BookWildChild"><value>Đầu ván, chọn một người làm hình mẫu. Nếu họ chết, bạn hóa Sói.</value></string><string key="BookBeholder"><value>Bạn được biết ai là Tiên tri thật nếu trong làng có vai này.</value></string><string key="BookApprenticeSeer"><value>Khi Tiên tri thật chết, bạn kế nhiệm và bắt đầu được soi người.</value></string><string key="BookCultist"><value>Mỗi đêm cùng hội chọn một người để kết nạp. Hội thắng khi tất cả người còn sống đều là hội viên.</value></string><string key="BookCultistHunter"><value>Mỗi đêm chọn một người. Nếu họ là hội viên, họ bị loại. Nếu Hội kín tìm cách kết nạp bạn, hội viên mới nhất bị loại.</value></string><string key="BookMason"><value>Bạn nhận ra những Thợ xây khác trong ván. Nếu chỉ có mình bạn, hãy chơi như Dân làng.</value></string><string key="BookDoppelgänger"><value>Đầu ván, chọn một người làm hình mẫu. Khi họ chết, bạn thừa hưởng vai theo luật hóa thân.</value></string><string key="BookCupid"><value>Đêm đầu, chọn hai người để se duyên. Nếu một người chết, người kia cũng chết theo.</value></string><string key="BookHunter"><value>Khi được quyền bắn phát cuối, hãy chọn người bạn nghi. Nếu bị Sói ăn, bạn có cơ hội hạ Sói nhưng không tự chọn mục tiêu.</value></string><string key="BookSerialKiller"><value>Mỗi đêm chọn một người để ra tay. Mục tiêu của bạn là sống sót đến cuối cùng.</value></string><string key="BookSorcerer"><value>Mỗi đêm dò một người để tìm Sói hoặc Tiên tri. Bạn thắng cùng đàn Sói.</value></string><string key="BookAlphaWolf"><value>Khi bạn tham gia cuộc săn, nạn nhân có 20% cơ hội hóa Sói thay vì chết.</value></string><string key="BookWolfCub"><value>Bạn đi săn cùng đàn. Nếu bạn chết, đàn Sói có thể tấn công hai người vào đêm kế tiếp.</value></string><string key="BookBlacksmith"><value>Một lần trong ván, bạn được rải bạc ban ngày để ngăn đàn Sói tấn công đêm đó.</value></string><string key="BookClumsyGuy"><value>Bạn thuộc phe Dân. Mỗi lần bỏ phiếu có 50% nguy cơ bạn chọn nhầm người.</value></string><string key="BookMayor"><value>Bạn có thể công khai thân phận. Từ lúc đó, lá phiếu của bạn được tính thành hai.</value></string><string key="BookPrince"><value>Lần đầu bị làng bỏ phiếu loại, bạn lộ thân phận và được ở lại. Lượt đó không ai bị loại.</value></string><string key="BookLycan"><value>Bạn đi săn cùng đàn Sói. Khi Tiên tri soi, bạn hiện ra là Dân làng.</value></string><string key="BookPacifist"><value>Một lần trong ván, bạn có thể thuyết phục cả làng hủy cuộc bỏ phiếu loại người hôm đó.</value></string><string key="BookWiseElder"><value>Bạn sống sót qua lần đầu bị Sói tấn công. Xạ thủ hoặc Thợ săn giết bạn bằng kỹ năng sẽ trở thành Dân làng.</value></string><string key="BookOracle"><value>Mỗi đêm chọn một người. Bạn biết một vai họ không mang và vai ấy thuộc về người khác còn sống.</value></string><string key="BookSandman"><value>Một lần trong ván, khiến cả làng ngủ say để bỏ qua hành động của đêm đó.</value></string><string key="BookWolfMan"><value>Bạn thuộc phe Dân nhưng hiện ra là Sói khi Tiên tri soi.</value></string><string key="BookThief"><value>Đêm đầu, bạn có thể lấy vai của một người rồi biến họ thành Dân làng.</value></string><string key="BookTroublemaker"><value>Một lần trong ván, khiến cả làng mở thêm một lượt bỏ phiếu ngay trong ngày.</value></string><string key="BookChemist"><value>Cách một đêm, chọn người uống cùng. Một ly an toàn, một ly độc. Nếu họ uống ly an toàn, bạn trúng độc.</value></string><string key="BookSnowWolf"><value>Mỗi đêm có thể đóng băng một người ngoài đàn để chặn kỹ năng đêm. Không được đóng băng cùng người hai đêm liên tiếp.</value></string><string key="BookGraveDigger"><value>Khi có người chết cần chôn, bạn ra ngoài đào huyệt. Sói tìm đến nhà bạn sẽ vồ hụt. Người ghé chỗ bạn có thể rơi xuống huyệt.</value></string><string key="BookAugur"><value>Bạn biết từng vai vắng mặt trong làng. Mỗi vai vắng mặt chỉ được báo một lần.</value></string><string key="BookArsonist"><value>Mỗi đêm, chọn tẩm dầu một nhà hoặc châm lửa những nhà đã tẩm dầu. Bạn muốn là người sống sót cuối cùng.</value></string><string key="Spumpkin"><value>Bí ngô nổ</value></string><string key="BookSpumpkin"><value>Vai mùa Halloween. Ban ngày bạn có thể thử kích nổ bên cạnh một người. Nếu thành công, cả hai bị loại.</value></string><string key="RoleInfoSpumpkin"><value>Bí ngô nổ • Vai mùa Halloween. Ban ngày bạn có thể thử kích nổ bên cạnh một người. Nếu thành công, cả hai bị loại.</value></string><string key="Chef"><value>Đầu bếp</value></string><string key="BookChef"><value>Ban ngày chọn một nhà để rắc gạo trước cửa. Qua dấu chân, bạn biết chủ nhà có đi ra ngoài và có bao nhiêu người ghé thăm.</value></string><string key="RoleInfoChef"><value>Đầu bếp • Ban ngày chọn một nhà để rắc gạo trước cửa. Qua dấu chân, bạn biết chủ nhà có đi ra ngoài và có bao nhiêu người ghé thăm.</value></string><string key="Barkeep"><value>Chủ quán rượu</value></string><string key="BookBarkeep"><value>Bạn mở quán mỗi đêm. Khi một người ghé đủ ba đêm, họ say và hai người biết vai của nhau.</value></string><string key="RoleInfoBarkeep"><value>Chủ quán rượu • Bạn mở quán mỗi đêm. Khi một người ghé đủ ba đêm, họ say và hai người biết vai của nhau.</value></string></strings>
+<string key="BookVillager"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Giữa những lời thật giả trong làng, sự tỉnh táo của bạn cũng là một sức mạnh.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Ban ngày, nghe lời khai, đối chiếu diễn biến và bỏ phiếu tìm kẻ địch. Bạn không có lượt chọn mục tiêu ban đêm. Bạn thắng khi bot xử thắng cho phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Nếu có Chủ quán rượu, bạn có thể tự động ghé quán vào ban đêm. Sau ba lượt ghé thành công, bạn trở thành Bợm rượu. Những lần bị chuyển vai hoặc kết nạp vào Hội kín sẽ thay đổi mục tiêu của bạn.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hãy nói rõ vì sao bạn nghi một người. Một câu hỏi đúng lúc có thể giúp làng nhiều hơn một lá phiếu theo số đông.</value></string><string key="BookDrunk"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn có thể khiến cả một đàn Sói phải trả giá cho bữa ăn của chúng.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Nếu đàn Sói ăn bạn, những Sói tham gia bị say và lỡ cuộc săn kế tiếp. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Nếu bạn là mục tiêu đầu trong đêm đàn được săn hai người, cơn say có thể chặn luôn lần tấn công thứ hai. Hiệu ứng gắn với việc bị ăn. Bị bắn, bị bỏ phiếu loại hoặc bị chuyển hóa thay vì chết không tạo cùng kết quả.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Bạn vẫn có thể đóng góp bằng thảo luận và bỏ phiếu. Việc biết Sói sẽ bị say là thông tin để làng đọc diễn biến sau khi vai bạn được lật.</value></string><string key="BookHarlot"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Đêm xuống, bạn lại gõ cửa một nhà khác. Có khi chuyến ghé thăm cứu bạn, có khi chính nó mang tai họa về.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn một người để ghé thăm hoặc ở nhà nếu lượt cho phép. Khi đi vắng, bạn có thể tránh cuộc săn của Sói nhắm vào nhà mình. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Ghé nhà Sói hoặc Sát nhân đơn độc có thể khiến bạn chết. Bạn cũng có thể chết khi ghé nhà nạn nhân vừa bị họ giết, rơi xuống huyệt hoặc gặp hỏa hoạn. Nếu ghé thành công một Hội viên bí mật, có 50% cơ hội phát hiện họ là người của Hội kín.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Một lần ghé an toàn chỉ nói về lần ghé đó. Hãy kết hợp kết quả với những biến cố diễn ra trong cùng đêm.</value></string><string key="BookSeer"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Khi cả làng khép cửa, bạn đi tìm sự thật sau những gương mặt quen.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn một người trong tin riêng để soi. Bot gửi kết quả chỉ cho bạn. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Sói đầu đàn và Sói con được soi thành Ma Sói. Sói ẩn mình hiện thành Dân làng. Dân mang dấu Sói hiện thành Ma Sói. Với Kẻ phản bội, mỗi lần soi có 50% ra Ma Sói và 50% ra Dân làng. Bạn cũng có thể bị Sói băng chặn lượt.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Ghi nhớ cả người đã soi lẫn đêm nhận kết quả. Chọn thời điểm công khai đủ sớm để giúp làng, đủ khéo để giữ mình sống thêm.</value></string><string key="BookTraitor"><value>&lt;b&gt;Khởi đầu mang thuộc tính phe Dân, có thể hóa Sói&lt;/b&gt;
+&lt;i&gt;Bạn vẫn đứng giữa làng, nhưng một đàn Sói tàn lụi có thể gọi dậy thân phận khác trong bạn.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Khi hết Sói săn mồi và điều kiện chuyển vai được đáp ứng, bạn trở thành Ma Sói để tiếp tục cuộc săn. Trước khi chuyển, mã nguồn gắn bạn với phe Dân. Sau khi chuyển, bạn theo phe Sói.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Sói băng và người đang chờ hóa Sói có thể làm thay đổi thời điểm chuyển vai. Tiên tri soi bạn có 50% ra Ma Sói và 50% ra Dân làng. Vì vậy, hai lần soi khác kết quả vẫn có thể cùng xuất phát từ một Tiên tri thật.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hãy đọc đúng thông báo chuyển vai. Việc Sói cuối cùng vừa chết chưa luôn đồng nghĩa bạn được đi săn ngay trong cùng thời điểm.</value></string><string key="BookGuardianAngel"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn chọn đứng trước cửa một nhà, mong bình minh còn gọi được tên người bên trong.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn một người để bảo vệ. Kỹ năng có thể chặn Sói, Sát nhân đơn độc, đóng băng hoặc lửa trong những tình huống được xử lý tương ứng. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Bạn có thể rửa dầu trên người được bảo vệ. Ghé bảo vệ Sói có 50% nguy cơ chết nếu bạn không vừa cứu được họ. Ghé Sát nhân đơn độc có thể khiến bạn chết. Thuốc độc của Nhà hóa học và những nguy hiểm khi đi thăm nhà có thể vượt qua tác dụng bảo vệ.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Đọc kỹ thông báo sau đêm. Bảo vệ thành công, đến nhà trống và rửa được dầu là những kết quả mang ý nghĩa khác nhau.</value></string><string key="BookDetective"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn lần theo dấu vết giữa ban ngày, khi mọi người còn mải nhìn nhau mà đoán.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Ban ngày, chọn một người để điều tra. Bot trả về vai của mục tiêu trong tin riêng. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Mỗi lần điều tra có 40% khả năng đàn Sói biết danh tính Thám tử của bạn. Đây là rủi ro phát sinh khi dùng kỹ năng, ngay cả khi bạn chưa nói kết quả với làng. Thông tin phản ánh vai tại lúc điều tra, trước các thay đổi về sau.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Ưu tiên người mà kết quả điều tra có thể làm thay đổi cuộc bỏ phiếu. Đừng đánh đổi một lượt điều tra chỉ để xác nhận điều cả làng đã biết.</value></string><string key="BookWolf"><value>&lt;b&gt;Phe Sói&lt;/b&gt;
+&lt;i&gt;Ban ngày bạn cùng làng tìm thủ phạm. Ban đêm bạn cùng đàn chọn nạn nhân.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn mục tiêu trong tin riêng. Bot tổng hợp lựa chọn của đàn để xử lý cuộc săn. Ban ngày, bạn vẫn thảo luận và bỏ phiếu. Bạn thắng cùng phe Sói.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Bảo vệ, bạc, giấc ngủ, cơn say hoặc phản công của mục tiêu có thể làm cuộc săn thất bại. Khi Sói chiếm ưu thế, bot còn xét các vai đối địch và khả năng phản kháng trước khi kết thúc ván.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Giữ lời khai nhất quán và đọc thông báo riêng của đàn. Một đêm không có người chết có thể mang nhiều ý nghĩa khác nhau.</value></string><string key="BookCursed"><value>&lt;b&gt;Phe Dân, có thể chuyển sang Sói&lt;/b&gt;
+&lt;i&gt;Bạn sống giữa làng như bao người, cho đến khi nanh Sói đánh thức điều đang ngủ trong máu.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn bắt đầu ở phe Dân. Khi đàn Sói tấn công và lời nguyền được xử lý, bạn hóa thành Ma Sói thay vì bị ăn. Từ đó bạn thắng cùng phe Sói và nhận thông tin về đàn.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Nếu cuộc tấn công bị chặn trước bước biến đổi, bạn chưa nhất thiết hóa Sói. Những nguồn chết khác như súng hoặc bỏ phiếu không tự kích hoạt lời nguyền này.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Khi nhận tin chuyển vai, hãy mở lại /vai. Mục tiêu và đồng đội của bạn đã thay đổi từ thời điểm ấy.</value></string><string key="BookGunner"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn giữ hai viên đạn, và mỗi viên đều có thể đổi hướng cả cuộc chơi.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn có hai viên đạn cho cả ván. Ban ngày, chọn một người để bắn hoặc bỏ qua. Nổ súng làm lộ thân phận. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Bắn chết Già làng khiến bạn trở thành Dân làng và mất kỹ năng. Việc bắn một người đang yêu có thể dẫn đến cái chết của người còn lại. Cuối ván, số đạn bạn còn giữ có thể khiến bot cho làng cơ hội chơi tiếp thay vì xử thắng ngay cho Sói.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hãy cân nhắc giá trị của viên đạn còn lại. Khi thiếu bằng chứng, giữ súng cũng là một quyết định.</value></string><string key="BookTanner"><value>&lt;b&gt;Mục tiêu riêng&lt;/b&gt;
+&lt;i&gt;Bạn cần cả làng tin rằng mình đáng bị xử, rồi để chính lá phiếu của họ trao chiến thắng cho bạn.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn thắng khi bị làng bỏ phiếu loại. Hãy sống tới cuộc bỏ phiếu và khiến người khác đủ nghi ngờ để chọn mình.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Bị Sói ăn, bị bắn, trúng độc hoặc chết vì kỹ năng khác không hoàn thành mục tiêu này. Sống sót một mình cũng không tự giúp bạn thắng. Nếu bị chuyển vai, mục tiêu sẽ theo thân phận mới.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Gây nghi ngờ vừa đủ khó hơn vẻ ngoài. Lộ ý định quá rõ có thể khiến làng giữ bạn lại và tìm mục tiêu khác.</value></string><string key="BookFool"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn tin mình nhìn thấy sự thật. Chỉ có những giấc mộng là không chịu đi cùng một hướng.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn nhận thẻ Tiên tri và có lượt soi mỗi đêm như Tiên tri. Kết quả được chọn ngẫu nhiên từ những vai phù hợp trong nhóm người còn sống, nên có thể tình cờ đúng. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Danh tính thật này được giải thích trong Sổ vai và khi lật vai. Tin riêng lúc chia bài vẫn giới thiệu bạn là Tiên tri. Một kết quả đúng không chứng minh mọi kết quả sau đều đáng tin.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Nếu thông tin liên tục mâu thuẫn với những gì làng đã xác nhận, hãy cân nhắc khả năng mình đang mang vai này.</value></string><string key="RoleInfoFool"><value>&lt;b&gt;Tiên tri lạc lối&lt;/b&gt;
+Bạn nhận thẻ Tiên tri và có lượt soi mỗi đêm như Tiên tri. Kết quả được chọn ngẫu nhiên từ những vai phù hợp trong nhóm người còn sống, nên có thể tình cờ đúng. Bạn thắng cùng phe Dân.
+Danh tính thật này được giải thích trong Sổ vai và khi lật vai. Tin riêng lúc chia bài vẫn giới thiệu bạn là Tiên tri. Một kết quả đúng không chứng minh mọi kết quả sau đều đáng tin.</value></string><string key="BookWildChild"><value>&lt;b&gt;Phe Dân, có thể chuyển sang Sói&lt;/b&gt;
+&lt;i&gt;Bạn chọn một người để tin vào. Khi người ấy mất đi, phần hoang dã trong bạn thức giấc.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Đêm đầu, chọn một người làm hình mẫu. Khi hình mẫu chết, bạn hóa Ma Sói và nhận thông tin về đàn. Trước đó bạn thuộc phe Dân, sau đó bạn thắng cùng phe Sói.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Nếu bỏ lỡ lựa chọn ban đầu, bot có thể chọn hình mẫu ngẫu nhiên cho bạn. Việc chuyển vai gắn với cái chết của hình mẫu, không đòi hỏi người ấy phải là Sói.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Chọn người có khả năng sống lâu hay dễ bị nhắm tới sẽ đưa bạn vào những hành trình rất khác nhau.</value></string><string key="BookBeholder"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Giữa những người tự nhận biết hết chuyện làng, bạn biết ai thực sự mang đôi mắt tiên tri.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bot cho bạn biết Tiên tri thật đang còn sống nếu có người mang vai ấy. Bạn không có lượt soi riêng và thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Khi Tiên tri tập sự kế nhiệm, bot cập nhật danh tính Tiên tri mới cho bạn. Nếu chưa có Tiên tri thật để nhận biết, bot sẽ thông báo điều đó. Việc biết một vai không đồng nghĩa biết mọi thay đổi phe về sau của người ấy.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Thông tin của bạn có thể giúp bảo vệ một lời khai thật. Cân nhắc trước khi công khai vì cả đàn Sói cũng đang lắng nghe.</value></string><string key="BookApprenticeSeer"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn chưa nhìn thấu màn đêm, nhưng ngọn đèn của người đi trước đang chờ được trao lại.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Khi không còn Tiên tri thật còn sống và điều kiện chuyển vai được kiểm tra, bạn trở thành Tiên tri. Bot báo riêng và mở kỹ năng soi theo lượt tiếp theo. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Trước khi kế nhiệm, bạn chưa có lượt soi. Nếu ván bắt đầu thiếu Tiên tri thật, việc kế nhiệm cũng có thể xảy ra sớm. Khi chuyển vai, hãy đọc lá bài mới và những ngoại lệ của phép soi.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Bạn có thể tham gia suy luận ngay từ đầu. Hãy giữ lại những thông tin Tiên tri trước đã công bố để tiếp nối việc điều tra.</value></string><string key="BookCultist"><value>&lt;b&gt;Phe Hội kín&lt;/b&gt;
+&lt;i&gt;Bạn mở cửa cho một người mới, và bí mật của hội lại lan thêm một nhà.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, các hội viên chọn người để kết nạp. Thành công khiến mục tiêu chuyển thành Hội viên bí mật, theo phe Hội kín và nhận danh sách đồng đội. Hội hướng tới việc kiểm soát những người còn sống.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Kết nạp phụ thuộc vai mục tiêu. Tiên tri có tỷ lệ 40%, Người hộ mệnh 60%, Thám tử 70%, Già làng 30%. Thợ săn có 50% bị kết nạp, nếu chống lại được thì có thêm 50% cơ hội giết người tới. Gặp Thợ săn Hội kín khiến hội viên mới nhất tham gia chuyến đi bị loại. Sói không được kết nạp, gặp chúng ở nhà có thể mất người. Kẻ thế thân, Kẻ trộm vai, Bí ngô nổ và Kẻ phóng hỏa miễn kết nạp trong lượt đêm thông thường.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hội viên mới nhất thường phải chịu rủi ro của chuyến đi. Một thất bại là manh mối cần phân tích cùng thông báo của bot.</value></string><string key="BookCultistHunter"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn tìm những cánh cửa vừa mở cho một lời thề bí mật.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn một người để săn tìm hội viên. Nếu tới được mục tiêu và họ là Hội viên bí mật, bạn loại họ. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Nếu Hội kín tìm cách kết nạp bạn, hội viên mới nhất trong nhóm tới kết nạp bị giết. Bạn vẫn có thể gặp nguy hiểm khi ghé Sát nhân đơn độc, nhà cháy hoặc khu vực có huyệt. Sói băng có thể chặn lượt săn.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Chú ý những người vừa đổi cách bênh vực hoặc bỏ phiếu. Hội có thể lớn lên qua từng đêm, nên nhận định từ đầu ván cần được cập nhật.</value></string><string key="BookMason"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Những người từng dựng mái nhà cùng bạn nhận ra nhau giữa đám đông.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn được biết các Thợ xây khác trong ván. Bạn tham gia thảo luận, bỏ phiếu và thắng cùng phe Dân. Nếu chỉ có một Thợ xây, bạn không có đồng đội cùng nghề để nhận biết.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Danh sách đồng nghề phản ánh trạng thái được bot thông báo. Việc đổi vai hoặc vào Hội kín có thể làm thay đổi quan hệ ấy. Hãy chú ý những lần bot cập nhật đội ngũ.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Phối hợp bằng lý lẽ sẽ thuyết phục làng hơn việc bênh nhau vô điều kiện. Công khai cả nhóm quá sớm cũng giúp Sói chọn mục tiêu.</value></string><string key="BookDoppelgänger"><value>&lt;b&gt;Phe phụ thuộc vai thừa hưởng&lt;/b&gt;
+&lt;i&gt;Bạn chờ một số phận khép lại, để bước vào chính thân phận người ấy bỏ lại.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Đêm đầu, chọn một hình mẫu. Khi họ chết, bạn thừa hưởng vai họ đang mang lúc đó và được bot thông báo vai mới. Phe và mục tiêu của bạn sẽ theo vai được nhận.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Nếu hình mẫu đã đổi vai, bạn nhận vai sau biến đổi. Mã hiện tại cũng chuyển thông tin hình mẫu của họ khi cần, đặt lại quyền dùng kỹ năng và cấp hai viên đạn khi thừa hưởng Xạ thủ. Nếu chưa chọn, bot có thể chọn giúp. Chưa hóa thân mà sống sót một mình không tự đem lại chiến thắng.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Theo dõi những lần hình mẫu đổi vai. Khi hóa thân, đọc ngay thẻ mới vì kỹ năng nhận được có thể khác điều bạn dự tính từ đầu.</value></string><string key="BookCupid"><value>&lt;b&gt;Phe Dân lúc bắt đầu&lt;/b&gt;
+&lt;i&gt;Bạn buộc hai số phận vào cùng một sợi chỉ, rồi để cả làng chứng kiến điều tình yêu có thể làm.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Đêm đầu, chọn hai người khác nhau để se duyên. Danh sách cho phép bạn chọn cả chính mình. Hai người yêu nhau được bot thông báo riêng. Bạn vốn thắng cùng phe Dân, trừ những thay đổi hoặc liên kết ảnh hưởng đến chính bạn.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Khi một người chết bởi diễn biến thông thường, người kia chết theo. Nếu họ là hai người cuối cùng còn sống, cặp đôi thắng. Mã nguồn còn có cơ chế cho người yêu thắng cùng người thuộc phe thắng. Loại do bỏ lượt hoặc rời ván được xử riêng, không kéo theo toàn bộ hậu quả tình yêu thông thường.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Ghép hai người khác phe có thể tạo ra một mối quan hệ khó đoán. Se duyên không tự chuyển cả hai sang cùng một phe.</value></string><string key="BookHunter"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Ngay cả khi bị dồn đến bước cuối, bạn vẫn có thể khiến kẻ địch phải trả giá.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Khi được kích hoạt phát bắn cuối, bot cho bạn 30 giây để chọn một người còn sống hoặc bỏ qua. Bị làng bỏ phiếu loại là một trường hợp có lượt này. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Khi Sói tấn công, bạn có cơ chế phản công riêng với tỷ lệ cơ bản 30%, tăng 20 điểm phần trăm cho mỗi Sói tham gia thêm. Bot chọn Sói trúng đạn trong nhóm tấn công. Nếu phản công thành công trước một Sói, bạn có thể sống. Rơi xuống huyệt hoặc bị loại vì bỏ lượt, rời ván không cho phát bắn cuối như thông thường.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Bắn Già làng khiến bạn mất vai Thợ săn. Khi bot gửi lượt bắn cuối, hãy quyết định trong thời gian còn lại thay vì chờ cuộc tranh luận mới.</value></string><string key="BookSerialKiller"><value>&lt;b&gt;Phe riêng&lt;/b&gt;
+&lt;i&gt;Bạn bước qua đêm với một mục tiêu của riêng mình, và không chia chiến thắng với một đàn nào.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn một người để giết. Bạn cạnh tranh với Dân, Sói, Hội kín và những vai độc lập khác. Người hộ mệnh có thể chặn đòn của bạn trong những tình huống tương ứng.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Nhiều người ghé nhà bạn sẽ bị giết. Sói có cơ chế xác suất riêng khi đối đầu bạn. Khi chỉ còn hai người, bot có thể xử thắng cho bạn, nhưng cặp tình nhân và Thợ săn được xét trước với kết cục riêng. Bạn phải còn sống để nhận chiến thắng của phe mình.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Giữ cân bằng giữa các phe có thể giúp bạn sống lâu hơn. Loại một đối thủ mạnh quá sớm đôi khi lại trao ưu thế cho phe khác.</value></string><string key="BookSorcerer"><value>&lt;b&gt;Phe Sói&lt;/b&gt;
+&lt;i&gt;Bạn lần tìm ngọn đèn tiên tri để trao hướng đi cho bóng tối.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn một người để dò. Bạn nhận ra Ma Sói, Sói đầu đàn, Sói con, Sói băng hoặc Tiên tri thật theo nhóm kết quả tương ứng. Các vai khác cho kết quả ngoài những nhóm này. Bạn thắng cùng phe Sói.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Bạn không có lượt săn chung như Ma Sói. Sói ẩn mình không được nhận ra là Sói trong phép dò của bạn. Nếu chỉ còn mình bạn sống, bot không tự xử phe Sói thắng.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hãy dùng thông tin để dẫn cuộc thảo luận có lợi cho đàn. Việc tự nhận quá sớm có thể khiến làng loại bạn trước khi thông tin phát huy tác dụng.</value></string><string key="BookAlphaWolf"><value>&lt;b&gt;Phe Sói&lt;/b&gt;
+&lt;i&gt;Đàn của bạn có thể lớn lên từ chính người mà cả làng vừa nghĩ là nạn nhân.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn đi săn cùng đàn. Khi có bạn tham gia, cuộc tấn công có 20% khả năng tạo vết cắn chuyển hóa thay vì cái chết thông thường, tùy vai mục tiêu và kết quả xử lý cuộc săn. Bạn thắng cùng phe Sói.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Người bị cắn có giai đoạn chờ chuyển thành Sói. Bot thông báo cho đàn và xử lý chuyển vai theo lượt. Những vai có cơ chế riêng, như Kẻ mang lời nguyền hay Thợ săn, được xét theo tương tác riêng. Tiên tri soi bạn ra Ma Sói.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hãy theo dõi cả người sắp gia nhập đàn. Vội tố hoặc giết nhầm họ có thể làm mất lợi thế mà bạn vừa tạo ra.</value></string><string key="BookWolfCub"><value>&lt;b&gt;Phe Sói&lt;/b&gt;
+&lt;i&gt;Bạn còn nhỏ, nhưng cái chết của bạn có thể khiến cả đàn nổi giận.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn tham gia cuộc săn cùng đàn. Khi bạn chết và hiệu ứng được kích hoạt, đàn có thể chọn hai mục tiêu vào đêm kế tiếp. Bạn thắng cùng phe Sói.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Hai mục tiêu vẫn chịu các quy tắc bảo vệ, phản công và biến đổi. Ăn phải Bợm rượu có thể cắt ngang lượt săn thêm. Chết vì rời ván hoặc bỏ lượt được xử riêng. Tiên tri soi bạn ra Ma Sói.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Đừng coi việc hi sinh là luôn có lợi. Lượt săn thêm chỉ đáng giá khi đàn còn đủ khả năng tận dụng.</value></string><string key="BookBlacksmith"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Lò than vẫn đỏ, và một nắm bạc có thể giữ cửa làng yên qua đêm.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Một lần trong ván, dùng kỹ năng ban ngày để rải bạc, chặn cuộc săn của đàn Sói vào đêm đó. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Trong bản bot này, bạc cũng chặn lượt đóng băng của Sói băng. Những phe khác như Sát nhân đơn độc, Hội kín và Kẻ phóng hỏa vẫn có thể hoạt động. Do đó, đêm rải bạc vẫn có thể có người chết.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Ưu tiên thời điểm làng cần bảo vệ nguồn thông tin hoặc đang đối diện một cuộc săn nguy hiểm.</value></string><string key="BookClumsyGuy"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn đã quyết rất chắc. Chỉ tiếc, lá phiếu đôi khi lại đi lạc.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn thảo luận và chọn người bỏ phiếu như mọi người. Mỗi lần bầu có 50% khả năng bot chuyển phiếu sang một người khác. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Tên xuất hiện trong kết quả có thể khác lựa chọn ban đầu của bạn. Hãy dựa vào kết quả bot công bố để biết phiếu thực tế được tính cho ai.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Khi giải thích lá phiếu, nói rõ lựa chọn dự định và suy luận của mình. Sự nhất quán qua nhiều lượt sẽ giúp làng đánh giá bạn.</value></string><string key="BookMayor"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Lời nói của bạn có sức nặng. Khi công khai chức vị, lá phiếu cũng vậy.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn có thể công khai thân phận một lần. Từ lúc đó, phiếu của bạn được tính thành hai phiếu. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Mở /vai trong tin riêng để dùng nút Công khai thân phận khi còn khả dụng. Sau khi xác nhận, cả làng biết bạn là Trưởng làng. Phiếu có trọng lượng hơn cũng khiến quyết định sai của bạn gây hậu quả lớn hơn.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Chọn thời điểm công khai khi lá phiếu thứ hai thực sự giúp làng phá thế bế tắc.</value></string><string key="BookPrince"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Cả làng có thể kết tội bạn, nhưng lần đầu ấy, thân phận sẽ giữ bạn lại.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Lần đầu bị bỏ phiếu loại, bạn lộ thân phận và sống tiếp. Cuộc bỏ phiếu đó kết thúc mà bạn được miễn xử. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Quyền miễn chỉ có một lần và áp dụng với việc bị bỏ phiếu loại. Sói, súng và các kỹ năng gây chết khác vẫn đe dọa bạn. Những lần bị bỏ phiếu loại sau không còn được miễn.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Một lần sống sót giúp làng biết vai của bạn, nhưng cũng tiêu hao quyền tự bảo vệ quan trọng nhất.</value></string><string key="BookLycan"><value>&lt;b&gt;Phe Sói&lt;/b&gt;
+&lt;i&gt;Bạn có nanh Sói, nhưng dưới ánh nhìn tiên tri lại mang gương mặt của một người dân.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn nhận đồng đội và tham gia cuộc săn như Ma Sói. Khi Tiên tri soi, bạn hiện thành Dân làng. Bạn thắng cùng phe Sói.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Lớp ngụy trang chỉ áp dụng cho phép soi liên quan. Thám tử điều tra, dấu chân, phiếu bầu và các diễn biến khác vẫn có thể làm lộ bạn. Kẻ chỉ điểm cũng không nhận ra bạn như các Sói thông thường trong phép dò của họ.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Một kết quả soi thuận lợi là cơ hội giữ uy tín. Hãy nhớ rằng những lời khai về sau vẫn phải khớp với diễn biến.</value></string><string key="BookPacifist"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Khi sân đình chỉ còn tiếng buộc tội, bạn có một lần khiến mọi người hạ tay xuống.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Một lần trong ván, bạn có thể hủy việc bỏ phiếu loại người trong ngày. Mở /vai trong tin riêng và chọn Hòa giải khi kỹ năng còn khả dụng. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Kỹ năng giúp người bị nghi có thêm thời gian, đồng thời giữ cả những đối thủ sống sót qua cuộc bỏ phiếu ấy. Xác nhận với bot để sử dụng.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Dùng khi bạn có lý do cụ thể tin rằng làng đang xử nhầm. Một ngày được giữ lại cần đi kèm một hướng điều tra mới.</value></string><string key="BookWiseElder"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn đã sống qua nhiều mùa trăng dữ, và vẫn còn một lần đứng vững trước nanh Sói.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn chịu được lần đầu bị Sói ăn theo cơ chế chống chịu của vai. Sau khi quyền này đã dùng, cuộc tấn công tiếp theo có thể giết bạn. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Nếu Xạ thủ hoặc Thợ săn giết bạn bằng kỹ năng, người đó bị chuyển thành Dân làng. Khả năng chống chịu không bảo đảm sống sót trước các nguồn chết khác. Vết cắn chuyển hóa của Sói đầu đàn cũng được xử riêng.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Đừng coi một đêm sống sót là bằng chứng mình còn nguyên quyền chống chịu. Thông báo riêng của bot cho biết điều gì đã xảy ra.</value></string><string key="BookOracle"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Sự thật đôi khi bắt đầu từ một điều chắc chắn có thể gạch bỏ.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn một người. Bot cho bạn biết một vai mà người ấy không mang. Vai dùng làm kết quả được lấy từ những vai khác đang có ở người còn sống. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Kết quả là thông tin loại trừ. Nếu không còn vai phù hợp để chọn, bạn có thể không nhận thêm manh mối. Sói băng có thể chặn lượt của bạn.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Đối chiếu kết quả với lời tự nhận. Nếu một người nhận đúng vai mà bạn đã loại trừ cho họ, làng có một câu hỏi rất đáng đặt ra.</value></string><string key="BookSandman"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Một giấc ngủ sâu phủ xuống làng, giữ mọi bước chân lại sau cánh cửa.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Một lần trong ván, bạn có thể khiến hành động của đêm kế tiếp được bỏ qua theo lượt kích hoạt của bot. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Giấc ngủ ảnh hưởng cả kẻ địch lẫn những vai đang cần điều tra, bảo vệ hoặc dùng kỹ năng ban đêm. Hãy đọc lượt xác nhận để biết đêm nào sẽ bị bỏ qua.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Khi làng cần thêm một ngày bàn luận để xử lý thông tin đã có, giấc ngủ của bạn có thể rất đáng giá.</value></string><string key="BookWolfMan"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn thuộc về làng, dù ánh mắt tiên tri lại thấy nanh Sói trên gương mặt bạn.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn tham gia thảo luận và bỏ phiếu, thắng cùng phe Dân. Bạn không đi săn và không biết danh tính đàn Sói từ vai này.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Khi Tiên tri soi, kết quả hiện Ma Sói. Đây là đặc tính của vai, không tự biến bạn thành Sói. Các kỹ năng điều tra khác có thể cho thêm căn cứ để kiểm tra lời khai.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Nếu bị tố bởi kết quả soi, hãy giải thích đặc tính của mình rồi chỉ ra bằng chứng từ hành vi và lá phiếu. Làng vẫn cần phân biệt bạn với một Sói đang mượn lời giải thích ấy.</value></string><string key="BookThief"><value>&lt;b&gt;Phe phụ thuộc vai lấy được&lt;/b&gt;
+&lt;i&gt;Bạn không chỉ lấy đi một món đồ. Bạn có thể lấy cả cuộc đời mà người khác đang đóng.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Trong chế độ thường, đêm đầu bạn chọn một người để lấy vai. Khi thành công, bạn nhận vai đó và họ trở thành Dân làng. Bạn theo mục tiêu của vai mới. Nếu không chọn, bot có thể chọn mục tiêu thay bạn.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Chế độ trộm mở rộng cho thử mỗi đêm với 50% khả năng, và người bị lấy trở thành Kẻ trộm mới. Ở chế độ này, bạn không lấy được vai Sói hoặc Hội viên bí mật. Ghé Sát nhân đơn độc hay nơi nguy hiểm có thể khiến bạn chết trước khi trộm. Đóng băng ảnh hưởng chế độ mở rộng, còn lượt trộm thường đêm đầu được xử riêng.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Đọc thẻ bot gửi để biết cơ chế trộm đang áp dụng. Sau khi thành công, kiểm tra ngay phe và kỹ năng mới.</value></string><string key="BookTroublemaker"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn chỉ cần châm thêm một câu chuyện, sân đình đã có thể mở phiên xử thứ hai.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Một lần trong ván, dùng kỹ năng để tạo thêm một lượt bỏ phiếu trong cùng ngày. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Làng có cơ hội loại thêm một đối thủ, đồng thời có thể mất thêm một đồng minh nếu nhận định sai. Mỗi lượt vẫn được xử theo quy tắc của bot và tình hình còn sống lúc ấy.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hãy cân nhắc khi đã có hai hướng nghi ngờ đủ rõ. Lượt bầu thêm sẽ hữu ích hơn nếu làng biết mình đang kiểm tra điều gì.</value></string><string key="BookChemist"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Hai chiếc cốc đặt lên bàn. Một người sẽ biết công thức của bạn có đúng hay không.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn cần một đêm pha chế trước khi có lượt mời uống. Khi bot mở kỹ năng, chọn một người. Nếu cuộc ghé thăm thành công, có 50% khả năng mục tiêu chết và 50% khả năng chính bạn chết. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Sau một lần uống được xử lý, bạn cần pha chế lại trước lượt thử tiếp theo. Việc ghé nhà có thể thất bại hoặc gây chết trước khi uống. Bảo vệ thông thường không chặn độc dược như chặn Sói.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hãy chọn người đáng nghi đủ rõ để chấp nhận đánh đổi tính mạng. Bot quyết định kết quả, người được mời không tự chọn chiếc cốc.</value></string><string key="BookSnowWolf"><value>&lt;b&gt;Phe Sói&lt;/b&gt;
+&lt;i&gt;Bạn khóa một cánh cửa trong đêm, khiến người bên trong mất lượt ra tay.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn một người ngoài đàn để đóng băng, chặn kỹ năng đêm của họ. Bạn không được đóng băng cùng người trong hai đêm liên tiếp. Bạn thắng cùng phe Sói.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Bạn giữ vai trò khống chế thay cho lượt săn thông thường. Bạc của Thợ rèn chặn kỹ năng này và Người hộ mệnh có thể bảo vệ mục tiêu. Ghé Sát nhân đơn độc có thể khiến bạn chết. Khi hết Sói săn mồi, bạn có thể chuyển thành Ma Sói theo kiểm tra của bot.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Ưu tiên người mà việc mất một lượt sẽ giúp đàn rõ rệt. Đừng quên đổi mục tiêu ở đêm kế tiếp.</value></string><string key="BookGraveDigger"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn làm công việc lặng lẽ nhất làng, nhưng những hố đất mới có thể làm đổi đường cả cuộc săn.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Khi có người chết cần chôn, bạn ra ngoài đào huyệt. Trong lúc làm việc, Sói tìm đến nhà có thể vồ hụt, còn người ghé có nguy cơ rơi xuống huyệt. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Số huyệt ảnh hưởng đến nguy cơ người ghé gặp nạn. Người thuộc phe Dân có nguy cơ thấp hơn trong phép tính này. Sát nhân đơn độc có tương tác riêng khi vấp huyệt và có thể phát hiện bạn đang làm việc. Bạn không chủ động chọn người để đẩy xuống huyệt.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Một đêm có nhiều người chết sẽ làm thay đổi mức nguy hiểm quanh bạn. Đọc thông báo để biết ai đã ghé và chuyện gì xảy ra khi bot có tiết lộ.</value></string><string key="BookAugur"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bạn đọc những khoảng trống trong vận mệnh của làng, nơi một thân phận đã vắng bóng.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Ban đêm, bot tự gửi một vai đang vắng mặt trong tập vai được xét của ván. Mỗi vai chỉ được báo một lần. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Thông tin xét người còn sống và những người vừa chết trong đêm đang xử lý. Vì thế, vai được báo vắng mặt không nhất thiết là vai chưa từng xuất hiện từ đầu. Khi hết manh mối phù hợp, bot báo không đọc thêm được điềm. Bạn cũng có thể bị đóng băng.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Ghi kèm thời điểm nhận tin. Một lời khai hợp lý hôm qua có thể cần kiểm tra lại sau khi làng trải qua một lần chuyển vai.</value></string><string key="BookArsonist"><value>&lt;b&gt;Phe riêng&lt;/b&gt;
+&lt;i&gt;Bạn để lại một vệt dầu giữa đêm yên, chờ lúc nhiều mái nhà cùng bừng sáng.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi đêm, chọn tẩm dầu một mục tiêu chưa bị tẩm hoặc châm lửa những mục tiêu đã tẩm. Bạn có thể chuẩn bị qua nhiều đêm trước khi đốt. Bạn cần còn sống để nhận chiến thắng của phe riêng.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Người hộ mệnh có thể rửa dầu hoặc cứu mục tiêu khỏi lửa theo tương tác của lượt. Người ghé nhà đang cháy cũng có thể chết. Bạn miễn bị Hội kín kết nạp trong lượt đêm thông thường. Khi còn hai người, bot có thể xử thắng cho bạn, nhưng Sát nhân đơn độc, cặp tình nhân và Xạ thủ còn đạn ảnh hưởng đến cách kết thúc.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hãy cân nhắc giữa đốt sớm để giảm số đối thủ và chờ thêm để tạo một đêm quyết định. Dầu đã rải vẫn có thể bị rửa mất.</value></string><string key="Spumpkin"><value>Bí ngô nổ</value></string><string key="BookSpumpkin"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Bên trong vẻ ngoài ngộ nghĩnh là một tiếng nổ có thể làm sân đình im bặt.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Ban ngày, chọn một người để thử kích nổ. Có 40% khả năng thành công, khi ấy cả bạn và mục tiêu bị loại. Nếu thất bại, bot báo riêng. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Khi còn sống, bạn có thể nhận lượt thử ở ngày sau. Bạn miễn bị Hội kín kết nạp trong lượt đêm thông thường. Vai gắn với chủ đề Halloween, việc có mặt trong một ván còn phụ thuộc cách chia vai.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Một lần thành công sẽ đổi mạng của bạn lấy mục tiêu. Hãy chọn khi suy luận đã đủ chắc để chấp nhận hậu quả ấy.</value></string><string key="RoleInfoSpumpkin"><value>&lt;b&gt;Bí ngô nổ · Phe Dân&lt;/b&gt;
+&lt;i&gt;Bên trong vẻ ngoài ngộ nghĩnh là một tiếng nổ có thể làm sân đình im bặt.&lt;/i&gt;
+
+Ban ngày, chọn một người để thử kích nổ. Có 40% khả năng thành công, khi ấy cả bạn và mục tiêu bị loại. Nếu thất bại, bot báo riêng. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string><string key="Chef"><value>Đầu bếp</value></string><string key="BookChef"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Một nắm gạo rắc trước cửa có thể kể lại cả đêm mà chủ nhà muốn giấu.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Ban ngày, chọn một nhà để rắc gạo. Sau đêm đó, bot cho bạn biết chủ nhà có ra ngoài và có bao nhiêu lượt ghé thăm được ghi nhận. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Bạn nhận dấu vết hoạt động, chưa biết trực tiếp danh tính người ghé hay vai của chủ nhà. Đi săn, đào huyệt hoặc châm lửa cũng có thể để lại dấu hiệu ra khỏi nhà. Sói băng có thể chặn việc nhận thông tin.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Hỏi lời khai trước khi tiết lộ dấu chân sẽ giúp bạn kiểm tra xem hai nguồn thông tin có khớp nhau hay không.</value></string><string key="RoleInfoChef"><value>&lt;b&gt;Đầu bếp · Phe Dân&lt;/b&gt;
+&lt;i&gt;Một nắm gạo rắc trước cửa có thể kể lại cả đêm mà chủ nhà muốn giấu.&lt;/i&gt;
+
+Ban ngày, chọn một nhà để rắc gạo. Sau đêm đó, bot cho bạn biết chủ nhà có ra ngoài và có bao nhiêu lượt ghé thăm được ghi nhận. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string><string key="Barkeep"><value>Chủ quán rượu</value></string><string key="BookBarkeep"><value>&lt;b&gt;Phe Dân&lt;/b&gt;
+&lt;i&gt;Quán nhỏ vẫn sáng đèn. Có người ghé tìm chén rượu, có người vô tình để lại cả thân phận.&lt;/i&gt;
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn mở quán ban đêm. Những người đang mang vai Dân làng có thể được bot chọn ngẫu nhiên để ghé. Sau ba lượt ghé thành công, một khách trở thành Bợm rượu. Bạn thắng cùng phe Dân.
+
+&lt;b&gt;Điều cần nhớ&lt;/b&gt;
+Đây là thay đổi vai thật, không chỉ là trạng thái say một đêm. Người chuyển vai biết chủ quán, còn bạn được báo người khách vừa trở thành Bợm rượu. Bạn không chủ động chọn khách. Quán cháy có thể khiến người ghé chết cùng.
+
+&lt;b&gt;Gợi ý&lt;/b&gt;
+Thông tin từ khách quen giúp bạn hiểu thêm về làng. Hãy phân biệt những người đã thực sự chuyển vai với người chỉ mới ghé một lần.</value></string><string key="RoleInfoBarkeep"><value>&lt;b&gt;Chủ quán rượu · Phe Dân&lt;/b&gt;
+&lt;i&gt;Quán nhỏ vẫn sáng đèn. Có người ghé tìm chén rượu, có người vô tình để lại cả thân phận.&lt;/i&gt;
+
+Bạn mở quán ban đêm. Những người đang mang vai Dân làng có thể được bot chọn ngẫu nhiên để ghé. Sau ba lượt ghé thành công, một khách trở thành Bợm rượu. Bạn thắng cùng phe Dân.
+
+Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>  <string key="ActionTrackHomeNotVisited"><value>{0} ở nhà suốt đêm và không có ai ghé qua.</value></string>
+  <string key="ActionTrackHomeVisitedByMul"><value>{0} ở nhà suốt đêm và có {1} người ghé qua.</value></string>
+  <string key="ActionTrackHomeVisitedByOne"><value>{0} ở nhà suốt đêm và có một người ghé qua.</value></string>
+  <string key="ActionTrackNotHomeNotVisited"><value>{0} đã ra ngoài đêm qua. Không ai ghé nhà họ.</value></string>
+  <string key="ActionTrackNotHomeVisitedByMul"><value>{0} đã ra ngoài đêm qua và có {1} người ghé nhà họ.</value></string>
+  <string key="ActionTrackNotHomeVisitedByOne"><value>{0} đã ra ngoài đêm qua và có một người ghé nhà họ.</value></string>
+  <string key="AlreadyDousedList"><value>\nBạn đã tẩm dầu nhà của: {0}.</value></string>
+  <string key="ArsonistNotFrozen"><value>Sói băng ghé qua, nhưng hơi ấm từ ngọn nến giúp bạn thoát đóng băng. Bạn vẫn có thể hành động.</value></string>
+  <string key="AskArsonistNoDoused"><value>Bạn muốn tẩm dầu nhà ai?</value></string>
+  <string key="AskChef"><value>Bạn muốn rắc gạo trước cửa nhà ai để theo dấu?</value></string>
+  <string key="AskDetonate"><value>Quả bí sắp nổ! Bạn muốn chạy đến chỗ ai?</value></string>
+  <string key="BarNewDrunks"><value>Những người đã say sau khi ghé quán: {0}.</value></string>
+  <string key="BarOpenEmpty"><value>Quán mở cửa suốt đêm, nhưng không có ai ghé.</value></string>
+  <string key="BarOpenFull"><value>Đêm nay có {0} người ghé quán.</value></string>
+  <string key="BarVisitorBurn"><value>{0} ghé quán rượu đêm qua. Quán bốc cháy và những người bên trong không kịp thoát. {1}</value></string>
+  <string key="BarkeepFrozen"><value>Sói băng đã đóng băng bạn. Đêm nay quán rượu đóng cửa.</value></string>
+  <string key="ChefFrozen"><value>Sói băng đã đóng băng bạn. Đêm nay bạn không thể rắc gạo theo dấu.</value></string>
+  <string key="DetonatedWiseElder"><value>Quả bí của {0} phát nổ. Già làng {1} đã thiệt mạng.</value></string>
+  <string key="Detonation"><value>Quả bí của {0} phát nổ và kéo theo {1}. {2}</value></string>
+  <string key="DoppelgangerEnd"><value>{0} là người cuối cùng còn lại trong làng, không còn ai để thế thân.</value></string>
+  <string key="SpumpkinFailDetonate"><value>Bạn mang quả bí đến chỗ {0}, nhưng nó chưa phát nổ.</value></string>
+  <string key="VillagerVisitBar"><value>Bạn ghé quán uống một chén rồi về. Đây là lần ghé thứ {0}.</value></string>
+  <string key="VillagerVisitBarTurns"><value>Bạn ghé quán của {0} và uống đến say.</value></string>
+  <string key="VillagerVisitBurningBar"><value>Quán rượu bốc cháy khi bạn đang ở bên trong. Bạn không kịp thoát.</value></string>
+  <string key="BlackDeathWinner"><value>{0} là người duy nhất sống sót qua {1}. Chúc mừng ngày Cá tháng Tư!</value></string>
+  <string key="BlackDeathKilledAll"><value>Không ai trong làng sống sót qua {0}. Chúc mừng ngày Cá tháng Tư!</value></string>
+  <string key="BlackDeathLovers"><value>{0} và {1} đã cùng sống sót qua {2}. Chúc mừng ngày Cá tháng Tư!</value></string>
+</strings>

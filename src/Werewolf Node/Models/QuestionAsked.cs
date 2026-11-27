@@ -2,6 +2,9 @@
 {
     public class QuestionAsked
     {
+        public string Text { get; set; }
+        public Telegram.Bot.Types.ReplyMarkups.InlineKeyboardButton[][] Buttons { get; set; }
+        public string Confirmation { get; set; }
         public QuestionType QType { get; set; }
         public string[] ValidAnswers { get; set; }
         public int MessageId { get; set; }

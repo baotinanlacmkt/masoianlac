@@ -47,12 +47,12 @@ namespace Werewolf_Node
         private TimeSpan? _timePlayed = null;
         public readonly IRole[] WolfRoles = { IRole.Wolf, IRole.AlphaWolf, IRole.WolfCub, IRole.Lycan };
         public List<long> HaveExtended = new List<long>();
-        private readonly List<IPlayer> _joined = new List<IPlayer>();
-        private readonly int _joinMsgId;
-        private readonly string FirstMessage = "";
-        private DateTime LastJoinButtonShowed = DateTime.MinValue;
-        private readonly InlineKeyboardMarkup _joinButton;
-        private readonly List<int> _joinButtons = new List<int>();
+
+        internal GameUi Ui;
+
+
+
+
         private int _playerListId = 0;
         public bool RandomMode = false;
         public bool ShowRolesOnDeath, SecretLynch, ShowIDs, AllowNSFW, ThiefFull, AllowArsonist, BurningOverkill;
@@ -219,31 +219,8 @@ namespace Werewolf_Node
                     //AddPlayer(u);
                 }
 
-                var deeplink = $"{Program.ClientId}{Guid}";
-                //create our button
-                _joinButton = new InlineKeyboardMarkup(new[]
-                {
-                    new[] { InlineKeyboardButton.WithUrl("Vào chơi",$"https://t.me/{Program.Me.Username}?start=join" + deeplink), InlineKeyboardButton.WithCallbackData("Bắt đầu", "begin|" + Guid) },
-                    new[] {InlineKeyboardButton.WithCallbackData("Luật ván này","rules|"+Guid),InlineKeyboardButton.WithCallbackData("Chỉnh luật","config|"+Guid)}
-                });
-
-                switch (GameMode)
-                {
-                    case GameMode.Chaos:
-                        FirstMessage = GetLocaleString("PlayerStartedChaosGame", u.FirstName);
-_joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage, replyMarkup: _joinButton).Result.MessageId;
-                        break;
-
-
-                    default:
-                        FirstMessage = GetLocaleString("PlayerStartedGame", u.FirstName);
-_joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage, replyMarkup: _joinButton).Result.MessageId;
-                        break;
-                }
-
-                // This can stay turned off now I think. Can enable it again if players don't get it at all
-                // SendWithQueue(GetLocaleString("NoAutoJoin", u.Username != null ? ("@" + u.Username) : u.FirstName.ToBold()));
-                SendPlayerList(true);
+                Ui = new GameUi(this, u);
+                Ui.Refresh();
 
                 new Thread(GameTimer).Start();
             }
@@ -252,7 +229,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
 
                 while (ex.InnerException != null)
                     ex = ex.InnerException;
-                Program.Send("Hmm.. something went wrong, please try starting the game again...\n" + ex.Message, chatid);
+                Program.Send("Bot chưa mở được ván. Hãy thử lại bằng /choi.", chatid);
 #if DEBUG
                 Send(ex.StackTrace);
 #else
@@ -295,7 +272,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                     };
 
 #if DEBUG
-                    SendWithQueue("Picked Language: " + chosen.FileName + ".xml");
+                    SendWithQueue("Đã chọn ngôn ngữ: " + chosen.FileName + ".xml");
 #endif
                 }
                 else
@@ -337,14 +314,6 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
             }
         }
 
-        private string GetSpecialString(string key)
-        {
-            if (SpecialStrings.Strings.TryGetValue(key, out string res))
-                return res;
-            else
-                return null;
-        }
-
         /// <summary>
         /// Gets the matching language string and formats it with parameters
         /// </summary>
@@ -355,22 +324,17 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
         {
             try
             {
-                var special = GetSpecialString(key);
-                if (special != null)
-                    return String.Format(special.FormatHTML(), args).Replace("\\n", Environment.NewLine);
-
                 var strings = Locale.File.Descendants("string").FirstOrDefault(x => x.Attribute("key")?.Value == key) ??
                               Fallback?.File.Descendants("string").FirstOrDefault(x => x.Attribute("key")?.Value == key) ??
                               Program.English.Descendants("string").FirstOrDefault(x => x.Attribute("key")?.Value == key);
+                if (strings == null && SpecialStrings.Strings.TryGetValue(key, out var special))
+                    return String.Format(special.FormatHTML(), args).Replace("\\n", Environment.NewLine);
+
                 if (strings != null)
                 {
                     var values = strings.Descendants("value");
                     var choice = Program.R.Next(values.Count());
                     var selected = values.ElementAt(choice).Value;
-
-                    //disable bluetexting /join!
-                    if (selected.ToLower().Contains("/join"))
-                        throw new Exception("/join found in the string, using the English file.");
 
                     if (String.IsNullOrWhiteSpace(selected))
                     {
@@ -426,7 +390,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                 //Send($"{Settings.GameJoinTime} seconds to join!");
                 //start with the joining time
                 var count = Players.Count;
-                int secondsElapsed = 0;
+
                 for (var i = 0; i < Settings.GameJoinTime; i++)
                 {
                     if (!IsJoining || Players == null) //killed extra game
@@ -446,57 +410,18 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                         count = Players.Count;
                     }
 
-                    if (secondsElapsed++ % 30 == 0 && _joined.Any()) //every 30 seconds, say in group who have joined
+                    if (_secondsToAdd != 0)
                     {
-                        SendWithQueue(GetLocaleString("HaveJoined", _joined.Aggregate("", (cur, p) => cur + p.GetName() + (ShowIDs ? $" (ID: <code>{p.TeleUser.Id}</code>)\n" : ", ")).TrimEnd(',', ' ') + (ShowIDs ? "" : " ")));
-                        _joined.Clear();
+                        i = Math.Max(i - _secondsToAdd, Settings.GameJoinTime - Settings.MaxJoinTime);
+                        _secondsToAdd = 0;
                     }
-
-                    try
-                    {
-                        Telegram.Bot.Types.Message r = null;
-
-                        var importantSeconds = new[] { 10, 30, 60 }; //notify when time is running out
-                        foreach (var s in importantSeconds)
-                        {
-                            if (i == Settings.GameJoinTime - s)
-                            {
-                                var str = s == 60 ? GetLocaleString("MinuteLeftToJoin") : GetLocaleString("SecondsLeftToJoin", s.ToString().ToBold());
-                                r = Program.Bot.SendTextMessageAsync(chatId: ChatId, text: str, parseMode: ParseMode.Html, replyMarkup: _joinButton).Result;
-                                break;
-                            }
-                        }
-
-                        if (_secondsToAdd != 0)
-                        {
-                            i = Math.Max(i - _secondsToAdd, Settings.GameJoinTime - Settings.MaxJoinTime);
-
-                            if (Settings.GameJoinTime > i)
-                                r = Program.Bot.SendTextMessageAsync(
-                                    chatId: ChatId,
-                                    text: GetLocaleString(
-                                        _secondsToAdd > 0 ? "SecondsAdded" : "SecondsRemoved",
-                                        Math.Abs(_secondsToAdd).ToString().ToBold(),
-                                        TimeSpan.FromSeconds(Settings.GameJoinTime - i).ToString(@"mm\:ss").ToBold()
-                                    ), parseMode: ParseMode.Html, replyMarkup: _joinButton
-                                ).Result;
-
-                            _secondsToAdd = 0;
-                        }
-                        if (r != null)
-                        {
-                            _joinButtons.Add(r.MessageId);
-                        }
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
+                    Ui?.SetSeconds(Settings.GameJoinTime - i);
                     Thread.Sleep(1000);
                 }
-                Program.Bot.EditMessageReplyMarkupAsync(chatId: ChatId, messageId: _joinMsgId, replyMarkup: null);
+
                 IsJoining = false;
                 IsInitializing = true;
+                Ui?.Refresh();
 
                 Thread.Sleep(2000); //wait for last second joins
                 CleanupButtons();
@@ -710,7 +635,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                 if (IsInitializing || !IsJoining) return;
                 //add player
                 Players.Add(p);
-                _joined.Add(p);
+
                 var groupname = String.IsNullOrWhiteSpace(DbGroup.GroupLink) ? ChatGroup : $"<a href=\"{DbGroup.GroupLink}\">{ChatGroup.FormatHTML()}</a>";
                 Send(GetLocaleString("YouJoined", groupname), p.Id);
 
@@ -873,6 +798,8 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                 {
                     player.HasUsedAbility = true;
                     SendWithQueue(GetLocaleString("MayorReveal", player.GetName()));
+                    if (player.CurrentQuestion?.QType == QuestionType.Mayor) player.CurrentQuestion = null;
+                    Program.CloseAbility(player.Id, Guid);
 
                     //Program.MessagesSent++;
                     ReplyToCallback(query,
@@ -887,6 +814,8 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                 {
                     player.HasUsedAbility = true;
                     _pacifistUsed = true;
+                    if (player.CurrentQuestion?.QType == QuestionType.Pacifist) player.CurrentQuestion = null;
+                    Program.CloseAbility(player.Id, Guid);
                     _doubleLynch = false; // peace overrides trouble
                     SendWithQueue(GetLocaleString("PacifistNoLynch", player.GetName()));
 
@@ -1282,7 +1211,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                         }
 
                     }
-                    Thread.Sleep(4000);
+                    Thread.Sleep(1000);
 
                 }
                 //do one last send
@@ -1317,97 +1246,14 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
 
         private void SendPlayerList(bool joining = false)
         {
-            if (!_playerListChanged && (!ShufflePlayerList || joining)) return;
-            if (Players == null) return;
-            try
-            {
-                new Thread(() =>
-                {
-                    try
-                    {
-                        var players = new List<IPlayer>(Players);
-                        var msg = "";
-                        if (joining)
-                        {
-                            msg = $"#players: {players.Count}\n" +
-                            players.Aggregate("", (current, p) => current + ($"{p.GetName()}\n"));
-                        }
-                        else
-                        {
-                            LastPlayersOutput = DateTime.Now;
-                            msg =
-                                $"{GetLocaleString("PlayersAlive")}: {players.Count(x => !x.IsDead)}/{players.Count}\n";
-                            var loveEmojiList = new List<string> { "❤️", "🧡", "💛", "💚", "💙", "💜", "🤎" };
-                            var loveEmoji = GameBalancing.IsDateAnywhere(14, 2, 2021) ? loveEmojiList[Program.R.Next(0, loveEmojiList.Count)] : "❤️";
-                            if (ShufflePlayerList)
-                            {
-                                msg += players.Where(x => x.IsDead).OrderBy(x => x.TimeDied)
-                                    .Aggregate("",
-                                        (current, p) =>
-                                            current +
-                                            p.GetName(dead: true) + ": " + (p.Fled ? GetLocaleString("RanAway") : GetLocaleString("Dead")) + (DbGroup.HasFlag(GroupConfig.ShowRolesDeath) ? " - " + GetDescription(p.PlayerRole) + (p.InLove ? loveEmoji : "") : "") + "\n");
-
-                                msg += players.Where(x => !x.IsDead).OrderBy(x => Program.R.Next())
-                                    .Aggregate("",
-                                        (current, p) =>
-                                            current +
-                                            p.GetName() + ": " + GetLocaleString("Alive") + "\n");
-                            }
-                            else
-                            {
-                                //Thread.Sleep(4500); //wait a moment before sending
-                                msg +=
-                                   players.OrderBy(x => x.TimeDied)
-                                       .Aggregate("",
-                                           (current, p) =>
-                                               current +
-                                               ($"{p.GetName(dead: p.IsDead)}: {(p.IsDead ? ((p.Fled ? GetLocaleString("RanAway") : GetLocaleString("Dead")) + (DbGroup.HasFlag(GroupConfig.ShowRolesDeath) ? " - " + GetDescription(p.PlayerRole) + (p.InLove ? "❤️" : "") : "")) : GetLocaleString("Alive"))}\n"));
-                                //{(p.HasUsedAbility & !p.IsDead && new[] { IRole.Prince, IRole.Mayor, IRole.Gunner, IRole.Blacksmith }.Contains(p.PlayerRole) ? " - " + GetDescription(p.PlayerRole) : "")}  //OLD CODE SHOWING KNOWN ROLES
-                            }
-                        }
-                        _playerListChanged = false;
-                        SendWithQueue(new Message(msg) { PlayerList = true, Joining = joining });
-                    }
-                    catch (Exception exc)
-                    {
-                        LogException(exc);
-                    }
-
-                }).Start();
-            }
-            catch (Exception ex)
-            {
-                LogAllExceptions(ex);
-            }
+            if (!_playerListChanged && joining) return;
+            _playerListChanged = false;
+            Ui?.Refresh();
         }
 
-        public void OutputPlayers()
-        {
-            if (!((DateTime.Now - LastPlayersOutput).TotalSeconds > (10))) return;
-            LastPlayersOutput = DateTime.Now;
-            try
-            {
-                Program.Bot.SendTextMessageAsync(chatId: ChatId, text: GetLocaleString(_playerListId != 0 ? "LatestList" : "UnableToGetList"), parseMode: ParseMode.Html, replyToMessageId: _playerListId);
-            }
-            catch { }
-        }
+        public void OutputPlayers() => Ui?.Refresh();
 
-        public async void ShowJoinButton()
-        {
-            if (!IsJoining) return;
-            if (!((DateTime.Now - LastJoinButtonShowed).TotalSeconds > (15))) return;
-            LastJoinButtonShowed = DateTime.Now;
-            try
-            {
-                var r = await Program.Bot.SendTextMessageAsync(chatId: ChatId, text: GetLocaleString("JoinByButton"), parseMode: ParseMode.Html, replyMarkup: _joinButton);
-                _joinButtons.Add(r.MessageId);
-            }
-            catch
-            {
-                // ignored
-            }
-
-        }
+        public void ShowJoinButton() => Ui?.Refresh();
         #endregion
 
         #region Roles
@@ -1493,7 +1339,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
             }
             catch (Exception ex)
             {
-                Send($"Error while assigning roles: {ex.Message}\nPlease start a new game");
+                Send("Bot chưa chia được vai. Hãy mở ván mới bằng /choi.");
                 LogException(ex);
                 Thread.Sleep(1000);
                 Program.RemoveGame(this);
@@ -1585,11 +1431,11 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
             foreach (var p in Players.ToList())
             {
                 if (p?.PlayerRole == null) continue;
-                var msg = GetRoleInfo(p.PlayerRole);
+
                 try
                 {
                     // ReSharper disable once UnusedVariable
-                    Program.SendRoleCard(p.Id,p.PlayerRole,msg).GetAwaiter().GetResult();
+                    Program.SendPlayerCard(this,p).GetAwaiter().GetResult();
 
 
                     if (p.PlayerRole == IRole.Spumpkin)
@@ -1851,8 +1697,8 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                     AddAchievement(lover, AchievementsReworked.SeeingBetweenTeams);
             }
 
-            Send(GetLocaleString("CupidChosen", loversNotify[0].GetName()), loversNotify[1].Id);
-            Send(GetLocaleString("CupidChosen", loversNotify[1].GetName()), loversNotify[0].Id);
+            Send(GetLocaleString("CupidChosen", loversNotify[0].GetName()) + "\n\n" + RoleGuidance.LoveObjective, loversNotify[1].Id);
+            Send(GetLocaleString("CupidChosen", loversNotify[1].GetName()) + "\n\n" + RoleGuidance.LoveObjective, loversNotify[0].Id);
         }
 
         private IPlayer AddLover(IPlayer existing = null)
@@ -1972,298 +1818,311 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                 foreach (var c in oldTeamMates)
                     Send(GetLocaleString("CultistBitten", p.GetName()), c.Id);
 
-            // actually transform the player
-            if (bullet.HasValue) p.Bullet = bullet.Value;
-            if (hasUsedAbility.HasValue) p.HasUsedAbility = hasUsedAbility.Value;
-            p.RoleModel = newRoleModel;
-            p.PlayerRole = toRole;
-            SetTeam(p);
-
-            // role specific after-actions
-            #region Method-specific
-            switch (method)
+            var previousTeam = p.Team;
+            p.RoleUpdateDepth++;
+            p.CurrentQuestion = null;
+            Program.CloseAbility(p.Id, Guid);
+            try
             {
-                #region Cursed
-                case TransformationMethod.BiteCursed:
-                    var msg = GetLocaleString("CursedBitten");
-                    var snowwolf = Players.GetPlayerForRole(IRole.SnowWolf);
-                    if (snowwolf != null)
-                    {
-                        Send(GetLocaleString("CursedBittenToWolves", p.GetName()), snowwolf.Id);
-                        msg += " " + GetLocaleString("WolfPackSnowList",
-                            newTeamMembers.Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next),
-                            snowwolf.GetName());
-                    }
-                    else
-                    {
-                        msg += " " + GetLocaleString("WolfPackList",
-                            newTeamMembers.Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next));
-                    }
-                    try
-                    {
-                        Send(msg, p.Id);
-                    }
-                    catch
-                    {
-                        //ignored
-                    }
-                    foreach (var w in newTeamMembers)
-                        Send(GetLocaleString("CursedBittenToWolves", p.GetName()), w.Id);
-                    break;
-                #endregion
-                #region Traitor
-                case TransformationMethod.Traitor:
-                    Send(GetLocaleString("TraitorTurnWolf"), p.Id);
-                    break;
-                #endregion
-                #region Apprentice Seer
-                case TransformationMethod.ApprenticeSeer:
-                    Send(GetLocaleString("ApprenticeNowSeer", roleModel?.GetName() ?? GetDescription(IRole.Seer)), p.Id);
-                    var beholder = Players.FirstOrDefault(x => x.PlayerRole == IRole.Beholder & !x.IsDead);
-                    if (beholder != null)
-                        Send(GetLocaleString("BeholderNewSeer", p.GetName(), roleModel?.GetName() ?? GetDescription(IRole.Seer)), beholder.Id);
-                    break;
-                #endregion
-                #region Cult
-                case TransformationMethod.ConvertToCult:
-                    var cultists = Players.GetPlayersForRoles(new[] { IRole.Cultist }, exceptPlayer: p);
-                    Send(GetLocaleString("CultConvertYou"), p.Id);
-                    Send(GetLocaleString("CultTeam", cultists.Select(x => x.GetName()).Aggregate((a, b) => a + ", " + b)), p.Id);
-                    var cultMsg = GetLocaleString("CultJoin", $"{p.GetName()}");
-                    cultMsg += "\n" + GetLocaleString("CultistsList", Players?.Where(x => x.PlayerRole == IRole.Cultist && !x.IsDead).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next));
-                    foreach (var c in cultists)
-                        Send(cultMsg, c.Id);
-                    break;
-                #endregion
-                #region Wild Child
-                case TransformationMethod.WildChild:
-                    var wolves = Players.GetPlayersForRoles(WolfRoles, exceptPlayer: p);
-                    var snowwolf1 = Players.GetPlayerForRole(IRole.SnowWolf);
-                    var teammates = string.Join(", ", wolves.Select(x => x.GetName()));
+                // actually transform the player
+                if (bullet.HasValue) p.Bullet = bullet.Value;
+                if (hasUsedAbility.HasValue) p.HasUsedAbility = hasUsedAbility.Value;
+                p.RoleModel = newRoleModel;
+                p.PlayerRole = toRole;
+                SetTeam(p);
 
-                    //notify other wolves
-                    foreach (var w in wolves)
-                    {
-                        Send(GetLocaleString("WildChildToWolves", p.GetName()), w.Id);
-                    }
-
-                    if (snowwolf1 != null)
-                    {
-                        Send(GetLocaleString("WildChildToWolves", p.GetName()), snowwolf1.Id);
-                        Send(GetLocaleString("WildChildSnowTransform", roleModel.GetName(), teammates, snowwolf1.GetName()), p.Id);
-                    }
-                    else Send(GetLocaleString("WildChildTransform", roleModel.GetName(), teammates), p.Id);
-                    break;
-                #endregion
-                #region Doppelgänger
-                case TransformationMethod.Doppelgänger:
-                    var teammates2 = "";
-                    if (!new[] { IRole.Mason, IRole.Wolf, IRole.AlphaWolf, IRole.WolfCub, IRole.Cultist, IRole.WildChild, IRole.Lycan, IRole.SnowWolf }.Contains(p.PlayerRole))
-                    {
-                        //tell them their new role
-                        Program.SendRoleCard(p.Id, p.PlayerRole, GetRoleInfo(p.PlayerRole)).GetAwaiter().GetResult();
-                    }
-                    switch (p.PlayerRole)
-                    {
-                        case IRole.Mason:
-                            foreach (var w in Players.Where(x => x.PlayerRole == IRole.Mason & !x.IsDead && x.Id != p.Id))
-                            {
-                                Send(GetLocaleString("DGToMason", $"{p.GetName()}"), w.Id);
-                                teammates2 += $"{w.GetName()}" + ", ";
-                            }
-                            Send(GetLocaleString("DGTransformToMason", roleModel.GetName(), teammates2), p.Id);
-                            break;
-                        case IRole.Seer:
-                            var bh = Players.FirstOrDefault(x => x.PlayerRole == IRole.Beholder & !x.IsDead);
-                            if (bh != null)
-                                Send(GetLocaleString("BeholderNewSeer", $"{p.GetName()}", roleModel.GetName() ?? GetDescription(IRole.Seer)), bh.Id);
-                            break;
-                        case IRole.AlphaWolf:
-                        case IRole.WolfCub:
-                        case IRole.Wolf:
-                        case IRole.Lycan:
-                            var wolves2 = Players.GetPlayersForRoles(WolfRoles, exceptPlayer: p);
-                            var snowwolf2 = Players.GetPlayerForRole(IRole.SnowWolf);
-                            teammates2 = string.Join(", ", wolves2.Select(x => x.GetName()));
-
-                            foreach (var w in wolves2)
-                            {
-                                Send(GetLocaleString($"DGToWolf", p.GetName()), w.Id);
-                            }
-
-                            if (snowwolf2 != null)
-                            {
-                                Send(GetLocaleString($"DGToWolf", p.GetName()), snowwolf2.Id);
-                                switch (p.PlayerRole)
-                                {
-                                    case IRole.AlphaWolf:
-                                        Send(GetLocaleString("DGTransformToAlphaWithSnow", roleModel.GetName(), teammates2, snowwolf2.GetName()), p.Id);
-                                        break;
-                                    case IRole.WolfCub:
-                                        Send(GetLocaleString("DGTransformToWolfCubWithSnow", roleModel.GetName(), teammates2, snowwolf2.GetName()), p.Id);
-                                        break;
-                                    case IRole.Wolf:
-                                        Send(GetLocaleString("DGTransformToWolfWithSnow", roleModel.GetName(), teammates2, snowwolf2.GetName()), p.Id);
-                                        break;
-                                    case IRole.Lycan:
-                                        Send(GetLocaleString("DGTransformToLycanWithSnow", roleModel.GetName(), teammates2, snowwolf2.GetName()), p.Id);
-                                        break;
-                                }
-                            }
-                            else
-                            {
-                                switch (p.PlayerRole)
-                                {
-                                    case IRole.AlphaWolf:
-                                        Send(GetLocaleString("DGTransformToAlpha", roleModel.GetName(), teammates2), p.Id);
-                                        break;
-                                    case IRole.WolfCub:
-                                        Send(GetLocaleString("DGTransformToWolfCub", roleModel.GetName(), teammates2), p.Id);
-                                        break;
-                                    case IRole.Wolf:
-                                        Send(GetLocaleString("DGTransformToWolf", roleModel.GetName(), teammates2), p.Id);
-                                        break;
-                                    case IRole.Lycan:
-                                        Send(GetLocaleString("DGTransformToLycan", roleModel.GetName(), teammates2), p.Id);
-                                        break;
-                                }
-                            }
-                            break;
-                        case IRole.SnowWolf:
-                            wolves = Players.GetPlayersForRoles(WolfRoles);
-                            teammates2 = string.Join(", ", wolves.Select(x => x.GetName()));
-                            foreach (var w in wolves)
-                            {
-                                Send(GetLocaleString($"DGToSnowWolf", p.GetName()), w.Id);
-                            }
-                            Send(GetLocaleString("DGTransformToSnowWolf", roleModel.GetName(), teammates2), p.Id);
-                            break;
-                        case IRole.Cultist:
-                            foreach (var w in Players.Where(x => x.PlayerRole == IRole.Cultist & !x.IsDead && x.Id != p.Id))
-                            {
-                                Send(GetLocaleString("DGToCult", p.GetName()), w.Id);
-                                teammates2 += $"{w.GetName()}" + ", ";
-                            }
-                            Send(GetLocaleString("DGTransformToCult", roleModel.GetName(), teammates2), p.Id);
-                            break;
-                        default:
-                            break;
-                    }
-                    break;
-                #endregion
-                #region Alpha
-                case TransformationMethod.AlphaBitten:
-                    if (p.PlayerRole == IRole.Cultist)
-                        foreach (var m in Players.Where(x => x.PlayerRole == IRole.Cultist & !x.IsDead && x.Id != p.Id))
-                            Send(GetLocaleString("CultistBitten", p.GetName()), m.Id);
-                    var msg1 = GetLocaleString("BittenTurned");
-                    if (newTeamMembers?.Count() > 1)
-                    {
-                        if (newTeamMembers.Any(x => x.PlayerRole == IRole.SnowWolf))
+                // role specific after-actions
+                #region Method-specific
+                switch (method)
+                {
+                    #region Cursed
+                    case TransformationMethod.BiteCursed:
+                        var msg = GetLocaleString("CursedBitten");
+                        var snowwolf = Players.GetPlayerForRole(IRole.SnowWolf);
+                        if (snowwolf != null)
                         {
-                            msg1 += " " + GetLocaleString("WolfPackSnowList",
-                                newTeamMembers.Where(x => WolfRoles.Contains(x.PlayerRole)).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next),
-                                newTeamMembers.First(x => x.PlayerRole == IRole.SnowWolf).GetName());
+                            Send(GetLocaleString("CursedBittenToWolves", p.GetName()), snowwolf.Id);
+                            msg += " " + GetLocaleString("WolfPackSnowList",
+                                newTeamMembers.Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next),
+                                snowwolf.GetName());
                         }
                         else
                         {
-                            msg1 += " " + GetLocaleString("WolfPackList",
-                                newTeamMembers.Where(x => WolfRoles.Contains(x.PlayerRole)).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next));
+                            msg += " " + GetLocaleString("WolfPackList",
+                                newTeamMembers.Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next));
                         }
-                    }
-                    Players.GetPlayerForRole(IRole.AlphaWolf, false).AlphaConvertCount++;
-
-                    Send(msg1, p.Id);
-                    break;
-                #endregion
-                #region Thief
-                case TransformationMethod.ThiefSteal:
-                    Send(GetLocaleString("ThiefStoleRole", roleModel.GetName()), p.Id);
-                    Program.SendRoleCard(p.Id, p.PlayerRole, GetRoleInfo(p.PlayerRole)).GetAwaiter().GetResult();
-                    switch (p.PlayerRole)
-                    {
-                        case IRole.Mason:
-                            foreach (var w in Players.Where(x => x.PlayerRole == IRole.Mason & !x.IsDead && x.Id != p.Id))
-                            {
-                                Send(GetLocaleString("ThiefToMason", roleModel.GetName(), p.GetName()), w.Id);
-                            }
-                            break;
-                        case IRole.Seer:
-                            var bh = Players.FirstOrDefault(x => x.PlayerRole == IRole.Beholder & !x.IsDead);
-                            if (bh != null)
-                                Send(GetLocaleString("BeholderSeerStolen", p.GetName(), roleModel.GetName()), bh.Id);
-                            break;
-                        case IRole.AlphaWolf:
-                        case IRole.WolfCub:
-                        case IRole.Wolf:
-                        case IRole.Lycan:
-                            foreach (var w in Players.Where(x => !x.IsDead && x.Id != p.Id && (WolfRoles.Contains(x.PlayerRole) || x.PlayerRole == IRole.SnowWolf)))
-                            {
-                                Send(GetLocaleString("ThiefToWolf", roleModel.GetName(), p.GetName()), w.Id);
-                            }
-                            break;
-                        case IRole.SnowWolf:
-                            foreach (var w in Players.GetPlayersForRoles(WolfRoles))
-                            {
-                                Send(GetLocaleString("ThiefToSnowWolf", roleModel.GetName(), p.GetName()), w.Id);
-                            }
-                            break;
-                        case IRole.Cultist:
-                            foreach (var w in Players.Where(x => x.PlayerRole == IRole.Cultist & !x.IsDead && x.Id != p.Id))
-                            {
-                                Send(GetLocaleString("ThiefToCult", roleModel.GetName(), p.GetName()), w.Id);
-                            }
-                            break;
-                        case IRole.Doppelgänger:
-                            Send(GetLocaleString("NewDGRoleModel", Players.First(x => x.Id == p.RoleModel).GetName()), p.Id);
-                            break;
-                        case IRole.WildChild:
-                            Send(GetLocaleString("NewWCRoleModel", Players.First(x => x.Id == p.RoleModel).GetName()), p.Id);
-                            break;
-                        default:
-                            break;
-                    }
-                    break;
-                case TransformationMethod.ThiefStolen:
-                    Send(GetLocaleString((ThiefFull == true ? "ThiefStoleYourRoleThief" : "ThiefStoleYourRoleVillager")), p.Id);
-                    break;
+                        try
+                        {
+                            Send(msg, p.Id);
+                        }
+                        catch
+                        {
+                            //ignored
+                        }
+                        foreach (var w in newTeamMembers)
+                            Send(GetLocaleString("CursedBittenToWolves", p.GetName()), w.Id);
+                        break;
                     #endregion
+                    #region Traitor
+                    case TransformationMethod.Traitor:
+                        Send(GetLocaleString("TraitorTurnWolf"), p.Id);
+                        break;
+                    #endregion
+                    #region Apprentice Seer
+                    case TransformationMethod.ApprenticeSeer:
+                        Send(GetLocaleString("ApprenticeNowSeer", roleModel?.GetName() ?? GetDescription(IRole.Seer)), p.Id);
+                        var beholder = Players.FirstOrDefault(x => x.PlayerRole == IRole.Beholder & !x.IsDead);
+                        if (beholder != null)
+                            Send(GetLocaleString("BeholderNewSeer", p.GetName(), roleModel?.GetName() ?? GetDescription(IRole.Seer)), beholder.Id);
+                        break;
+                    #endregion
+                    #region Cult
+                    case TransformationMethod.ConvertToCult:
+                        var cultists = Players.GetPlayersForRoles(new[] { IRole.Cultist }, exceptPlayer: p);
+                        Send(GetLocaleString("CultConvertYou"), p.Id);
+                        Send(GetLocaleString("CultTeam", cultists.Select(x => x.GetName()).Aggregate((a, b) => a + ", " + b)), p.Id);
+                        var cultMsg = GetLocaleString("CultJoin", $"{p.GetName()}");
+                        cultMsg += "\n" + GetLocaleString("CultistsList", Players?.Where(x => x.PlayerRole == IRole.Cultist && !x.IsDead).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next));
+                        foreach (var c in cultists)
+                            Send(cultMsg, c.Id);
+                        break;
+                    #endregion
+                    #region Wild Child
+                    case TransformationMethod.WildChild:
+                        var wolves = Players.GetPlayersForRoles(WolfRoles, exceptPlayer: p);
+                        var snowwolf1 = Players.GetPlayerForRole(IRole.SnowWolf);
+                        var teammates = string.Join(", ", wolves.Select(x => x.GetName()));
+
+                        //notify other wolves
+                        foreach (var w in wolves)
+                        {
+                            Send(GetLocaleString("WildChildToWolves", p.GetName()), w.Id);
+                        }
+
+                        if (snowwolf1 != null)
+                        {
+                            Send(GetLocaleString("WildChildToWolves", p.GetName()), snowwolf1.Id);
+                            Send(GetLocaleString("WildChildSnowTransform", roleModel.GetName(), teammates, snowwolf1.GetName()), p.Id);
+                        }
+                        else Send(GetLocaleString("WildChildTransform", roleModel.GetName(), teammates), p.Id);
+                        break;
+                    #endregion
+                    #region Doppelgänger
+                    case TransformationMethod.Doppelgänger:
+                        var teammates2 = "";
+                        switch (p.PlayerRole)
+                        {
+                            case IRole.Mason:
+                                foreach (var w in Players.Where(x => x.PlayerRole == IRole.Mason & !x.IsDead && x.Id != p.Id))
+                                {
+                                    Send(GetLocaleString("DGToMason", $"{p.GetName()}"), w.Id);
+                                    teammates2 += $"{w.GetName()}" + ", ";
+                                }
+                                Send(GetLocaleString("DGTransformToMason", roleModel.GetName(), teammates2), p.Id);
+                                break;
+                            case IRole.Seer:
+                                var bh = Players.FirstOrDefault(x => x.PlayerRole == IRole.Beholder & !x.IsDead);
+                                if (bh != null)
+                                    Send(GetLocaleString("BeholderNewSeer", $"{p.GetName()}", roleModel.GetName() ?? GetDescription(IRole.Seer)), bh.Id);
+                                break;
+                            case IRole.AlphaWolf:
+                            case IRole.WolfCub:
+                            case IRole.Wolf:
+                            case IRole.Lycan:
+                                var wolves2 = Players.GetPlayersForRoles(WolfRoles, exceptPlayer: p);
+                                var snowwolf2 = Players.GetPlayerForRole(IRole.SnowWolf);
+                                teammates2 = string.Join(", ", wolves2.Select(x => x.GetName()));
+
+                                foreach (var w in wolves2)
+                                {
+                                    Send(GetLocaleString($"DGToWolf", p.GetName()), w.Id);
+                                }
+
+                                if (snowwolf2 != null)
+                                {
+                                    Send(GetLocaleString($"DGToWolf", p.GetName()), snowwolf2.Id);
+                                    switch (p.PlayerRole)
+                                    {
+                                        case IRole.AlphaWolf:
+                                            Send(GetLocaleString("DGTransformToAlphaWithSnow", roleModel.GetName(), teammates2, snowwolf2.GetName()), p.Id);
+                                            break;
+                                        case IRole.WolfCub:
+                                            Send(GetLocaleString("DGTransformToWolfCubWithSnow", roleModel.GetName(), teammates2, snowwolf2.GetName()), p.Id);
+                                            break;
+                                        case IRole.Wolf:
+                                            Send(GetLocaleString("DGTransformToWolfWithSnow", roleModel.GetName(), teammates2, snowwolf2.GetName()), p.Id);
+                                            break;
+                                        case IRole.Lycan:
+                                            Send(GetLocaleString("DGTransformToLycanWithSnow", roleModel.GetName(), teammates2, snowwolf2.GetName()), p.Id);
+                                            break;
+                                    }
+                                }
+                                else
+                                {
+                                    switch (p.PlayerRole)
+                                    {
+                                        case IRole.AlphaWolf:
+                                            Send(GetLocaleString("DGTransformToAlpha", roleModel.GetName(), teammates2), p.Id);
+                                            break;
+                                        case IRole.WolfCub:
+                                            Send(GetLocaleString("DGTransformToWolfCub", roleModel.GetName(), teammates2), p.Id);
+                                            break;
+                                        case IRole.Wolf:
+                                            Send(GetLocaleString("DGTransformToWolf", roleModel.GetName(), teammates2), p.Id);
+                                            break;
+                                        case IRole.Lycan:
+                                            Send(GetLocaleString("DGTransformToLycan", roleModel.GetName(), teammates2), p.Id);
+                                            break;
+                                    }
+                                }
+                                break;
+                            case IRole.SnowWolf:
+                                wolves = Players.GetPlayersForRoles(WolfRoles);
+                                teammates2 = string.Join(", ", wolves.Select(x => x.GetName()));
+                                foreach (var w in wolves)
+                                {
+                                    Send(GetLocaleString($"DGToSnowWolf", p.GetName()), w.Id);
+                                }
+                                Send(GetLocaleString("DGTransformToSnowWolf", roleModel.GetName(), teammates2), p.Id);
+                                break;
+                            case IRole.Cultist:
+                                foreach (var w in Players.Where(x => x.PlayerRole == IRole.Cultist & !x.IsDead && x.Id != p.Id))
+                                {
+                                    Send(GetLocaleString("DGToCult", p.GetName()), w.Id);
+                                    teammates2 += $"{w.GetName()}" + ", ";
+                                }
+                                Send(GetLocaleString("DGTransformToCult", roleModel.GetName(), teammates2), p.Id);
+                                break;
+                            default:
+                                break;
+                        }
+                        break;
+                    #endregion
+                    #region Alpha
+                    case TransformationMethod.AlphaBitten:
+                        if (p.PlayerRole == IRole.Cultist)
+                            foreach (var m in Players.Where(x => x.PlayerRole == IRole.Cultist & !x.IsDead && x.Id != p.Id))
+                                Send(GetLocaleString("CultistBitten", p.GetName()), m.Id);
+                        var msg1 = GetLocaleString("BittenTurned");
+                        if (newTeamMembers?.Count() > 1)
+                        {
+                            if (newTeamMembers.Any(x => x.PlayerRole == IRole.SnowWolf))
+                            {
+                                msg1 += " " + GetLocaleString("WolfPackSnowList",
+                                    newTeamMembers.Where(x => WolfRoles.Contains(x.PlayerRole)).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next),
+                                    newTeamMembers.First(x => x.PlayerRole == IRole.SnowWolf).GetName());
+                            }
+                            else
+                            {
+                                msg1 += " " + GetLocaleString("WolfPackList",
+                                    newTeamMembers.Where(x => WolfRoles.Contains(x.PlayerRole)).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next));
+                            }
+                        }
+                        Players.GetPlayerForRole(IRole.AlphaWolf, false).AlphaConvertCount++;
+
+                        Send(msg1, p.Id);
+                        break;
+                    #endregion
+                    #region Thief
+                    case TransformationMethod.ThiefSteal:
+                        Send(GetLocaleString("ThiefStoleRole", roleModel.GetName()), p.Id);
+                    
+                        switch (p.PlayerRole)
+                        {
+                            case IRole.Mason:
+                                foreach (var w in Players.Where(x => x.PlayerRole == IRole.Mason & !x.IsDead && x.Id != p.Id))
+                                {
+                                    Send(GetLocaleString("ThiefToMason", roleModel.GetName(), p.GetName()), w.Id);
+                                }
+                                break;
+                            case IRole.Seer:
+                                var bh = Players.FirstOrDefault(x => x.PlayerRole == IRole.Beholder & !x.IsDead);
+                                if (bh != null)
+                                    Send(GetLocaleString("BeholderSeerStolen", p.GetName(), roleModel.GetName()), bh.Id);
+                                break;
+                            case IRole.AlphaWolf:
+                            case IRole.WolfCub:
+                            case IRole.Wolf:
+                            case IRole.Lycan:
+                                foreach (var w in Players.Where(x => !x.IsDead && x.Id != p.Id && (WolfRoles.Contains(x.PlayerRole) || x.PlayerRole == IRole.SnowWolf)))
+                                {
+                                    Send(GetLocaleString("ThiefToWolf", roleModel.GetName(), p.GetName()), w.Id);
+                                }
+                                break;
+                            case IRole.SnowWolf:
+                                foreach (var w in Players.GetPlayersForRoles(WolfRoles))
+                                {
+                                    Send(GetLocaleString("ThiefToSnowWolf", roleModel.GetName(), p.GetName()), w.Id);
+                                }
+                                break;
+                            case IRole.Cultist:
+                                foreach (var w in Players.Where(x => x.PlayerRole == IRole.Cultist & !x.IsDead && x.Id != p.Id))
+                                {
+                                    Send(GetLocaleString("ThiefToCult", roleModel.GetName(), p.GetName()), w.Id);
+                                }
+                                break;
+                            case IRole.Doppelgänger:
+                                Send(GetLocaleString("NewDGRoleModel", Players.First(x => x.Id == p.RoleModel).GetName()), p.Id);
+                                break;
+                            case IRole.WildChild:
+                                Send(GetLocaleString("NewWCRoleModel", Players.First(x => x.Id == p.RoleModel).GetName()), p.Id);
+                                break;
+                            default:
+                                break;
+                        }
+                        break;
+                    case TransformationMethod.ThiefStolen:
+                        Send(GetLocaleString((ThiefFull == true ? "ThiefStoleYourRoleThief" : "ThiefStoleYourRoleVillager")), p.Id);
+                        break;
+                        #endregion
+                }
+                #endregion
+                #region General
+                switch (p.PlayerRole)
+                {
+                    case IRole.ApprenticeSeer:
+                        if (Players.Count(x => !x.IsDead && x.PlayerRole == IRole.Seer) == 0)
+                        {
+                            Transform(p, IRole.Seer, TransformationMethod.ApprenticeSeer, roleModel: roleModel);
+                        }
+                        break;
+                    case IRole.Traitor:
+                        if (Players.Count(x => !x.IsDead && WolfRoles.Contains(x.PlayerRole)) == 0)
+                        {
+                            Transform(p, IRole.Wolf, TransformationMethod.Traitor);
+                        }
+                        break;
+                    case IRole.WildChild:
+                        Send(GetLocaleString("NewWCRoleModel", Players.FirstOrDefault(x => x.Id == p.RoleModel)?.GetName() ?? "None was chosen!"), p.Id);
+                        break;
+                    case IRole.Mayor:
+                        if (!p.HasUsedAbility && (GameDay != 1 || Time != GameTime.Night))
+                        {
+                            var choices = new[] { new[] { InlineKeyboardButton.WithCallbackData(GetLocaleString("Reveal"), $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.Mayor}|reveal") } }.ToList();
+                            SendMenu(choices, p, GetLocaleString("AskMayor"), QuestionType.Mayor);
+                        }
+                        break;
+                    case IRole.Pacifist:
+                        if (!p.HasUsedAbility && (GameDay != 1 || Time != GameTime.Night))
+                        {
+                            var choices = new[] { new[] { InlineKeyboardButton.WithCallbackData(GetLocaleString("Peace"), $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.Pacifist}|peace") } }.ToList();
+                            SendMenu(choices, p, GetLocaleString("AskPacifist"), QuestionType.Pacifist);
+                        }
+                        break;
+                }
+                #endregion
             }
-            #endregion
-            #region General
-            switch (p.PlayerRole)
+            finally
             {
-                case IRole.ApprenticeSeer:
-                    if (Players.Count(x => !x.IsDead && x.PlayerRole == IRole.Seer) == 0)
-                    {
-                        Transform(p, IRole.Seer, TransformationMethod.ApprenticeSeer, roleModel: roleModel);
-                    }
-                    break;
-                case IRole.Traitor:
-                    if (Players.Count(x => !x.IsDead && WolfRoles.Contains(x.PlayerRole)) == 0)
-                    {
-                        Transform(p, IRole.Wolf, TransformationMethod.Traitor);
-                    }
-                    break;
-                case IRole.WildChild:
-                    Send(GetLocaleString("NewWCRoleModel", Players.FirstOrDefault(x => x.Id == p.RoleModel)?.GetName() ?? "None was chosen!"), p.Id);
-                    break;
-                case IRole.Mayor:
-                    if (!p.HasUsedAbility && (GameDay != 1 || Time != GameTime.Night))
-                    {
-                        var choices = new[] { new[] { InlineKeyboardButton.WithCallbackData(GetLocaleString("Reveal"), $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.Mayor}|reveal") } }.ToList();
-                        SendMenu(choices, p, GetLocaleString("AskMayor"), QuestionType.Mayor);
-                    }
-                    break;
-                case IRole.Pacifist:
-                    if (!p.HasUsedAbility && (GameDay != 1 || Time != GameTime.Night))
-                    {
-                        var choices = new[] { new[] { InlineKeyboardButton.WithCallbackData(GetLocaleString("Peace"), $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.Pacifist}|peace") } }.ToList();
-                        SendMenu(choices, p, GetLocaleString("AskPacifist"), QuestionType.Pacifist);
-                    }
-                    break;
+                p.RoleUpdateDepth--;
+                if (p.RoleUpdateDepth == 0 && !p.IsDead) NotifyRoleUpdate(p, previousTeam);
             }
-            #endregion
+        }
+
+        private void NotifyRoleUpdate(IPlayer player, ITeam previousTeam)
+        {
+            try { Program.SendPlayerCard(this, player, previousTeam).GetAwaiter().GetResult(); }
+            catch (Exception error) { Console.WriteLine("Chưa gửi được hướng dẫn đổi vai: " + error.GetType().Name); }
         }
 
         private enum TransformationMethod
@@ -2483,11 +2342,19 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
 
         #region Cycles
 
+        // Apply the new pace to groups still using the previous default settings.
+        private bool LegacyPace => DbGroup.DayTime == 100 && DbGroup.NightTime == 60 && DbGroup.LynchTime == 45;
+        internal int DaySeconds => LegacyPace ? 60 : DbGroup.DayTime ?? 60;
+        internal int NightSeconds => LegacyPace ? 30 : DbGroup.NightTime ?? 30;
+        internal int VoteSeconds => LegacyPace ? 30 : DbGroup.LynchTime ?? 30;
+
         public volatile bool Paused;
         private void WaitTick()
         {
             while (Paused && IsRunning) Thread.Sleep(200);
+            if (!IsRunning) return;
             Thread.Sleep(1000);
+            Ui?.Tick();
         }
         public void ForceStart()
         {
@@ -2539,11 +2406,12 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                 }
 
                 if (lynchAttempt == 2) SendWithQueue(GetLocaleString("TroubleDoubleLynchNow"));
-                SendWithQueue(GetLocaleString("LynchTime", DbGroup.LynchTime.ToBold() ?? Settings.TimeLynch.ToBold()));
+                SendWithQueue(GetLocaleString("LynchTime", VoteSeconds.ToBold()));
                 SendPlayerList();
                 SendLynchMenu();
+                Ui?.BeginPhase(VoteSeconds);
 
-                for (var i = 0; i < (DbGroup.LynchTime ?? Settings.TimeLynch); i++)
+                for (var i = 0; i < (VoteSeconds); i++)
                 {
                     WaitTick();
                     if (CheckForGameEnd()) return;
@@ -2796,18 +2664,13 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
             if (Players == null) return;
             foreach (var p in Players)
                 p.CurrentQuestion = null;
-            var timeToAdd = 0;
-#if DEBUG
-            Settings.TimeDay = 20;
-            timeToAdd = 0;
-#endif
-            SendWithQueue(GetLocaleString("DayTime", ((DbGroup.DayTime ?? Settings.TimeDay) + timeToAdd).ToBold()));
+            var duration = DaySeconds;
             SendWithQueue(GetLocaleString("Day", GameDay.ToBold()));
             SendPlayerList();
-
             SendDayActions();
-            //incremental sleep time for large players....
-            for (int i=0; i<(DbGroup.DayTime ?? Settings.TimeDay)+timeToAdd && IsRunning; i++) WaitTick();
+            Ui?.BeginPhase(duration);
+            SendWithQueue($"Cả làng có {duration} giây thảo luận. Bạn nghi ai, và vì sao?");
+            for (var i = 0; i < duration && IsRunning; i++) WaitTick();
 
             if (!IsRunning) return;
             try
@@ -2985,14 +2848,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
             }
             CheckRoleChanges();     //so maybe if seer got converted to wolf, appseer will promote here
             if (CheckForGameEnd()) return;
-            var nightTime = (DbGroup.NightTime ?? Settings.TimeNight);
-            if (GameDay == 1)
-            {
-                if (Players.Any(x => new[] { IRole.Cupid, IRole.Doppelgänger, IRole.WildChild }.Contains(x.PlayerRole)))
-                    nightTime = Math.Max(nightTime, 120);
-                if (!ThiefFull && Players.Any(x => x.PlayerRole == IRole.Thief))
-                    nightTime = Math.Max(nightTime, 120);
-            }
+            var nightTime = NightSeconds + (GameDay == 1 ? 15 : 0);
             if (_sandmanSleep)
             {
                 _sandmanSleep = false;
@@ -3013,6 +2869,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
             SendWithQueue(GetLocaleString("NightTime", nightTime.ToBold()));
             SendPlayerList();
             SendNightActions();
+            Ui?.BeginPhase(nightTime);
 
             var nightPlayers = Players.Where(x => !x.IsDead & !x.Drunk);
             // ReSharper disable once LoopVariableIsNeverChangedInsideLoop
@@ -4389,6 +4246,8 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                                 {
                                     chemist.PlayerRole = IRole.Villager;
                                     chemist.ChangedRolesCount++;
+                                    chemist.CurrentQuestion = null;
+                                    NotifyRoleUpdate(chemist, chemist.Team);
                                     msg2 = GetLocaleString("ChemistKillWiseElder");
                                 }
                             }
@@ -4608,6 +4467,8 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                         snowwolf.PlayerRole = IRole.Wolf;
                         snowwolf.ChangedRolesCount++;
                         Send(GetLocaleString("SnowWolfTurnWolf"), snowwolf.Id);
+                        snowwolf.CurrentQuestion = null;
+                        NotifyRoleUpdate(snowwolf, snowwolf.Team);
                     }
                     else return false; //bitten is turning wolf! game doesn't end
                 }
@@ -5114,6 +4975,8 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                 }
                 to.CurrentQuestion = (new QuestionAsked
                 {
+                    Text = text,
+                    Buttons = choices.ToArray(),
                     QType = qtype,
                     ValidAnswers = choices.SelectMany(row => row).Select(button => button.CallbackData).ToArray(),
                     MessageId = msgId
@@ -5477,14 +5340,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
         #endregion
 
         #region Helpers
-        public void CleanupButtons()
-        {
-            foreach (var id in _joinButtons)
-            {
-                Program.Bot.DeleteMessageAsync(chatId: ChatId, messageId: id);
-                Thread.Sleep(500);
-            }
-        }
+        public void CleanupButtons() => Ui?.Refresh();
         public void FleePlayer(long banid)
         {
             if (IsInitializing)
@@ -5523,17 +5379,7 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
 
         public void Kill()
         {
-            //forces game to exit
-            try
-            {
-                if (IsJoining) //try to remove the joining button...
-                    Program.Bot.EditMessageReplyMarkupAsync(chatId: ChatId, messageId: _joinMsgId, replyMarkup: null);
-            }
-            catch
-            {
-                //ignored
-            }
-            Send("Người mở ván đã kết thúc ván.");
+            Send(IsJoining ? "Chủ phòng đã hủy sảnh." : "Chủ phòng đã dừng ván.");
             Program.RemoveGame(this);
         }
 
@@ -5578,13 +5424,18 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
                 {
                     i = 30;
                 }
+                while (Paused && IsRunning) Thread.Sleep(200);
+                if (!IsRunning) break;
                 Thread.Sleep(1000);
             }
+            var finalMessage = hunter.CurrentQuestion?.MessageId ?? 0;
             hunter.IsDead = true;
+            hunter.CurrentQuestion = null;
+            if (!IsRunning) return;
             if (hunter.Choice == 0)
             {
                 SendWithQueue(GetLocaleString(method == KillMthd.Lynch ? "HunterNoChoiceLynched" : "HunterNoChoiceShot", hunter.GetName()));
-                Program.Bot.EditMessageTextAsync(chatId: hunter.Id, messageId: hunter.CurrentQuestion.MessageId, text: GetLocaleString("TimesUp"));
+                Program.Bot.EditMessageTextAsync(chatId: hunter.Id, messageId: finalMessage, text: GetLocaleString("TimesUp"));
             }
             else
             {
@@ -5722,6 +5573,8 @@ _joinMsgId = Program.Bot.SendTextMessageAsync(chatId: chatid, text: FirstMessage
             p.DiedByVisitingKiller = diedByVisitingKiller;
             p.DiedByVisitingVictim = diedByVisitingVictim;
             p.IsDead = true;
+            p.CurrentQuestion = null;
+            Program.CloseAbility(p.Id, Guid);
             if (killers != null && killMethod.HasValue)
             {
                 DBKill(killers, p, killMethod.Value);

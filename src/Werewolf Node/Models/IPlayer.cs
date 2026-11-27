@@ -115,7 +115,25 @@ namespace Werewolf_Node.Models
 
         public long Id;
         [JsonConverter(typeof(StringEnumConverter))]
-        public QuestionAsked CurrentQuestion { get; set; }
+        internal int RoleUpdateDepth;
+        private QuestionAsked currentQuestion;
+        public QuestionAsked CurrentQuestion
+        {
+            get => System.Threading.Volatile.Read(ref currentQuestion);
+            set
+            {
+                var previous = System.Threading.Interlocked.Exchange(ref currentQuestion, value);
+                if (previous != null && previous != value)
+                    _ = Program.ClearButtons(Id, previous.MessageId);
+            }
+        }
+        internal bool ReplaceQuestion(QuestionAsked expected, QuestionAsked replacement)
+        {
+            if (System.Threading.Interlocked.CompareExchange(ref currentQuestion, replacement, expected) != expected)
+                return false;
+            if (expected != null) _ = Program.ClearButtons(Id, expected.MessageId);
+            return true;
+        }
 
 
         #region Achievement Related Stuff
