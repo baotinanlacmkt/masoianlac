@@ -35,20 +35,20 @@ namespace Werewolf_Node
             {
                 ITeam.Village =>
                     "<b>Để thắng</b>\nCùng làng loại Ma Sói, Sói đầu đàn, Sói con, Sói ẩn mình, Sói băng, Hội viên bí mật, Sát nhân đơn độc và Kẻ phóng hỏa. "
-                    + "Bot còn kiểm tra những người đang chờ hóa Sói trước khi công bố chiến thắng.\n\n"
+                    + "Quản trò còn kiểm tra những người đang chờ hóa Sói trước khi công bố chiến thắng.\n\n"
                     + "<b>Việc cần làm</b>\nDùng kỹ năng ghi trên lá bài, chia sẻ suy luận và bỏ phiếu tìm kẻ địch. "
                     + "Bảo vệ những người bạn có căn cứ tin là đồng minh. "
                     + "Kẻ chỉ điểm giúp Sói nên cần cảnh giác. Kẻ cầu án muốn bị bỏ phiếu loại, hãy cân nhắc trước khi xử họ.",
                 ITeam.Wolf =>
                     "<b>Để thắng</b>\nPhối hợp với đàn Sói làm giảm phe Dân và vượt qua các phe cạnh tranh như Hội kín, "
-                    + "Sát nhân đơn độc, Kẻ phóng hỏa. Khi đàn đủ ưu thế và các điều kiện cuối ván được thỏa mãn, bot xử phe Sói thắng.\n\n"
+                    + "Sát nhân đơn độc, Kẻ phóng hỏa. Khi đàn đủ ưu thế và các điều kiện cuối ván được thỏa mãn, Quản trò xử phe Sói thắng.\n\n"
                     + "<b>Việc cần làm</b>\n"
                     + (player.PlayerRole == IRole.Sorcerer
                         ? "Dò tìm Tiên tri và thông tin có lợi cho Sói. Bạn hỗ trợ đàn bằng kỹ năng dò và thảo luận ban ngày."
                         : player.PlayerRole == IRole.SnowWolf
-                            ? "Dùng đóng băng để chặn kỹ năng của đối thủ và hỗ trợ đàn. Khi bot chuyển bạn thành Ma Sói, bạn sẽ nhận lượt đi săn."
+                            ? "Dùng đóng băng để chặn kỹ năng của đối thủ và hỗ trợ đàn. Khi Quản trò chuyển bạn thành Ma Sói, bạn sẽ nhận lượt đi săn."
                             : "Ban đêm chọn mục tiêu cùng đàn trong tin riêng. Ban ngày giữ kín thân phận và hướng cuộc bỏ phiếu có lợi cho Sói.")
-                    + "\nNhững Sói bot đã giới thiệu là đồng đội của bạn. Kẻ chỉ điểm cũng theo phe Sói, dù danh tính có thể chưa được biết.",
+                    + "\nNhững Sói Quản trò đã giới thiệu là đồng đội của bạn. Kẻ chỉ điểm cũng theo phe Sói, dù danh tính có thể chưa được biết.",
                 ITeam.Cult =>
                     "<b>Để thắng</b>\nCùng Hội kín kết nạp người chơi để kiểm soát những người còn sống. "
                     + "Dân, Sói, Sát nhân đơn độc và Kẻ phóng hỏa đều có thể cản mục tiêu của hội.\n\n"
@@ -61,7 +61,7 @@ namespace Werewolf_Node
                     + "Bạn không cần loại một loại nhân vật cụ thể. Bị Sói ăn, bị bắn hoặc chết bởi kỹ năng khác không hoàn thành mục tiêu.",
                 ITeam.SerialKiller =>
                     "<b>Để thắng</b>\nGiành kết cục có lợi cho phe riêng của bạn và còn sống lúc được xử thắng. "
-                    + "Dân, Sói, Hội kín và Kẻ phóng hỏa đều là đối thủ. Bot có thể xử thắng khi còn hai người, "
+                    + "Dân, Sói, Hội kín và Kẻ phóng hỏa đều là đối thủ. Quản trò có thể xử thắng khi còn hai người, "
                     + "nhưng cặp tình nhân và Thợ săn có quy tắc riêng.\n\n"
                     + "<b>Việc cần làm</b>\nMỗi đêm chọn một người để giết. Ban ngày giữ kín thân phận, cân bằng các phe và tránh bị làng bỏ phiếu loại.",
                 ITeam.Arsonist =>
@@ -76,14 +76,14 @@ namespace Werewolf_Node
                     + "<b>Việc cần làm</b>\n"
                     + (player.PlayerRole == IRole.Doppelgänger
                         ? "Chọn hình mẫu đêm đầu. Khi họ chết, bạn thừa hưởng vai họ đang mang."
-                        : "Chọn người để lấy vai khi bot mở lượt. Chế độ thường có lượt trộm đêm đầu, chế độ mở rộng có quy tắc riêng ghi trên lá bài.")
+                        : "Chọn người để lấy vai khi Quản trò mở lượt. Chế độ thường có lượt trộm đêm đầu, chế độ mở rộng có quy tắc riêng ghi trên lá bài.")
                     + "\nSau khi nhận vai, đọc hướng dẫn mới để biết đồng đội và đối thủ của mình.",
                 _ => "<b>Việc cần làm</b>\nĐọc lá bài và thông báo riêng để theo đúng mục tiêu hiện tại."
             };
             if(player.PlayerRole == IRole.Cursed)
-                objective += "\n\n<b>Vai có thể đổi phe</b>\nNếu cuộc tấn công kích hoạt lời nguyền, bạn hóa Ma Sói. Từ khi bot xác nhận chuyển vai, hãy theo mục tiêu phe Sói.";
+                objective += "\n\n<b>Vai có thể đổi phe</b>\nNếu cuộc tấn công kích hoạt lời nguyền, bạn hóa Ma Sói. Từ khi Quản trò xác nhận chuyển vai, hãy theo mục tiêu phe Sói.";
             if(player.PlayerRole == IRole.WildChild)
-                objective += "\n\n<b>Vai có thể đổi phe</b>\nHình mẫu chết sẽ khiến bạn hóa Ma Sói. Bot sẽ gửi lại đồng đội và mục tiêu khi chuyển vai.";
+                objective += "\n\n<b>Vai có thể đổi phe</b>\nHình mẫu chết sẽ khiến bạn hóa Ma Sói. Quản trò sẽ gửi lại đồng đội và mục tiêu khi chuyển vai.";
             if(player.PlayerRole == IRole.Traitor)
                 objective += "\n\n<b>Vai có thể đổi phe</b>\nKhi đàn Sói hết và điều kiện chuyển vai được đáp ứng, bạn hóa Ma Sói. Khi ấy mục tiêu đổi sang giúp phe Sói thắng.";
             if(player.InLove) objective += "\n\n" + LoveObjective;

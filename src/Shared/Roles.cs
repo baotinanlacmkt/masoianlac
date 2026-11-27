@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Shared
 {
-    // If you add a role, make sure to add it into the SetTeam and GetStrength methods!
+    // If you add a role, make sure to add it into the StartingTeam and GetStrength methods!
     [Flags]
     public enum IRole : long // NOTE: IN ROLE CONFIGURATION, FALSE WILL MEAN ENABLED, TRUE WILL MEAN DISABLED!
     {

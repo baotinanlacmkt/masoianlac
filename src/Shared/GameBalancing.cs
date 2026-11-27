@@ -31,6 +31,15 @@ namespace Shared
         public static readonly Random R = new Random();
         public static readonly IRole[] WolfRoles = { IRole.Wolf, IRole.AlphaWolf, IRole.WolfCub, IRole.Lycan };
 
+        public static List<IRole> BasicRoles(int playerCount)
+        {
+            var roles = new List<IRole> { IRole.Wolf, IRole.Seer };
+            if (playerCount >= 6) roles.Add(IRole.GuardianAngel);
+            if (playerCount == 7) roles.Add(IRole.Wolf);
+            while (roles.Count < playerCount) roles.Add(IRole.Villager);
+            return roles;
+        }
+
         public static List<IRole> Balance(IRole roleflags, int playerCount, bool chaos, bool burningOverkill, out List<IRole> possibleRoles, bool validationMode = false)
         {
             List<IRole> rolesToAssign;

@@ -26,6 +26,8 @@ namespace Werewolf_Node
         internal bool StopWasJoining;
         internal int ManagerMessageId => managerId;
         internal int BoardMessageId => boardId;
+        internal int ResultMessageId { get; set; }
+        internal int ReplayMessageId => ResultMessageId != 0 ? ResultMessageId : boardId;
         internal string GameId => game.Guid;
 
         internal GameUi(Werewolf game, User host)
@@ -101,6 +103,7 @@ namespace Werewolf_Node
                         + $"Đã có {players.Length} người · "
                         + (missing > 0 ? $"Cần thêm {missing} người." : "Đã đủ người để bắt đầu.")
                         + $"\nSảnh tự chốt sau khoảng {seconds} giây."
+                        + $"\nBộ vai · {(game.AdvancedRoles || players.Length >= 8 ? "Nâng cao" : "Cơ bản")}"
                         + "\nChủ phòng · " + HostName
                         + "\n" + string.Join(", ", players.Select(p => Name(p.Name)))
                         + "\n\nChủ phòng mở @" + Program.Me.Username + " và gõ /quantri để quản lý.";
@@ -175,6 +178,7 @@ namespace Werewolf_Node
                     (45, 90, 40) => "Thong thả",
                     _ => "Tùy chỉnh"
                 };
+                rows.Add(new[] { Control("Bộ vai · " + (game.AdvancedRoles ? "Nâng cao" : "Tự động"), "roles") });
                 rows.Add(new[] { Control("Đổi nhịp · " + pace, "pace") });
                 rows.Add(new[] { Control("Lật vai khi bị loại · " + (game.ShowRolesOnDeath ? "Bật" : "Tắt"), "death") });
                 rows.Add(new[] { Control("Bỏ phiếu · " + (game.SecretLynch ? "Kín" : "Công khai"), "ballot") });
@@ -233,6 +237,8 @@ namespace Werewolf_Node
         internal async Task CloseReplay()
         {
             replay = false;
+            if (ResultMessageId != 0)
+                await Program.ClearButtons(game.ChatId, ResultMessageId);
             await RefreshAsync();
         }
     }

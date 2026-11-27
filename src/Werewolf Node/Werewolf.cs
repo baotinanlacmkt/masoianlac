@@ -34,6 +34,8 @@ namespace Werewolf_Node
             WolfCubKilled,
             NoOneCastLynch;
         public GameMode GameMode;
+        internal bool AdvancedRoles { get; set; }
+        internal bool UsesBasicRoles(int count) => !AdvancedRoles && count is >= 5 and <= 7;
         public string Guid;
         private readonly InlineKeyboardMarkup _requestPMButton;
         public DateTime LastPlayersOutput = DateTime.Now;
@@ -229,7 +231,7 @@ namespace Werewolf_Node
 
                 while (ex.InnerException != null)
                     ex = ex.InnerException;
-                Program.Send("Bot chưa mở được ván. Hãy thử lại bằng /choi.", chatid);
+                Program.Send("Quản trò chưa mở được ván. Hãy thử lại bằng /choi.", chatid);
 #if DEBUG
                 Send(ex.StackTrace);
 #else
@@ -560,7 +562,7 @@ namespace Werewolf_Node
             catch (Exception ex)
             {
                 LogAllExceptions(ex);
-                Send("Ván đã dừng do lỗi. Chủ máy xem chi tiết trong cửa sổ bot.");
+                Send("Ván đã dừng do lỗi. Chủ máy có thể xem chi tiết trong nhật ký.");
 #if DEBUG
                 Send(ex.StackTrace);
 #else
@@ -1081,6 +1083,8 @@ namespace Werewolf_Node
             Send(text, id, preview: false);
         }
 
+        internal void SendResultFallback(string caption) => SendWithQueue(caption);
+
         private void SendWithQueue(string text, string gif = null, bool requestPM = false)
         {
             _messageQueue.Enqueue(new Message(text, gif, requestPM));
@@ -1267,7 +1271,11 @@ namespace Werewolf_Node
             try
             {
                 var roleflags = (IRole)(DbGroup.RoleFlags ?? 0);
-                var rolesToAssign = GameBalancing.Balance(roleflags, Players.Count, GameMode == Shared.GameMode.Chaos, BurningOverkill, out PossibleRoles);
+                var basic = UsesBasicRoles(Players.Count);
+                var rolesToAssign = basic
+                    ? GameBalancing.BasicRoles(Players.Count)
+                    : GameBalancing.Balance(roleflags, Players.Count, GameMode == Shared.GameMode.Chaos, BurningOverkill, out PossibleRoles);
+                if (basic) PossibleRoles = rolesToAssign.ToList();
 
                 //shuffle things
                 Players.Shuffle();
@@ -1281,7 +1289,7 @@ namespace Werewolf_Node
 
                 // special roles for events
                 // valentines this time
-                if (GameBalancing.IsDateAnywhere(14, 02, 2021) && !rolesToAssign.Any(x => x == IRole.Cupid))
+                if (!basic && GameBalancing.IsDateAnywhere(14, 02, 2021) && !rolesToAssign.Any(x => x == IRole.Cupid))
                 {
                     var toReplace = rolesToAssign.FindIndex(x => x == IRole.Villager || x == IRole.Mason);
                     if (toReplace != -1) rolesToAssign[toReplace] = IRole.Cupid;
@@ -1339,7 +1347,7 @@ namespace Werewolf_Node
             }
             catch (Exception ex)
             {
-                Send("Bot chưa chia được vai. Hãy mở ván mới bằng /choi.");
+                Send("Quản trò chưa chia được vai. Hãy mở ván mới bằng /choi.");
                 LogException(ex);
                 Thread.Sleep(1000);
                 Program.RemoveGame(this);
@@ -1350,13 +1358,13 @@ namespace Werewolf_Node
         {
             foreach (var p in Players)
             {
-                SetTeam(p);
+                p.Team = StartingTeam(p.PlayerRole);
             }
         }
 
-        private static void SetTeam(IPlayer p)
+        internal static ITeam StartingTeam(IRole role)
         {
-            switch (p.PlayerRole)
+            switch (role)
             {
                 case IRole.Villager:
                 case IRole.Cursed:
@@ -1391,32 +1399,25 @@ namespace Werewolf_Node
                 case IRole.GraveDigger:
                 case IRole.Chef:
                 case IRole.Barkeep:
-                    p.Team = ITeam.Village;
-                    break;
+                    return ITeam.Village;
                 case IRole.Doppelgänger:
                 case IRole.Thief:
-                    p.Team = ITeam.Thief;
-                    break;
+                    return ITeam.Thief;
                 case IRole.Sorcerer:
                 case IRole.AlphaWolf:
                 case IRole.WolfCub:
                 case IRole.Wolf:
                 case IRole.Lycan:
                 case IRole.SnowWolf:
-                    p.Team = ITeam.Wolf;
-                    break;
+                    return ITeam.Wolf;
                 case IRole.Tanner:
-                    p.Team = ITeam.Tanner;
-                    break;
+                    return ITeam.Tanner;
                 case IRole.Cultist:
-                    p.Team = ITeam.Cult;
-                    break;
+                    return ITeam.Cult;
                 case IRole.SerialKiller:
-                    p.Team = ITeam.SerialKiller;
-                    break;
+                    return ITeam.SerialKiller;
                 case IRole.Arsonist:
-                    p.Team = ITeam.Arsonist;
-                    break;
+                    return ITeam.Arsonist;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
@@ -1829,7 +1830,7 @@ namespace Werewolf_Node
                 if (hasUsedAbility.HasValue) p.HasUsedAbility = hasUsedAbility.Value;
                 p.RoleModel = newRoleModel;
                 p.PlayerRole = toRole;
-                SetTeam(p);
+                p.Team = StartingTeam(p.PlayerRole);
 
                 // role specific after-actions
                 #region Method-specific
@@ -4785,7 +4786,6 @@ namespace Werewolf_Node
 
                         msg += GetLocaleString("NoWinner");
                         game.Winner = "NoOne";
-                        SendWithQueue(msg, GetRandomImage(NoWinner));
                         break;
 
                     case ITeam.Wolf:
@@ -4793,19 +4793,16 @@ namespace Werewolf_Node
                         {
                             msg += GetLocaleString("WolvesWin");
                             game.Winner = "Wolves";
-                            SendWithQueue(msg, GetRandomImage(WolvesWin));
                         }
                         else
                         {
                             msg += GetLocaleString("WolfWins");
                             game.Winner = "Wolf";
-                            SendWithQueue(msg, GetRandomImage(WolfWin));
                         }
                         break;
                     case ITeam.Tanner:
                         msg += GetLocaleString("TannerWins");
                         game.Winner = "Tanner";
-                        SendWithQueue(msg, GetRandomImage(TannerWin));
                         break;
                     case ITeam.Arsonist:
                         if (Players.Count(x => !x.IsDead) > 1)
@@ -4823,12 +4820,10 @@ namespace Werewolf_Node
                         }
                         msg += GetLocaleString("ArsonistWins");
                         game.Winner = "Arsonist";
-                        SendWithQueue(msg, GetRandomImage(ArsonistWins));
                         break;
                     case ITeam.Cult:
                         msg += GetLocaleString("CultWins");
                         game.Winner = "Cult";
-                        SendWithQueue(msg, GetRandomImage(CultWins)); //, GetRandomImage(Program.VillagersWin));
                         break;
                     case ITeam.SerialKiller:
                         if (Players.Count(x => !x.IsDead) > 1)
@@ -4844,14 +4839,10 @@ namespace Werewolf_Node
                         }
                         msg += GetLocaleString("SerialKillerWins");
                         game.Winner = "SerialKiller";
-                        SendWithQueue(msg, GetRandomImage(SerialKillerWins));
                         break;
                     case ITeam.Lovers:
                         msg += GetLocaleString("LoversWin");
                         game.Winner = "Lovers";
-                        if (GameBalancing.IsDateAnywhere(14, 2, 2021))
-                            LoversWin = new List<string> { "CgACAgQAAxkBY4AFS2Am26QAAVRzfm3kG7wxS9Mq7PFpsAACnQIAAkAwtVI_dFDRMF2c_h4E" };
-                        SendWithQueue(msg, GetRandomImage(LoversWin));
                         break;
                     case ITeam.SKHunter:
                         var skhunter = Players.Where(x => !x.IsDead);
@@ -4870,15 +4861,14 @@ namespace Werewolf_Node
                                 SendWithQueue(GetLocaleString("SKHunterEnd", skh.GetName(), hunter.GetName()));
                             }
                         }
-                        SendWithQueue(msg, GetRandomImage(NoWinner));
                         break;
                     default: //village
                         msg += GetLocaleString("VillageWins");
                         game.Winner = "Village";
-                        SendWithQueue(msg, GetRandomImage(VillagersWin));
                         break;
                 }
                 db.SaveChanges();
+                var resultCaption = msg;
                 switch (DbGroup.ShowRolesEnd)
                 {
                     case "None":
@@ -4897,6 +4887,7 @@ namespace Werewolf_Node
                     _timePlayed = game.TimeEnded.Value - game.TimeStarted.Value;
                     msg += "\n" + GetLocaleString("EndTime", _timePlayed.Value.ToString(@"hh\:mm\:ss"));
                 }
+                Program.PublishResult(this, team, resultCaption);
                 SendWithQueue(msg);
                 var customwins = CustomWinMessages.Where(x => Players.Any(y => y.Id == x.Key && y.Won));
                 if (customwins.Any())
@@ -4914,7 +4905,7 @@ namespace Werewolf_Node
 
                 Thread.Sleep(4500);
                 Program.RemoveGame(this);
-                Program.Replay(this);
+                if (Ui.ResultMessageId == 0) Program.EnableBoardReplay(this);
                 return true;
             }
         }

@@ -36,7 +36,7 @@ namespace Werewolf_Node
         static readonly SemaphoreSlim buttonCleanup = new SemaphoreSlim(1, 1);
         static readonly string root = AppDomain.CurrentDomain.BaseDirectory;
         static readonly string[] commands = {"choi","lang","vai","luot","sovai","luat","quantri"};
-        static readonly string[] hints = {"Mở hoặc tìm ván của nhóm","Xem bảng trạng thái ván","Xem riêng lá bài của bạn","Mở lượt hành động của bạn","Tra cứu 45 vai","Xem luật của ván","Quản lý ván trong tin riêng"};
+        static readonly string[] hints = {"Mở hoặc tìm ván của nhóm","Xem bảng trạng thái ván","Xem riêng lá bài của bạn","Mở lượt hành động của bạn","Tra cứu 45 vai","Học cách chơi và xem luật ván","Quản lý ván trong tin riêng"};
         static void Main()
         {
             using var instance = new Mutex(true, "MaSoiHoiBan_DangChay", out var first);
@@ -132,7 +132,37 @@ namespace Werewolf_Node
             InlineKeyboardButton.WithUrl(title,"https://t.me/"+Me.Username+"?start="+cmd);
         static Werewolf Mine(long uid) => games.Values.FirstOrDefault(g=>g.Players?.Any(p=>p.Id==uid)==true);
         internal static string Rules(Werewolf g) => g==null ? "Mỗi người nhận vai riêng. Đêm dùng kỹ năng, ngày bàn luận rồi bỏ phiếu. Điều kiện thắng tùy phe và vai. Gõ /choi trong nhóm để mở ván." :
-            $"Luật ván • {g.ChatGroup}\nĐêm đầu {g.NightSeconds+15}s · Đêm sau {g.NightSeconds}s · Thảo luận {g.DaySeconds}s · Bỏ phiếu tối đa {g.VoteSeconds}s.\nPhiếu {(g.SecretLynch?"kín":"công khai")}. Khi bị loại: {(g.ShowRolesOnDeath?"lật vai":"giữ kín vai")}. Hết ván lật toàn bộ vai. Hai lượt không bầu liên tiếp có thể bị loại.";
+            $"Luật ván • {g.ChatGroup}\nBộ vai: {(g.AdvancedRoles ? "Nâng cao" : "Cơ bản với 5–7 người, nâng cao từ 8 người")}.\nĐêm đầu {g.NightSeconds+15}s · Đêm sau {g.NightSeconds}s · Thảo luận {g.DaySeconds}s · Bỏ phiếu tối đa {g.VoteSeconds}s.\nPhiếu {(g.SecretLynch?"kín":"công khai")}. Khi bị loại: {(g.ShowRolesOnDeath?"lật vai":"giữ kín vai")}. Hai lượt bỏ phiếu liên tiếp không bầu có thể bị loại.";
+        static Task<Message> SendHowToPlay(long chat, Werewolf room)
+        {
+            const string guide = """
+                🐺 <b>CÁCH CHƠI MA SÓI HỘI BẠN</b>
+
+                <b>1. Vào làng và nhận vai</b>
+                Trong nhóm Telegram, gõ /choi để mở sảnh hoặc tìm sảnh hiện tại. Bấm <b>Tham gia</b> rồi bấm <b>Start (Bắt đầu)</b> trong tin riêng nếu Telegram hỏi. Khi đủ ít nhất 5 người, chủ phòng có thể dùng /quantri trong tin riêng để bắt đầu. Quản trò gửi lá bài, phe và mục tiêu cho từng người. Đọc kỹ và giữ riêng lá bài.
+
+                <b>2. Bạn cần làm gì để thắng?</b>
+                • <b>Phe Dân</b> tìm và loại Sói cùng các mối đe dọa khác. Dân làng thường dùng lời khai và lá phiếu. Tiên tri có thể soi một người, Người hộ mệnh có thể bảo vệ một người.
+                • <b>Phe Sói</b> đi săn ban đêm, che giấu thân phận ban ngày và tìm cách giành quyền kiểm soát làng.
+                • Ván Nâng cao có thể có Hội kín, vai độc lập hoặc chuyển phe. Nếu Quản trò gửi mục tiêu mới, hãy chơi theo mục tiêu đó.
+
+                <b>3. Một vòng chơi diễn ra thế nào?</b>
+                🌙 <b>Đêm.</b> Nếu có kỹ năng cần dùng, mở tin riêng với Quản trò và chọn mục tiêu trước khi hết giờ. Nếu không có lượt, chờ trời sáng. Gõ /luot trong tin riêng để mở lại hành động đang chờ.
+                ☀️ <b>Ngày.</b> Đọc thông báo trong nhóm, hỏi người khác vì sao họ nghi một ai đó và nói rõ lý do của mình. Ví dụ: “Hôm qua bạn nghi An, vì sao hôm nay bạn đổi ý?” Bạn có thể nói về vai mình nếu thấy cần, nhưng người khác cũng có thể nói dối.
+                🗳 <b>Bỏ phiếu.</b> Bấm <b>Đi bỏ phiếu</b> trên bảng ván hoặc mở tin riêng để chọn người bạn nghi. Thông thường, người có nhiều phiếu nhất bị loại. Nếu đồng hạng nhiều phiếu nhất, lượt đó không loại ai. Bỏ hai lượt bầu liên tiếp có thể khiến bạn bị loại.
+
+                <b>4. Khi bị loại hoặc kết ván</b>
+                Nếu bị loại, bạn có thể theo dõi trong nhóm. Hãy giữ kín manh mối còn biết và chỉ dùng kỹ năng cuối nếu Quản trò gửi lượt. Các vòng lặp lại cho tới khi đủ điều kiện thắng. Quản trò công bố kết quả và gửi danh sách vai theo luật phòng. Bấm <b>Chơi ván nữa</b> để mở sảnh mới.
+
+                <b>Lệnh cần nhớ</b>
+                /lang xem bảng ván trong nhóm · /vai xem vai và mục tiêu trong tin riêng · /luot mở lại hành động · /sovai tra cứu các vai.
+                """;
+            var settings = room == null
+                ? "Mặc định, phòng 5–7 người dùng bộ Cơ bản. Từ 8 người dùng bộ Nâng cao. Chủ phòng có thể chọn Nâng cao cho phòng nhỏ."
+                : System.Net.WebUtility.HtmlEncode(Rules(room));
+            return Send(guide + "\n\n<b>Luật phòng</b>\n" + settings, chat);
+        }
+
         static async Task Command(Message m)
         {
             if(m.Text==null || !m.Text.StartsWith("/")) return;
@@ -162,7 +192,7 @@ namespace Werewolf_Node
                 }
                 if (arg.StartsWith("help")) {
                     var room = games.Values.FirstOrDefault(g => g.Guid == arg.Substring(4));
-                    await Say(id, "Cách chơi\nTham gia trong nhóm rồi nhận vai ở đây. Ban đêm dùng kỹ năng khi bot hỏi, ban ngày thảo luận trong nhóm. Đến lượt bỏ phiếu, chọn người trong tin riêng.\n\n" + Rules(room));
+                    await SendHowToPlay(id, room);
                     return;
                 }
                 cmd=arg=="vai" || arg=="sovai" || arg=="luot" || arg=="quantri" ? arg : "welcome";
@@ -209,10 +239,10 @@ namespace Werewolf_Node
                 }
                 return;
             }
-            if(cmd=="sovai"){if(pm) await Book(id,0);else await Say(id,"Tra cứu riêng để giữ kín suy luận của bạn.",Open("Mở Sổ vai","sovai"));return;}
-            if(cmd=="luat"){await Say(id,Rules(pm?Mine(uid):game));return;}
+            if(cmd=="sovai"){if(pm) await Book(id);else await Say(id,"Tra cứu riêng để giữ kín suy luận của bạn.",Open("Mở Sổ vai","sovai"));return;}
+            if(cmd=="luat"){await SendHowToPlay(id,pm?Mine(uid):game);return;}
             if(cmd=="welcome" || cmd=="choi"){
-                await Say(id,"🏮 Chào bạn! Trong nhóm, gõ /choi rồi bấm Tham gia. Nhận vai và dùng kỹ năng ở đây. Chủ phòng dùng /quantri để quản lý ván.");
+                await Say(id,"🏮 Quản trò chào bạn! Trong nhóm, gõ /choi rồi bấm Tham gia. Bạn nhận vai và dùng kỹ năng tại đây. Gõ /luat để xem hướng dẫn. Chủ phòng dùng /quantri để quản lý ván.");
                 foreach(var room in games.Values.Where(g=>g.Ui?.HostId==uid))
                     await room.Ui.RefreshAsync(openManager:true);
             }
@@ -254,7 +284,7 @@ namespace Werewolf_Node
             if(player.IsDead){await Say(uid,"Bạn đã rời ván. Hãy theo dõi phần chơi còn lại trong nhóm.");return;}
             var pending=player.CurrentQuestion;
             if(pending?.Buttons==null) {
-                await Say(uid,"Hiện bạn không có lựa chọn nào đang chờ. Theo dõi nhóm và tin nhắn tiếp theo của bot.",
+                await Say(uid,"Hiện bạn không có lựa chọn nào đang chờ. Theo dõi nhóm và tin nhắn tiếp theo của Quản trò.",
                     Open("Xem vai của tôi","vai")); return;
             }
             var copy=new QuestionAsked {
@@ -267,7 +297,49 @@ namespace Werewolf_Node
                 await ClearButtons(uid,sent.MessageId);
         }
 
-        internal static void Replay(Werewolf g)
+        internal static void PublishResult(Werewolf game, ITeam team, string caption)
+        {
+            var menu = new InlineKeyboardMarkup(InlineKeyboardButton.WithCallbackData(
+                "Chơi ván nữa", "again|" + game.Guid));
+            var title = team switch
+            {
+                ITeam.Village => "Phe Dân chiến thắng",
+                ITeam.Wolf => "Phe Sói chiến thắng",
+                ITeam.Cult => "Hội kín chiến thắng",
+                ITeam.Lovers => "Cặp tình nhân chiến thắng",
+                ITeam.Tanner => "Kẻ cầu án chiến thắng",
+                ITeam.SerialKiller => "Sát nhân đơn độc chiến thắng",
+                ITeam.Arsonist => "Kẻ phóng hỏa chiến thắng",
+                _ => "Ván kết thúc không có người thắng"
+            };
+            caption = $"<b>{title}</b>\n{caption}";
+            Message result;
+            try
+            {
+                var filename = team + ".jpg";
+                using var image = System.IO.File.OpenRead(Path.Combine(root, "media", "results", filename));
+                result = Bot.SendPhotoAsync(game.ChatId, new InputFile(image, filename),
+                    caption: caption, parseMode: ParseMode.Html, replyMarkup: menu).GetAwaiter().GetResult();
+            }
+            catch (Exception error)
+            {
+                Console.WriteLine("Ảnh kết quả chưa gửi được: " + error.GetType().Name);
+                try
+                {
+                    result = Send(caption, game.ChatId, customMenu: menu).GetAwaiter().GetResult();
+                }
+                catch (Exception fallbackError)
+                {
+                    Console.WriteLine("Thông báo kết quả chưa gửi được: " + fallbackError.GetType().Name);
+                    game.SendResultFallback(caption);
+                    return;
+                }
+            }
+            game.Ui.ResultMessageId = result.MessageId;
+            lastFinished[game.ChatId] = game.Ui;
+        }
+
+        internal static void EnableBoardReplay(Werewolf g)
         {
             if(games.ContainsKey(g.ChatId)) return;
             lastFinished[g.ChatId]=g.Ui;
@@ -282,22 +354,84 @@ namespace Werewolf_Node
                     replyToMessageId:g.Ui.BoardMessageId,allowSendingWithoutReply:true);
         }
 
-        static IRole[] Roles => RoleConfigHelper.GetRoles().ToArray();
+        const int RolesPerPage = 8;
+        static readonly IRole[] Roles = RoleConfigHelper.GetRoles().ToArray();
+        static readonly string[] BookGroups = { "🏡 Phe Dân", "🐺 Phe Sói", "🕯 Hội kín", "🎭 Vai độc lập và vai chưa có phe cố định" };
+        static readonly int[][] RoleGroups = Enumerable.Range(0, BookGroups.Length)
+            .Select(group => Enumerable.Range(0, Roles.Length).Where(i => BookGroup(Roles[i]) == group)
+                .OrderBy(i => Roles[i] is IRole.Villager or IRole.Seer or IRole.GuardianAngel or IRole.Wolf ? 0 : 1)
+                .ToArray())
+            .ToArray();
+
+        static int BookGroup(IRole role) => Werewolf.StartingTeam(role) switch
+        {
+            ITeam.Village => 0,
+            ITeam.Wolf => 1,
+            ITeam.Cult => 2,
+            _ => 3
+        };
+
         static string Card(string role,string prefix="") => Languages["Vietnamese"].Doc.Descendants("string").First(x=>(string)x.Attribute("key")==prefix+role).Element("value").Value;
-        static Task<Message> Book(long id,int page){
-            var roles=Roles; var rows=new List<InlineKeyboardButton[]>();
-            for(int i=page*9;i<Math.Min(roles.Length,page*9+9);i++)
-                rows.Add(new[]{InlineKeyboardButton.WithCallbackData(Card(roles[i].ToString()),"card|"+i)});
-            var nav=new List<InlineKeyboardButton>();
-            if(page>0) nav.Add(InlineKeyboardButton.WithCallbackData("‹ Trước","book|"+(page-1)));
-            if(page<4) nav.Add(InlineKeyboardButton.WithCallbackData("Sau ›","book|"+(page+1)));
-            rows.Add(nav.ToArray());
-            return Bot.SendTextMessageAsync(id,$"Sổ vai · Trang {page+1}/5",replyMarkup:new InlineKeyboardMarkup(rows));
+        static InlineKeyboardButton BookButton(string title, int group, int page) =>
+            InlineKeyboardButton.WithCallbackData(title, $"book|{group}|{page}");
+        static InlineKeyboardButton RoleButton(string title, int index) =>
+            InlineKeyboardButton.WithCallbackData(title, $"card|{index}");
+
+        static Task<Message> Book(long id, int group = -1, int page = 0)
+        {
+            var rows = new List<InlineKeyboardButton[]>();
+            string title;
+            if (group == -1)
+            {
+                title = "📖 Sổ vai · Chọn phe để xem các vai";
+                for (var i = 0; i < BookGroups.Length; i++)
+                    rows.Add(new[] { BookButton($"{BookGroups[i]} · {RoleGroups[i].Length} vai", i, 0) });
+            }
+            else
+            {
+                var roles = RoleGroups[group];
+                var pages = (roles.Length + RolesPerPage - 1) / RolesPerPage;
+                title = $"📖 {BookGroups[group]} · {roles.Length} vai";
+                if (pages > 1) title += $" · Trang {page + 1}/{pages}";
+                if (group == 0) title += "\nGồm cả các vai bắt đầu ở phe Dân và có thể chuyển phe.";
+                foreach (var index in roles.Skip(page * RolesPerPage).Take(RolesPerPage))
+                    rows.Add(new[] { RoleButton(RoleName(Roles[index]), index) });
+
+                var nav = new List<InlineKeyboardButton>();
+                if (page > 0) nav.Add(BookButton("‹ Trang trước", group, page - 1));
+                if (page + 1 < pages) nav.Add(BookButton("Trang sau ›", group, page + 1));
+                if (nav.Count > 0) rows.Add(nav.ToArray());
+                if (page + 1 == pages && group + 1 < BookGroups.Length)
+                    rows.Add(new[] { BookButton($"{BookGroups[group + 1]} ›", group + 1, 0) });
+                rows.Add(new[] { BookButton("Về danh sách phe", -1, 0) });
+            }
+
+            return Bot.SendTextMessageAsync(id, title, replyMarkup: new InlineKeyboardMarkup(rows));
         }
+
+        static Task<Message> BookCard(long id, int index)
+        {
+            var role = Roles[index];
+            var group = BookGroup(role);
+            var roles = RoleGroups[group];
+            var position = Array.IndexOf(roles, index);
+            var nav = new List<InlineKeyboardButton>();
+            if (position > 0) nav.Add(RoleButton("‹ Vai trước", roles[position - 1]));
+            if (position + 1 < roles.Length) nav.Add(RoleButton("Vai sau ›", roles[position + 1]));
+
+            var rows = new List<InlineKeyboardButton[]>();
+            if (nav.Count > 0) rows.Add(nav.ToArray());
+            rows.Add(new[] { BookButton("Về danh sách vai", group, position / RolesPerPage),
+                BookButton("Chọn phe", -1, 0) });
+            var description = $"{BookGroups[group]} · Vai {position + 1}/{roles.Length}\n\n"
+                + RoleName(role) + "\n" + Card(role.ToString(), "Book");
+            return SendRoleCard(id, role, description, catalog: true, menu: new InlineKeyboardMarkup(rows));
+        }
+
         static async Task Click(CallbackQuery q){
             if(q.Message==null || q.Data==null)return;
             var a=q.Data.Split('|'); var id=q.Message.Chat.Id; var uid=q.From.Id;
-            if(a.Length==2 && a[0]=="again" && id<0 && lastFinished.TryGetValue(id,out var previous) && previous.BoardMessageId==q.Message.MessageId && a[1]==previous.GameId){
+            if(a.Length==2 && a[0]=="again" && id<0 && lastFinished.TryGetValue(id,out var previous) && previous.ReplayMessageId==q.Message.MessageId && a[1]==previous.GameId){
                 await Bot.AnswerCallbackQueryAsync(q.Id);
                 if(games.ContainsKey(id)){await Say(id,"Ván đang khép lại hoặc làng đã mở ván mới. Gõ /choi để xem.");return;}
                 await Command(new Message{From=q.From,Chat=q.Message.Chat,Text="/choi"});return;
@@ -336,9 +470,30 @@ namespace Werewolf_Node
                 q.Data=$"vote|{ClientId}|{living.Guid}|{(int)(mayor?QuestionType.Mayor:QuestionType.Pacifist)}|{(mayor?"reveal":"peace")}";
                 living.HandleReply(q);return;
             }
-            if(id==uid && a.Length==2 && int.TryParse(a[1],out var index)){
-                if(a[0]=="book" && index>=0 && index<5){await Bot.AnswerCallbackQueryAsync(q.Id);await Book(id,index);return;}
-                if(a[0]=="card" && index>=0 && index<Roles.Length){var r=Roles[index].ToString();await Bot.AnswerCallbackQueryAsync(q.Id);await SendRoleCard(id,Roles[index],Card(r)+"\n"+Card(r,"Book"),catalog:true,menu:new InlineKeyboardMarkup(InlineKeyboardButton.WithCallbackData("Về danh sách","book|"+index/9)));return;}
+            if(id == uid && a[0] == "book")
+            {
+                if (a.Length == 2)
+                {
+                    await Bot.AnswerCallbackQueryAsync(q.Id);
+                    await Book(id);
+                    return;
+                }
+
+                if (a.Length == 3 && int.TryParse(a[1], out var group) && int.TryParse(a[2], out var page)
+                    && page >= 0 && (group == -1 && page == 0 ||
+                        group >= 0 && group < RoleGroups.Length && page <= (RoleGroups[group].Length - 1) / RolesPerPage))
+                {
+                    await Bot.AnswerCallbackQueryAsync(q.Id);
+                    await Book(id, group, page);
+                    return;
+                }
+            }
+            if(id == uid && a.Length == 2 && a[0] == "card" && int.TryParse(a[1], out var index)
+                && index >= 0 && index < Roles.Length)
+            {
+                await Bot.AnswerCallbackQueryAsync(q.Id);
+                await BookCard(id, index);
+                return;
             }
             if(a.Length==3 && a[0]=="host"){
                 var room=games.Values.FirstOrDefault(g=>g.Guid==a[1]);
@@ -353,6 +508,8 @@ namespace Werewolf_Node
                     room.ForceStart();
                 }
                 else if(action=="config" && room.IsJoining && !room.KillTimer) room.Ui.ManagerView="config";
+                else if(action=="roles" && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config")
+                    room.AdvancedRoles = !room.AdvancedRoles;
                 else if(action=="pace" && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config"){
                     var relaxed = room.NightSeconds == 45 && room.DaySeconds == 90 && room.VoteSeconds == 40;
                     using var db = new WWContext();
