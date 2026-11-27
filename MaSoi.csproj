@@ -8,6 +8,7 @@
     <Compile Include="src/**/*.cs" Exclude="**/Properties/AssemblyInfo.cs;**/obj/**;**/bin/**;**/Helpers/ImageHelper.cs"/>
 
     <Content Include="src/Languages/*.xml" Link="Languages/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="media/events/*.jpg" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="media/results/*.jpg" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="media/roles/*" CopyToOutputDirectory="PreserveNewest"/>
     

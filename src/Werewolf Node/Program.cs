@@ -126,6 +126,33 @@ namespace Werewolf_Node
             return await Send(description, id, customMenu: menu);
         }
 
+        internal static async Task SendEvent(long chat, string text, string artwork)
+        {
+            if (text.Length <= 1024)
+            {
+                try
+                {
+                    var filename = artwork + ".jpg";
+                    using var image = System.IO.File.OpenRead(Path.Combine(root, "media", "events", filename));
+                    await Bot.SendPhotoAsync(chat, new InputFile(image, filename), caption: text, parseMode: ParseMode.Html);
+                    return;
+                }
+                catch (Exception error)
+                {
+                    Console.WriteLine("Ảnh diễn biến chưa gửi được: " + error.GetType().Name);
+                }
+            }
+
+            try
+            {
+                await Send(text, chat);
+            }
+            catch (Exception error)
+            {
+                Console.WriteLine("Thông báo diễn biến chưa gửi được: " + error.GetType().Name);
+            }
+        }
+
         static Task<Message> Say(long id,string text,params InlineKeyboardButton[] keys) =>
             Bot.SendTextMessageAsync(id,text,replyMarkup:keys.Length==0?null:new InlineKeyboardMarkup(keys));
         static InlineKeyboardButton Open(string title,string cmd) =>
