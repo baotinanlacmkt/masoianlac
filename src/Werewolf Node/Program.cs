@@ -102,7 +102,10 @@ namespace Werewolf_Node
         internal static async Task SendPlayerCard(Werewolf game, IPlayer player, ITeam? previousTeam = null)
         {
             await SendRoleCard(player.Id,player.PlayerRole,game.GetRoleInfo(player.PlayerRole));
-            await Send(RoleGuidance.Describe(player,previousTeam),player.Id);
+            var goal = RoleGuidance.Describe(player, previousTeam);
+            if (player.Team == ITeam.Wolf)
+                goal += "\nĐồng đội còn sống: " + string.Join(", ", game.Players.Where(p => !p.IsDead && p.Id != player.Id && p.Team == ITeam.Wolf).Select(p => System.Net.WebUtility.HtmlEncode(p.Name)).DefaultIfEmpty("chỉ có bạn"));
+            await Send(goal, player.Id);
         }
 
         internal static async Task<Message> SendRoleCard(long id, IRole role, string description,
@@ -169,9 +172,9 @@ namespace Werewolf_Node
                 Trong nhóm Telegram, gõ /choi để mở sảnh hoặc tìm sảnh hiện tại. Bấm <b>Tham gia</b> rồi bấm <b>Start (Bắt đầu)</b> trong tin riêng nếu Telegram hỏi. Khi đủ ít nhất 5 người, chủ phòng có thể dùng /quantri trong tin riêng để bắt đầu. Quản trò gửi lá bài, phe và mục tiêu cho từng người. Đọc kỹ và giữ riêng lá bài.
 
                 <b>2. Bạn cần làm gì để thắng?</b>
-                • <b>Phe Dân</b> tìm và loại Sói cùng các mối đe dọa khác. Dân làng thường dùng lời khai và lá phiếu. Tiên tri có thể soi một người, Người hộ mệnh có thể bảo vệ một người.
-                • <b>Phe Sói</b> đi săn ban đêm, che giấu thân phận ban ngày và tìm cách giành quyền kiểm soát làng.
-                • Ván Nâng cao có thể có Hội kín, vai độc lập hoặc chuyển phe. Nếu Quản trò gửi mục tiêu mới, hãy chơi theo mục tiêu đó.
+                • <b>Người Tốt</b> thắng khi loại hết Người Xấu.
+                • <b>Người Xấu</b> thắng khi số người còn sống của phe mình bằng hoặc vượt Người Tốt. Cả hai chế độ dùng cùng luật. Mỗi người giữ phe đến hết ván.
+                • Mỗi đêm phe xấu có một đòn tấn công chung. Châm lửa được ưu tiên; nếu không châm lửa, mục tiêu có nhiều phiếu tấn công nhất được chọn, hòa thì bốc thăm. Khi chỉ còn vai hỗ trợ, một người tạm đảm nhiệm đòn đánh.
 
                 <b>3. Một vòng chơi diễn ra thế nào?</b>
                 🌙 <b>Đêm.</b> Nếu có kỹ năng cần dùng, mở tin riêng với Quản trò và chọn mục tiêu trước khi hết giờ. Nếu không có lượt, chờ trời sáng. Gõ /luot trong tin riêng để mở lại hành động đang chờ.
@@ -330,8 +333,8 @@ namespace Werewolf_Node
                 "Chơi ván nữa", "again|" + game.Guid));
             var title = team switch
             {
-                ITeam.Village => "Phe Dân chiến thắng",
-                ITeam.Wolf => "Phe Sói chiến thắng",
+                ITeam.Village => "Người Tốt chiến thắng",
+                ITeam.Wolf => "Người Xấu chiến thắng",
                 ITeam.Cult => "Hội kín chiến thắng",
                 ITeam.Lovers => "Cặp tình nhân chiến thắng",
                 ITeam.Tanner => "Kẻ cầu án chiến thắng",
@@ -383,20 +386,14 @@ namespace Werewolf_Node
 
         const int RolesPerPage = 8;
         static readonly IRole[] Roles = RoleConfigHelper.GetRoles().ToArray();
-        static readonly string[] BookGroups = { "🏡 Phe Dân", "🐺 Phe Sói", "🕯 Hội kín", "🎭 Vai độc lập và vai chưa có phe cố định" };
+        static readonly string[] BookGroups = { "🏮 Người Tốt", "🌑 Người Xấu" };
         static readonly int[][] RoleGroups = Enumerable.Range(0, BookGroups.Length)
             .Select(group => Enumerable.Range(0, Roles.Length).Where(i => BookGroup(Roles[i]) == group)
                 .OrderBy(i => Roles[i] is IRole.Villager or IRole.Seer or IRole.GuardianAngel or IRole.Wolf ? 0 : 1)
                 .ToArray())
             .ToArray();
 
-        static int BookGroup(IRole role) => Werewolf.StartingTeam(role) switch
-        {
-            ITeam.Village => 0,
-            ITeam.Wolf => 1,
-            ITeam.Cult => 2,
-            _ => 3
-        };
+        static int BookGroup(IRole role) => GameBalancing.IsBad(role) ? 1 : 0;
 
         static string Card(string role,string prefix="") => Languages["Vietnamese"].Doc.Descendants("string").First(x=>(string)x.Attribute("key")==prefix+role).Element("value").Value;
         static InlineKeyboardButton BookButton(string title, int group, int page) =>
@@ -420,7 +417,6 @@ namespace Werewolf_Node
                 var pages = (roles.Length + RolesPerPage - 1) / RolesPerPage;
                 title = $"📖 {BookGroups[group]} · {roles.Length} vai";
                 if (pages > 1) title += $" · Trang {page + 1}/{pages}";
-                if (group == 0) title += "\nGồm cả các vai bắt đầu ở phe Dân và có thể chuyển phe.";
                 foreach (var index in roles.Skip(page * RolesPerPage).Take(RolesPerPage))
                     rows.Add(new[] { RoleButton(RoleName(Roles[index]), index) });
 

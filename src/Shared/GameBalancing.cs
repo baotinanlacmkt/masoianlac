@@ -42,104 +42,29 @@ namespace Shared
 
         public static List<IRole> Balance(IRole roleflags, int playerCount, bool chaos, bool burningOverkill, out List<IRole> possibleRoles, bool validationMode = false)
         {
-            List<IRole> rolesToAssign;
-            List<IRole> disabledRoles = roleflags.HasFlag(IRole.VALID) || validationMode
-                ? roleflags.GetUniqueRoles().ToList()
-                : new List<IRole>();
-
-            var balanced = false;
-            var attempts = 0;
-            var nonVgRoles = new[] { IRole.Cultist, IRole.SerialKiller, IRole.Tanner, IRole.Wolf, IRole.AlphaWolf, IRole.Sorcerer, IRole.WolfCub, IRole.Lycan, IRole.Thief, IRole.SnowWolf, IRole.Arsonist };
-            var revealedVgRoles = new[] { IRole.Blacksmith, IRole.Mayor, IRole.Pacifist, IRole.Gunner, IRole.Sandman, IRole.Troublemaker };
-            
-
-            do
+            var disabled = roleflags.HasFlag(IRole.VALID) || validationMode ? roleflags : IRole.None;
+            possibleRoles = RoleConfigHelper.GetRoles().Where(r => !disabled.HasFlag(r) &&
+                (r != IRole.Spumpkin || Enumerable.Range(28, 4).Any(day => IsDateAnywhere(day, 10)))).ToList();
+            var good = possibleRoles.Where(r => !IsBad(r)).ToList();
+            var bad = possibleRoles.Where(IsBad).ToList();
+            Shuffle(good);
+            Shuffle(bad);
+            var count = Math.Max(1, (playerCount + 1) / 4);
+            var result = bad.Take(count).ToList();
+            if (result.Count == 0 || good.Count == 0) throw new IndexOutOfRangeException("Thiếu vai cho một phe.");
+            while (result.Count < count) result.Add(result[0]);
+            if (good.Any(r => r is IRole.Thief or IRole.Doppelgänger))
             {
-                attempts++;
-                if (attempts >= 500)
-                {
-                    throw new IndexOutOfRangeException("Unable to create a balanced game.  Please try again.\nPlayer count: " + playerCount);
-                }
-
-
-                //determine which roles should be assigned
-                rolesToAssign = GetRoleList(playerCount, disabledRoles);
-                while (rolesToAssign.Count < playerCount) rolesToAssign.Add(IRole.Villager);
-
-                possibleRoles = new List<IRole>(rolesToAssign);
-                Shuffle(rolesToAssign);
-                rolesToAssign = rolesToAssign.Take(playerCount).ToList();
-
-                //let's fix some roles that should or shouldn't be there...
-
-                //sorcerer or traitor or snowwolf, without wolves, are pointless. change one of them to wolf
-                if ((rolesToAssign.Contains(IRole.Sorcerer) || rolesToAssign.Contains(IRole.Traitor) || rolesToAssign.Contains(IRole.SnowWolf)) &&
-                    !rolesToAssign.Any(x => WolfRoles.Contains(x)))
-                {
-                    var towolf = rolesToAssign.FindIndex(x => x == IRole.Sorcerer || x == IRole.Traitor || x == IRole.SnowWolf); //if there are multiple, the random order of rolesToAssign will choose for us which one to substitute
-                    var possibleWolves = WolfRoles.Where(x => !disabledRoles.Contains(x)).ToList();
-                    rolesToAssign[towolf] = possibleWolves[R.Next(possibleWolves.Count)]; //choose randomly from WolfRoles
-                }
-
-                //cult without CH -> add CH (unless the group REALLY doesn't want it...)
-                if (rolesToAssign.Contains(IRole.Cultist) && !rolesToAssign.Contains(IRole.CultistHunter)
-                    && !disabledRoles.Contains(IRole.CultistHunter))
-                {
-                    //just pick a vg, and turn them to CH
-                    var vg = rolesToAssign.FindIndex(x => !nonVgRoles.Contains(x));
-                    rolesToAssign[vg] = IRole.CultistHunter;
-                }
-
-                //appseer without seer -> seer
-                if (rolesToAssign.Contains(IRole.ApprenticeSeer) && !rolesToAssign.Contains(IRole.Seer))
-                {
-                    //substitute with seer
-                    var apps = rolesToAssign.IndexOf(IRole.ApprenticeSeer);
-                    rolesToAssign[apps] = IRole.Seer;
-                }
-
-                //make sure that we have at least two teams
-                if (
-                    rolesToAssign.Any(x => !nonVgRoles.Contains(x)) //make sure we have VGs
-                    && rolesToAssign.Any(x => nonVgRoles.Contains(x) && x != IRole.Sorcerer && x != IRole.Tanner && x != IRole.Thief) //make sure we have at least one enemy
-                )
-                    balanced = true;
-                //else, redo role assignment. better to rely on randomness, than trying to fix it
-
-                //also make sure that baddie count is lower than village count
-                if (rolesToAssign.Count(x => nonVgRoles.Contains(x)) >= rolesToAssign.Count(x => !nonVgRoles.Contains(x))) balanced = false;
-
-                if (rolesToAssign.Contains(IRole.SerialKiller) && rolesToAssign.Contains(IRole.Arsonist))
-                    balanced = balanced && burningOverkill;
-
-                //the roles to assign are good, now if it's not a chaos game we need to check if they're balanced
-                if (!chaos)
-                {
-                    var villageStrength =
-                        rolesToAssign.Where(x => !nonVgRoles.Contains(x)).Sum(x => x.GetStrength(rolesToAssign));
-                    var enemyStrength =
-                        rolesToAssign.Where(x => nonVgRoles.Contains(x)).Sum(x => x.GetStrength(rolesToAssign));
-
-                    //check balance
-                    var varianceAllowed = (playerCount / 4) + 1;
-                    balanced = balanced && (Math.Abs(villageStrength - enemyStrength) <= varianceAllowed);
-
-
-                    // unbalanced if there's more than one revealed village role per 3 players
-                    var revealedVgRoleCount = rolesToAssign.Count(x => revealedVgRoles.Contains(x));
-                    if (revealedVgRoleCount * 3 > rolesToAssign.Count)
-                        balanced = false;
-
-                    // unbalanced if there's more than one role that can cause 2 lynches in between a baddie act per 4 players
-                    var onlyWolfBaddies = !rolesToAssign.Any(x => new[] { IRole.Arsonist, IRole.SerialKiller, IRole.Cultist }.Contains(x));
-                    var killStoppingRoleCount = rolesToAssign.Count(x => x == IRole.Troublemaker || x == IRole.Sandman || (onlyWolfBaddies && x == IRole.Blacksmith));
-                    if (killStoppingRoleCount * 4 > rolesToAssign.Count)
-                        balanced = false;
-                }
-            } while (!balanced);
-
-            return rolesToAssign;
+                var copyable = good.FindIndex(r => r is IRole.Hunter or IRole.Prince or IRole.WiseElder or IRole.WolfMan or IRole.ClumsyGuy);
+                if (copyable >= 0) (good[0], good[copyable]) = (good[copyable], good[0]);
+            }
+            result.AddRange(good.Take(playerCount - count));
+            while (result.Count < playerCount) result.Add(IRole.Villager);
+            return result;
         }
+
+        public static bool IsBad(IRole role) => role is IRole.Wolf or IRole.AlphaWolf or IRole.WolfCub or IRole.Lycan
+            or IRole.SnowWolf or IRole.Sorcerer or IRole.Cultist or IRole.Tanner or IRole.SerialKiller or IRole.Arsonist;
 
         public static bool TryBalance(IRole disabledRoles, int maxPlayers)
         {

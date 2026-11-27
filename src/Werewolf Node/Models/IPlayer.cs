@@ -23,6 +23,8 @@ namespace Werewolf_Node.Models
         /// <summary>
         /// Whether or not the player has used their ability this round
         /// </summary>
+        public IRole CopyRole;
+        public bool HadNightMenu, DefenseReady, CubBonus;
         public bool HasUsedAbility { get; set; } = false;
 
         /// <summary>
