@@ -16,7 +16,6 @@ namespace Database
             m.Entity<Player>().HasIndex(x=>x.TelegramId).IsUnique();
             m.Entity<Group>().HasIndex(x=>x.GroupId).IsUnique();
             m.Entity<Player>().HasMany(x=>x.GamePlayers).WithOne().HasForeignKey(x=>x.PlayerId);
-            m.Entity<Player>().Navigation(x=>x.GamePlayers).AutoInclude();
             m.Entity<RefreshDate>().HasKey(x=>x.Lock);
             m.Entity<Group>().Ignore(x=>x.ShowRolesDeath).Ignore(x=>x.AllowFlee);
         }
@@ -31,6 +30,7 @@ namespace Database
         public static void Initialize()
         {
             Directory.CreateDirectory(UserDirectory);
+            Console.WriteLine("Cơ sở dữ liệu: " + Path.GetFullPath(Path.Combine(UserDirectory, "lang.db")));
             using var db=new WWContext();
             db.Database.EnsureCreated();
             if(!db.RefreshDate.Any()){db.RefreshDate.Add(new RefreshDate{Lock="X",Date=DateTime.Now});db.SaveChanges();}

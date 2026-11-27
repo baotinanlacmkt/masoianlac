@@ -28,7 +28,6 @@ namespace Werewolf_Node
         internal static User Me;
         internal const long ErrorGroup = long.MinValue;
         internal static FileVersionInfo Version => FileVersionInfo.GetVersionInfo(typeof(Program).Assembly.Location);
-        internal static int MessagesSent;
         static readonly ConcurrentDictionary<long,Werewolf> games = new ConcurrentDictionary<long,Werewolf>();
         static readonly ConcurrentDictionary<long,long> hosts = new ConcurrentDictionary<long,long>();
         static readonly ConcurrentDictionary<long,GameUi> lastFinished = new ConcurrentDictionary<long,GameUi>();
@@ -113,18 +112,64 @@ namespace Werewolf_Node
             if (!string.IsNullOrWhiteSpace(goal)) await Send(goal.Trim(), player.Id);
         }
 
+        static readonly ConcurrentDictionary<string, string> photoIds = new();
+        static readonly ConcurrentDictionary<string, SemaphoreSlim> firstPhotoUploads = new();
+
+        static async Task<Message> SendArtwork(long chat, string folder, string filename,
+            string caption, InlineKeyboardMarkup menu = null)
+        {
+            var path = Path.Combine(root, "media", folder, filename);
+            async Task<Message> SendCached(string fileId)
+            {
+                try
+                {
+                    return await Bot.SendPhotoAsync(chat, new InputFileId(fileId),
+                        caption: caption, parseMode: ParseMode.Html, replyMarkup: menu);
+                }
+                catch (Telegram.Bot.Exceptions.ApiRequestException error) when (error.ErrorCode == 400 &&
+                    (error.Message.Contains("file identifier", StringComparison.OrdinalIgnoreCase) ||
+                     error.Message.Contains("FILE_REFERENCE", StringComparison.OrdinalIgnoreCase)))
+                {
+                    ((ICollection<KeyValuePair<string, string>>)photoIds)
+                        .Remove(new KeyValuePair<string, string>(path, fileId));
+                    return null;
+                }
+            }
+
+            if (photoIds.TryGetValue(path, out var cached))
+            {
+                var sent = await SendCached(cached);
+                if (sent != null) return sent;
+            }
+
+            var gate = firstPhotoUploads.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
+            await gate.WaitAsync();
+            try
+            {
+                if (photoIds.TryGetValue(path, out cached))
+                {
+                    var sent = await SendCached(cached);
+                    if (sent != null) return sent;
+                }
+                using var image = System.IO.File.OpenRead(path);
+                var result = await Bot.SendPhotoAsync(chat, new InputFile(image, filename),
+                    caption: caption, parseMode: ParseMode.Html, replyMarkup: menu);
+                var fileId = result.Photo?.LastOrDefault()?.FileId;
+                if (!string.IsNullOrEmpty(fileId)) photoIds[path] = fileId;
+                return result;
+            }
+            finally { gate.Release(); }
+        }
+
         internal static async Task<Message> SendRoleCard(long id, IRole role, string description,
             bool catalog = false, InlineKeyboardMarkup menu = null)
         {
             var visibleRole = !catalog && role == IRole.Fool ? IRole.Seer : role;
-            var filename = visibleRole == IRole.Mayor ? "Mayor.png" : visibleRole + ".jpg";
-            var path = Path.Combine(root, "media", "roles", filename);
+            var filename = visibleRole == IRole.Doppelgänger ? "Doppelganger.jpg" : visibleRole + ".jpg";
             try
             {
-                using var image = System.IO.File.OpenRead(path);
                 bool fits = description.Length <= 1024;
-                var photo = await Bot.SendPhotoAsync(id, new InputFile(image, filename.Replace("ä", "a")),
-                    caption: fits ? description : null, parseMode: ParseMode.Html, replyMarkup: fits ? menu : null);
+                var photo = await SendArtwork(id, "roles", filename, fits ? description : null, fits ? menu : null);
                 if (fits) return photo;
             }
             catch (Exception error)
@@ -141,8 +186,7 @@ namespace Werewolf_Node
                 try
                 {
                     var filename = artwork + ".jpg";
-                    using var image = System.IO.File.OpenRead(Path.Combine(root, "media", "events", filename));
-                    await Bot.SendPhotoAsync(chat, new InputFile(image, filename), caption: text, parseMode: ParseMode.Html);
+                    await SendArtwork(chat, "events", filename, text);
                     return;
                 }
                 catch (Exception error)
@@ -188,7 +232,7 @@ namespace Werewolf_Node
 
                 🏮 <b>Ai được nghe hồi mõ cuối?</b>
                 <b>Người Tốt</b> thắng khi loại hết Người Xấu. <b>Người Xấu</b> thắng khi số Người Xấu còn sống bằng hoặc vượt số Người Tốt. Nếu cả làng cùng bị loại, ván hòa. Nếu làng bỏ phiếu xử Kẻ cầu án, Người Xấu thắng ngay, kể cả khi Kẻ cầu án là người xấu cuối cùng. Chết bởi Sói, lửa, súng hoặc liên kết tình nhân không kích hoạt chiến thắng này.
-                <b>Kết quả cá nhân</b> chỉ tính thắng cho người còn sống thuộc phe thắng. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
+                <b>Kết quả cá nhân</b> tính thắng cho người còn sống thuộc phe thắng. Hai ngoại lệ là Kẻ cầu án được làng xử đúng điều kiện và Người hùng đã hy sinh thành công khi phe Người Tốt thắng. Người bỏ ván hoặc bị loại vì vắng mặt không được tính thắng. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
 
                 /lang tìm bảng ván · /vai đọc lại lá bài riêng · /luot mở lượt đang chờ · /sovai tra cứu đủ 45 vai.
                 """;
@@ -316,7 +360,7 @@ namespace Werewolf_Node
                 await Say(uid,"Bạn chưa có lượt trong ván này. Tham gia từ sảnh hiện tại của nhóm nhé."); return;
             }
             if(game.Paused){await Say(uid,"Ván đang tạm dừng. Chờ chủ phòng tiếp tục nhé.");return;}
-            if(player.IsDead){await Say(uid,"Bạn đã rời ván. Hãy theo dõi phần chơi còn lại trong nhóm.");return;}
+            if(player.IsDead){await Say(uid,"Bạn đã bị loại. Theo dõi phần chơi còn lại trong nhóm và giữ kín thông tin vai nhé.");return;}
             var pending=player.CurrentQuestion;
             if(pending?.Buttons==null) {
                 await Say(uid,"Hiện bạn không có lựa chọn nào đang chờ. Theo dõi nhóm và tin nhắn tiếp theo của Quản trò.",
@@ -347,14 +391,12 @@ namespace Werewolf_Node
                 ITeam.Arsonist => "Kẻ phóng hỏa chiến thắng",
                 _ => "Ván kết thúc không có người thắng"
             };
-            caption = $"<b>{title}</b>\n{caption}";
+            caption = $"<b>{title}</b>" + (string.IsNullOrWhiteSpace(caption) ? "" : "\n" + caption);
             Message result;
             try
             {
                 var filename = team + ".jpg";
-                using var image = System.IO.File.OpenRead(Path.Combine(root, "media", "results", filename));
-                result = Bot.SendPhotoAsync(game.ChatId, new InputFile(image, filename),
-                    caption: caption, parseMode: ParseMode.Html, replyMarkup: menu).GetAwaiter().GetResult();
+                result = SendArtwork(game.ChatId, "results", filename, caption, menu).GetAwaiter().GetResult();
             }
             catch (Exception error)
             {

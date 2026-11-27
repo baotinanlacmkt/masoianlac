@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Newtonsoft.Json;
@@ -38,6 +38,8 @@ namespace Werewolf_Node.Models
         /// Whooops! you died...
         /// </summary>
         public bool IsDead { get; set; } = false;
+        public bool SuccessfulHeroSacrifice { get; set; }
+        public bool FulfilledTannerObjective { get; set; }
 
         /// <summary>
         /// If this reaches 2, they are automatically executed

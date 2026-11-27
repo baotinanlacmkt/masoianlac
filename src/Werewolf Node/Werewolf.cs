@@ -2,6 +2,7 @@ using Database;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -803,7 +804,6 @@ namespace Werewolf_Node
                     if (player.CurrentQuestion?.QType == QuestionType.Mayor) player.CurrentQuestion = null;
                     Program.CloseAbility(player.Id, Guid);
 
-                    //Program.MessagesSent++;
                     ReplyToCallback(query,
                         GetLocaleString("ChoiceAccepted"));
 
@@ -821,7 +821,6 @@ namespace Werewolf_Node
                     _doubleLynch = false; // peace overrides trouble
                     SendWithQueue(GetLocaleString("PacifistNoLynch", player.GetName()), artwork: "Verdict");
 
-                    //Program.MessagesSent++;
                     ReplyToCallback(query,
                         GetLocaleString("ChoiceAccepted"));
                     return;
@@ -887,7 +886,6 @@ namespace Werewolf_Node
                         player.Choice2 = -1;
                     else if (qtype == player.CurrentQuestion.QType)
                         player.Choice = -1;
-                    //Program.MessagesSent++;
                     ReplyToCallback(query,
                         GetLocaleString("ChoiceAccepted") + $" - {GetLocaleString("Skip")}");
                     player.CurrentQuestion = null;
@@ -918,7 +916,6 @@ namespace Werewolf_Node
                 if (choice == "-2" && qtype == QuestionType.Douse && player.PlayerRole == IRole.Arsonist && player.CurrentQuestion.QType == QuestionType.Douse)
                 {
                     player.Choice = -2;
-                    //Program.MessagesSent++;
                     ReplyToCallback(query,
                         GetLocaleString("ChoiceAccepted") + $" - {GetLocaleString("Spark")}");
                     player.CurrentQuestion = null;
@@ -981,7 +978,6 @@ namespace Werewolf_Node
                             secondChoices.Select(
                                 x => new[] { InlineKeyboardButton.WithCallbackData(x.Name, $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.Lover2}|{x.Id}") }).ToList();
                         player.Choice = 0;
-                        //Program.MessagesSent++;
                         ReplyToCallback(query,
                             GetLocaleString("ChoiceAccepted") + " - " + target.Name);
 
@@ -1053,7 +1049,6 @@ namespace Werewolf_Node
                         AddAchievement(player, AchievementsReworked.FirstStone);
                     }
                 }
-                //Program.MessagesSent++;
                 ReplyToCallback(query,
                         GetLocaleString("ChoiceAccepted") + " - " + target.GetName(true));
                 if (clearCurrent)
@@ -1106,7 +1101,7 @@ namespace Werewolf_Node
             }
         }
 
-        private readonly Queue<Message> _messageQueue = new Queue<Message>();
+        private readonly ConcurrentQueue<Message> _messageQueue = new ConcurrentQueue<Message>();
         private bool _requestPlayerListUpdate = false;
         private void GroupQueue()
         {
@@ -1125,15 +1120,13 @@ namespace Werewolf_Node
                     bool byteMax = false;
                     bool pList = false;
                     var i = 0;
-                    while (_messageQueue.Count > 0 && !byteMax)
+                    while (!byteMax && _messageQueue.TryPeek(out var m))
                     {
                         i++;
-                        var m = _messageQueue.Peek();
-                        if (m == null) continue;
 
                         if (m.Joining)
                         {
-                            _messageQueue.Dequeue();
+                            _messageQueue.TryDequeue(out _);
                             if (_playerListId == 0)
                             {
                                 try
@@ -1155,7 +1148,7 @@ namespace Werewolf_Node
                             if (!String.IsNullOrEmpty(final))
                                 Send(final, menu: requestPM ? _requestPMButton : null).GetAwaiter().GetResult();
 
-                            _messageQueue.Dequeue();
+                            _messageQueue.TryDequeue(out _);
                             Program.SendEvent(ChatId, m.Msg, m.Artwork).GetAwaiter().GetResult();
                             requestPM = false;
                             pList = false;
@@ -1170,7 +1163,7 @@ namespace Werewolf_Node
                             }
                             else
                             {
-                                _messageQueue.Dequeue(); //remove the message, we are sending it.
+                                _messageQueue.TryDequeue(out _); //remove the message, we are sending it.
                                 final += m.Msg + Environment.NewLine + Environment.NewLine;
                                 if (m.RequestPM)
                                     requestPM = true;
@@ -1210,9 +1203,8 @@ namespace Werewolf_Node
                 }
                 //do one last send
                 final = "";
-                while (_messageQueue.Count > 0)
+                while (_messageQueue.TryDequeue(out var m))
                 {
-                    var m = _messageQueue.Dequeue();
                     if (m == null) continue;
                     if (m.Artwork != null)
                     {
@@ -2318,7 +2310,6 @@ namespace Werewolf_Node
                             {
                                 if (p.CurrentQuestion.MessageId != 0)
                                 {
-                                    //Program.MessagesSent++;
                                     Program.Bot.EditMessageTextAsync(chatId: p.Id, messageId: p.CurrentQuestion.MessageId, text: GetLocaleString("LynchPeaceTimeout"));
                                 }
                             }
@@ -2353,7 +2344,6 @@ namespace Werewolf_Node
                         {
                             if (p.CurrentQuestion.MessageId != 0)
                             {
-                                //Program.MessagesSent++;
                                 Program.Bot.EditMessageTextAsync(chatId: p.Id, messageId: p.CurrentQuestion.MessageId, text: GetLocaleString("TimesUp"));
                             }
                         }
@@ -2509,6 +2499,7 @@ namespace Werewolf_Node
                                         AddAchievement(lynched, AchievementsReworked.TannerOverkill);
                                     //end game
                                     lynched.DiedLastNight = true; //store the tanner who should win (DG is too complicated to handle)
+                                    lynched.FulfilledTannerObjective = true;
                                     DoGameEnd(ITeam.Wolf, tannerLynched: true);
                                     return;
                             }
@@ -2574,7 +2565,6 @@ namespace Werewolf_Node
                     {
                         if (p.CurrentQuestion.MessageId != 0 && !new[] { QuestionType.Mayor, QuestionType.Pacifist }.Contains(p.CurrentQuestion.QType))
                         {
-                            //Program.MessagesSent++;
                             Program.Bot.EditMessageTextAsync(chatId: p.Id, messageId: p.CurrentQuestion.MessageId, text: GetLocaleString("TimesUp"));
                         }
                     }
@@ -2756,6 +2746,7 @@ namespace Werewolf_Node
             if (target.PlayerRole == IRole.CultistHunter) return false;
             var hero = Players.FirstOrDefault(p => !p.IsDead && p.PlayerRole == IRole.CultistHunter);
             if (hero == null || !HeroIntervenes(Program.R.Next(100))) return false;
+            hero.SuccessfulHeroSacrifice = true;
             KillPlayer(hero, KillMthd.Eat, killers: wolves, killedByRole: IRole.Wolf);
             Send("Bạn đã lao ra đỡ cú cắn và hy sinh thay " + target.GetName() + ".", hero.Id);
             Send("Người hùng cảm tử đã hy sinh để cứu bạn khỏi Sói.", target.Id);
@@ -2841,7 +2832,6 @@ namespace Werewolf_Node
                     {
                         if (p.CurrentQuestion.MessageId != 0)
                         {
-                            //Program.MessagesSent++;
                             Program.Bot.EditMessageTextAsync(chatId: p.Id, messageId: p.CurrentQuestion.MessageId, text: GetLocaleString("TimesUp"));
                         }
                     }
@@ -2857,6 +2847,9 @@ namespace Werewolf_Node
                 // ignored
             }
 
+            resolvingNight = true;
+            try
+            {
             //if first night, make sure cupid / wc / dg have picked
             ValidateSpecialRoleChoices();
 
@@ -3354,7 +3347,7 @@ namespace Werewolf_Node
             if (Players == null)
                 return;
 
-            if (ResolveJiangshiBite(ga) && CheckForGameEnd()) return;
+            ResolveJiangshiBite(ga);
 
             #region Chemist Night
             var chemist = Players.FirstOrDefault(x => x.PlayerRole == IRole.Chemist & !x.IsDead);
@@ -3906,8 +3899,10 @@ namespace Werewolf_Node
                     }
                     else
                     {
-                        if (p.KilledByRole == IRole.Cultist)
-                            msg = p.GetName() + " đã chết vì vết cắn của Cương Thi. " + GetDescription(p.PlayerRole);
+                        if (p.SuccessfulHeroSacrifice)
+                            msg = GetLocaleString("HeroDeathPublic", p.GetName(), GetDescription(p.PlayerRole));
+                        else if (p.KilledByRole == IRole.Cultist)
+                            msg = GetLocaleString("JiangshiDeathPublic", p.GetName(), GetDescription(p.PlayerRole));
                         else if (p.KilledByRole == IRole.Wolf && !p.DiedByVisitingKiller && !p.DiedByVisitingVictim)
                         {
                             switch (p.PlayerRole)
@@ -4131,6 +4126,9 @@ namespace Werewolf_Node
 
             #endregion
 
+            }
+            finally { resolvingNight = false; }
+
             if (CheckForGameEnd()) return;
 
             //reset everything
@@ -4169,11 +4167,14 @@ namespace Werewolf_Node
             return cultists;
         }
 
+        private volatile bool resolvingNight;
+
         private bool CheckForGameEnd(bool checkbitten = false)
         {
             if (Players == null)
                 return true;
             if (!IsRunning) return true;
+            if (resolvingNight) return false;
             var alivePlayers = Players.Where(x => !x.IsDead);
 
             //first of all, check for traitor!
@@ -4220,6 +4221,11 @@ namespace Werewolf_Node
             return bad >= good ? ITeam.Wolf : null;
         }
 
+        internal static bool HasPersonalVictory(IPlayer player, ITeam winner) =>
+            !player.Fled && !player.DiedByFleeOrIdle && winner != ITeam.NoOne &&
+            player.Team == winner &&
+            (!player.IsDead || player.SuccessfulHeroSacrifice || player.FulfilledTannerObjective);
+
         private bool DoGameEnd(ITeam team, bool tannerLynched = false)
         {
             using (var db = new WWContext())
@@ -4235,12 +4241,17 @@ namespace Werewolf_Node
 
                 foreach (var player in Players)
                 {
-                    player.Won = !player.IsDead && !player.Fled && player.Team == team && team != ITeam.NoOne;
+                    player.Won = HasPersonalVictory(player, team);
                     GetDBGamePlayer(player, db).Won = player.Won;
                 }
                 game.Winner = team.ToString();
-                msg = tannerLynched ? "Chưa tày đâu, hihihihihi." : team == ITeam.Village ? "Toàn bộ đàn Sói đã lên nồi rượu mận. Từ mai thèm thì mua thịt lợn về nấu giả cầy, Sói hết hàng rồi."
-                    : team == ITeam.Wolf ? "Đóng cửa thả chó? Chó xé tan làng rồi còn đâu mà thả. Xin cái tuổi." : "Không còn người sống.";
+                msg = tannerLynched ? "Làng đã bỏ phiếu loại Kẻ cầu án." : team switch
+                {
+                    ITeam.Village => "Làng đã loại được các đối thủ còn lại.",
+                    ITeam.Wolf => "Đàn Sói đã giành thế áp đảo.",
+                    ITeam.NoOne => "Ván khép lại mà không có phe thắng.",
+                    _ => ""
+                };
                 db.SaveChanges();
                 var resultCaption = msg;
                 switch (DbGroup.ShowRolesEnd)
@@ -4249,7 +4260,7 @@ namespace Werewolf_Node
                         msg = $"{GetLocaleString("PlayersAlive")}: {Players.Count(x => !x.IsDead)} / {Players.Count}\n" + Players.OrderBy(x => x.TimeDied).Aggregate(msg, (current, p) => current + $"\n{p.GetName()}");
                         break;
                     case "All":
-                        msg = $"{GetLocaleString("PlayersAlive")}: {Players.Count(x => !x.IsDead)} / {Players.Count}\n" + Players.OrderBy(x => x.TimeDied).Aggregate("", (current, p) => current + ($"{p.GetName()}: {(p.IsDead ? (p.Fled ? GetLocaleString("RanAway") : GetLocaleString("Dead")) : GetLocaleString("Alive")) + " - " + GetDescription(p.PlayerRole) + (p.InLove ? "❤️" : "")}{(p.IsDead || p.Fled ? "" : " " + GetLocaleString(p.Won ? "Won" : "Lost"))}\n"));
+                        msg = $"{GetLocaleString("PlayersAlive")}: {Players.Count(x => !x.IsDead)} / {Players.Count}\n" + Players.OrderBy(x => x.TimeDied).Aggregate("", (current, p) => current + ($"{p.GetName()}: {(p.IsDead ? (p.Fled ? GetLocaleString("RanAway") : GetLocaleString("Dead")) : GetLocaleString("Alive")) + " - " + GetDescription(p.PlayerRole) + (p.InLove ? "❤️" : "")}{(" " + GetLocaleString(p.Won ? "Won" : "Lost"))}\n"));
                         break;
                     default:
                         msg = GetLocaleString("RemainingPlayersEnd") + Environment.NewLine;
@@ -4892,7 +4903,6 @@ namespace Werewolf_Node
 
         internal static Task<Telegram.Bot.Types.Message> Edit(long id, int msgId, string text, InlineKeyboardMarkup replyMarkup = null)
         {
-            //Program.MessagesSent++;
             return Program.Bot.EditMessageTextAsync(chatId: id, messageId: msgId, text: text, replyMarkup: replyMarkup);
         }
 
@@ -4982,11 +4992,10 @@ namespace Werewolf_Node
                         var dbpKiller = GetDBPlayer(killer, db);
                         killerid = dbpKiller.Id;
                     }
-                    Player dbpVictim = null;
                     var victimid = victim.DBPlayerId;
                     if (victimid == 0)
                     {
-                        dbpVictim = GetDBPlayer(victim, db);
+                        var dbpVictim = GetDBPlayer(victim, db);
                         victimid = dbpVictim.Id;
                     }
                     if (DBGameId == 0)
@@ -4994,7 +5003,7 @@ namespace Werewolf_Node
                         DBGameId = db.Games.FirstOrDefault(x => x.Id == GameId)?.Id ?? 0;
                     }
 
-                    var dbgp = dbpVictim == null ? GetDBGamePlayer(victim, db) : GetDBGamePlayer(dbpVictim);
+                    var dbgp = GetDBGamePlayer(victim, db);
                     dbgp.Survived = false;
                     db.SaveChanges();
                     var gk = new GameKill
@@ -5096,16 +5105,13 @@ namespace Werewolf_Node
             }
         }
 
-        private GamePlayer GetDBGamePlayer(Player player)
-        {
-            return player?.GamePlayers.FirstOrDefault(x => x.GameId == GameId);
-        }
-
         private GamePlayer GetDBGamePlayer(IPlayer player, WWContext db)
         {
             if (player.DBGamePlayerId == 0)
             {
-                var p = GetDBGamePlayer(GetDBPlayer(player, db));
+                var dbPlayer = GetDBPlayer(player, db);
+                if (dbPlayer == null) return null;
+                var p = db.GamePlayers.FirstOrDefault(x => x.PlayerId == dbPlayer.Id && x.GameId == GameId);
                 player.DBGamePlayerId = p?.Id ?? 0;
                 return p;
             }
@@ -5178,17 +5184,21 @@ namespace Werewolf_Node
                             newAch2.Set(AchievementsReworked.Introvert);
                         if (!ach2.HasFlag(AchievementsReworked.Naughty) && Language.Contains("NSFW"))
                             newAch2.Set(AchievementsReworked.Naughty);
-                        if (!ach2.HasFlag(AchievementsReworked.Dedicated) && p.GamePlayers.Count >= 100)
+                        var history = db.GamePlayers.Where(x => x.PlayerId == p.Id);
+                        var played = ach2.HasFlag(AchievementsReworked.Obsessed)
+                            && ach2.HasFlag(AchievementsReworked.Dedicated)
+                            && ach2.HasFlag(AchievementsReworked.Veteran) ? 0 : history.Count();
+                        if (!ach2.HasFlag(AchievementsReworked.Dedicated) && played >= 100)
                             newAch2.Set(AchievementsReworked.Dedicated);
-                        if (!ach2.HasFlag(AchievementsReworked.Obsessed) && p.GamePlayers.Count >= 1000)
+                        if (!ach2.HasFlag(AchievementsReworked.Obsessed) && played >= 1000)
                             newAch2.Set(AchievementsReworked.Obsessed);
-                        if (!ach2.HasFlag(AchievementsReworked.Veteran) && p.GamePlayers.Count >= 500)
+                        if (!ach2.HasFlag(AchievementsReworked.Veteran) && played >= 500)
                             newAch2.Set(AchievementsReworked.Veteran);
                         if (!ach2.HasFlag(AchievementsReworked.Masochist) && player.Won && player.PlayerRole == IRole.Tanner)
                             newAch2.Set(AchievementsReworked.Masochist);
                         if (!ach2.HasFlag(AchievementsReworked.Wobble) && !player.IsDead && player.PlayerRole == IRole.Drunk && Players.Count >= 10)
                             newAch2.Set(AchievementsReworked.Wobble);
-                        if (!ach2.HasFlag(AchievementsReworked.Survivalist) && p.GamePlayers.Count(x => x.Survived) >= 100)
+                        if (!ach2.HasFlag(AchievementsReworked.Survivalist) && history.Count(x => x.Survived) >= 100)
                             newAch2.Set(AchievementsReworked.Survivalist);
                         if (!ach2.HasFlag(AchievementsReworked.MasonBrother) && player.PlayerRole == IRole.Mason && !player.IsDead && Players.Count(x => x.PlayerRole == IRole.Mason && !x.IsDead) >= 2)
                             newAch2.Set(AchievementsReworked.MasonBrother);
