@@ -1,0 +1,23 @@
+# Ma Sói Hội Bạn trên host online
+Chạy một tiến trình bot liên tục. Người chơi chỉ mở Telegram. Bot chủ động kết nối Telegram bằng long polling, không cần tên miền, webhook hoặc cổng vào công khai.
+
+## Railway (qua trình duyệt)
+1. Đưa nội dung thư mục đã giải nén vào một repo GitHub riêng của bạn. Kiểm tra Dockerfile nằm ngay ở gốc repo. Không đưa token lên GitHub.
+2. Trên railway.com chọn New Project → Deploy from GitHub Repo, cấp quyền đọc repo vừa tạo. Railway tự nhận Dockerfile.
+3. Trong service → Variables, thêm MASOI_TOKEN với token do @BotFather cấp qua /newbot. Tạo volume và gắn vào service tại /data. Giữ 1 replica và tắt Serverless/App Sleeping nếu đang bật. Chọn gói đủ tài nguyên cho dịch vụ chạy liên tục; xem chi phí trên tài khoản trước khi bật.
+4. Áp dụng thay đổi và Deploy. Trong Deploy Logs chờ dòng “Bot đang chạy: @...”. Nếu lần đầu deploy trước khi nhập token thất bại, thêm biến rồi redeploy.
+5. Thêm bot vào nhóm, gõ /choi. Mỗi người bấm Vào chơi rồi Start trong tin riêng. Tối thiểu 5 người; người mở ván bấm Bắt đầu.
+
+## Nếu đã có VPS Linux và Docker Compose
+Giải nén gói lên VPS. Trong cùng thư mục Dockerfile tạo file .env riêng với một dòng MASOI_TOKEN=token_cua_ban rồi đặt quyền chmod 600 .env. Chạy:
+```sh
+docker compose up -d --build
+docker compose logs --tail 50 bot
+```
+Có thể đóng SSH sau khi thấy tên bot trong log. Volume lang lưu cấu hình và lịch sử. Không chạy hai bot cùng token. Nếu chuyển từ bản Windows, đóng bản cũ trước. Lỗi 401: kiểm tra token. Lỗi 409: kiểm tra phiên polling khác hoặc webhook cũ. Dừng để bảo trì sau khi kết ván: ván đang chơi ở bộ nhớ, restart sẽ mất ván dở.
+
+## Tranh vai trong Telegram
+Bộ thẻ có 45 tranh riêng trong `media/roles`. Mở `So-tranh-45-vai.jpg` để xem toàn bộ tên vai và hình tương ứng. Bot gửi tranh kèm lời giới thiệu khi chia vai qua tin riêng. Vai ngỡ mình là Tiên tri nhận cùng tranh với Tiên tri để giữ bí mật trong ván.
+
+## Cập nhật host đang chạy
+Chờ ván đang chơi kết thúc. Với Railway, cập nhật mã nguồn từ gói này vào repo của service hiện tại rồi deploy lại. Với VPS, cập nhật các tệp trong thư mục dự án và chạy lại `docker compose up -d --build` từ chính thư mục đó. Giữ biến MASOI_TOKEN và volume dữ liệu hiện tại. Sau khi bot khởi động, mở sổ vai bằng /sovai để kiểm tra thẻ ảnh.

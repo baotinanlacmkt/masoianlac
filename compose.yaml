@@ -1,0 +1,11 @@
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    environment:
+      MASOI_TOKEN: ${MASOI_TOKEN:?Nhap token vao file .env tren host}
+      MASOI_DATA_DIR: /data
+    volumes:
+      - lang:/data
+volumes:
+  lang:
