@@ -101,11 +101,16 @@ namespace Werewolf_Node
 
         internal static async Task SendPlayerCard(Werewolf game, IPlayer player, ITeam? previousTeam = null)
         {
-            await SendRoleCard(player.Id,player.PlayerRole,game.GetRoleInfo(player.PlayerRole));
-            var goal = RoleGuidance.Describe(player, previousTeam);
+            var visible = player.PlayerRole == IRole.Fool ? IRole.Seer : player.PlayerRole;
+            var description = RoleName(visible) + "\n" + Card(visible.ToString(), "Book");
+            await SendRoleCard(player.Id, player.PlayerRole, description);
+            var goal = player.PlayerRole is IRole.Mason or IRole.Beholder ? game.GetRoleInfo(player.PlayerRole) : "";
+            if (previousTeam.HasValue)
+                goal += "\nBạn vừa nhận vai mới. Phe hiện tại: " + (player.Team == ITeam.Wolf ? "Người Xấu." : "Người Tốt.");
+            if (player.InLove) goal += "\n" + RoleGuidance.LoveObjective;
             if (player.Team == ITeam.Wolf)
                 goal += "\nĐồng đội còn sống: " + string.Join(", ", game.Players.Where(p => !p.IsDead && p.Id != player.Id && p.Team == ITeam.Wolf).Select(p => System.Net.WebUtility.HtmlEncode(p.Name)).DefaultIfEmpty("chỉ có bạn"));
-            await Send(goal, player.Id);
+            if (!string.IsNullOrWhiteSpace(goal)) await Send(goal.Trim(), player.Id);
         }
 
         internal static async Task<Message> SendRoleCard(long id, IRole role, string description,
@@ -166,26 +171,26 @@ namespace Werewolf_Node
         static Task<Message> SendHowToPlay(long chat, Werewolf room)
         {
             const string guide = """
-                🐺 <b>CÁCH CHƠI MA SÓI HỘI BẠN</b>
+                🐺 <b>MA SÓI</b>
 
-                <b>1. Vào làng và nhận vai</b>
-                Trong nhóm Telegram, gõ /choi để mở sảnh hoặc tìm sảnh hiện tại. Bấm <b>Tham gia</b> rồi bấm <b>Start (Bắt đầu)</b> trong tin riêng nếu Telegram hỏi. Khi đủ ít nhất 5 người, chủ phòng có thể dùng /quantri trong tin riêng để bắt đầu. Quản trò gửi lá bài, phe và mục tiêu cho từng người. Đọc kỹ và giữ riêng lá bài.
+                Sáng nay, người giữ mõ không ra đình. Bát chè trên bàn còn nguyên, cửa sau hé mở. Ngoài sân, một vệt chân dừng ngay chỗ đất chuyển sang nền gạch. Đến trưa, ai trong làng cũng kể rằng mình đã nghe tiếng động. Lạ một điều, chẳng có hai người nào nhớ cùng một giờ.
 
-                <b>2. Bạn cần làm gì để thắng?</b>
-                • <b>Người Tốt</b> thắng khi loại hết Người Xấu.
-                • <b>Người Xấu</b> thắng khi số người còn sống của phe mình bằng hoặc vượt Người Tốt. Cả hai chế độ dùng cùng luật. Mỗi người giữ phe đến hết ván.
-                • Mỗi đêm phe xấu có một đòn tấn công chung. Châm lửa được ưu tiên; nếu không châm lửa, mục tiêu có nhiều phiếu tấn công nhất được chọn, hòa thì bốc thăm. Khi chỉ còn vai hỗ trợ, một người tạm đảm nhiệm đòn đánh.
+                <b>Trước hồi mõ đầu tiên</b>
+                Gõ /choi trong nhóm, bấm <b>Tham gia</b> rồi mở tin riêng với Quản trò. Nếu Telegram hỏi, bấm <b>Start</b>. Từ 5 người, chủ phòng có thể dùng /quantri để bắt đầu. Lá bài riêng cho bạn biết phe, kỹ năng và điều kiện thắng. Giữ kín lá bài; những gì bạn kể với làng là lựa chọn của bạn.
 
-                <b>3. Một vòng chơi diễn ra thế nào?</b>
-                🌙 <b>Đêm.</b> Nếu có kỹ năng cần dùng, mở tin riêng với Quản trò và chọn mục tiêu trước khi hết giờ. Nếu không có lượt, chờ trời sáng. Gõ /luot trong tin riêng để mở lại hành động đang chờ.
-                ☀️ <b>Ngày.</b> Đọc thông báo trong nhóm, hỏi người khác vì sao họ nghi một ai đó và nói rõ lý do của mình. Ví dụ: “Hôm qua bạn nghi An, vì sao hôm nay bạn đổi ý?” Bạn có thể nói về vai mình nếu thấy cần, nhưng người khác cũng có thể nói dối.
-                🗳 <b>Bỏ phiếu.</b> Bấm <b>Đi bỏ phiếu</b> trên bảng ván hoặc mở tin riêng để chọn người bạn nghi. Thông thường, người có nhiều phiếu nhất bị loại. Nếu đồng hạng nhiều phiếu nhất, lượt đó không loại ai. Bỏ hai lượt bầu liên tiếp có thể khiến bạn bị loại.
+                🌙 <b>Khi các nhà tắt đèn</b>
+                Quản trò gọi người có việc trong đêm qua tin riêng. Tiên tri có thể soi một người, Người hộ mệnh chọn một người để bảo vệ. Nhận được lựa chọn thì bấm trước khi hết giờ; gõ /luot nếu cần mở lại. Dân làng thường chỉ cần chờ sáng.
+                Đàn Sói chọn con mồi. Sát nhân đơn độc và Kẻ phóng hỏa có hành động đêm riêng. Ở phòng Nâng cao từ 10 người, một Dân làng có thể thức tỉnh thành Cương Thi đầu đêm thứ ba. Cả đàn có một vết cắn mỗi đêm. Người hùng cảm tử tự có 30% cơ hội chết thay người khác sắp bị Sói cắn chết. Khi đổi vai, hãy mở /vai để xem phe hiện tại.
 
-                <b>4. Khi bị loại hoặc kết ván</b>
-                Nếu bị loại, bạn có thể theo dõi trong nhóm. Hãy giữ kín manh mối còn biết và chỉ dùng kỹ năng cuối nếu Quản trò gửi lượt. Các vòng lặp lại cho tới khi đủ điều kiện thắng. Quản trò công bố kết quả và gửi danh sách vai theo luật phòng. Bấm <b>Chơi ván nữa</b> để mở sảnh mới.
+                ☀️ <b>Khi cả làng ra đình</b>
+                Đọc bản tin sáng trong nhóm. Có người vắng mặt, cũng có thể cả làng đều về đủ. Đừng vội theo người nói to nhất. Hãy hỏi một câu có thể kiểm chứng: “Hôm qua bạn nghi người thợ rèn. Sáng nay có chuyện gì khiến bạn đổi ý?” Một người có thể nhớ sai, giấu kỹ năng hoặc đang che cho đồng đội.
+                Đến giờ xử, bấm <b>Đi bỏ phiếu</b> và chọn người trong tin riêng. Thông thường, người nhiều phiếu nhất bị loại; nếu hòa ở vị trí đầu, làng không xử ai. Bỏ hai lượt bầu liên tiếp có thể khiến bạn bị loại.
 
-                <b>Lệnh cần nhớ</b>
-                /lang xem bảng ván trong nhóm · /vai xem vai và mục tiêu trong tin riêng · /luot mở lại hành động · /sovai tra cứu các vai.
+                🏮 <b>Ai được nghe hồi mõ cuối?</b>
+                <b>Người Tốt</b> thắng khi loại hết Người Xấu. <b>Người Xấu</b> thắng khi số Người Xấu còn sống bằng hoặc vượt số Người Tốt. Nếu cả làng cùng bị loại, ván hòa. Nếu làng bỏ phiếu xử Kẻ cầu án, Người Xấu thắng ngay, kể cả khi Kẻ cầu án là người xấu cuối cùng. Chết bởi Sói, lửa, súng hoặc liên kết tình nhân không kích hoạt chiến thắng này.
+                <b>Khi bị loại</b>, bạn vẫn có thể thắng cùng phe. Hãy theo dõi trong nhóm và giữ kín manh mối. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
+
+                /lang tìm bảng ván · /vai đọc lại lá bài riêng · /luot mở lượt đang chờ · /sovai tra cứu đủ 45 vai.
                 """;
             var settings = room == null
                 ? "Mặc định, phòng 5–7 người dùng bộ Cơ bản. Từ 8 người dùng bộ Nâng cao. Chủ phòng có thể chọn Nâng cao cho phòng nhỏ."

@@ -43,7 +43,7 @@ namespace Shared
         public static List<IRole> Balance(IRole roleflags, int playerCount, bool chaos, bool burningOverkill, out List<IRole> possibleRoles, bool validationMode = false)
         {
             var disabled = roleflags.HasFlag(IRole.VALID) || validationMode ? roleflags : IRole.None;
-            possibleRoles = RoleConfigHelper.GetRoles().Where(r => !disabled.HasFlag(r) &&
+            possibleRoles = RoleConfigHelper.GetRoles().Where(r => !disabled.HasFlag(r) && (r != IRole.Cultist || playerCount >= 10) &&
                 (r != IRole.Spumpkin || Enumerable.Range(28, 4).Any(day => IsDateAnywhere(day, 10)))).ToList();
             var good = possibleRoles.Where(r => !IsBad(r)).ToList();
             var bad = possibleRoles.Where(IsBad).ToList();

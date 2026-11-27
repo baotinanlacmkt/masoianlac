@@ -4,7 +4,7 @@ namespace Werewolf_Node
 {
     internal static class RoleGuidance
     {
-        internal const string LoveObjective = "Hai người yêu giữ phe ban đầu. Khi một người bị loại, người kia có thể chết theo. Mỗi người thắng theo phe của mình.";
+        internal const string LoveObjective = "Se duyên không đổi phe. Khi một người bị loại, người kia có thể chết theo. Mỗi người thắng theo phe của mình.";
         internal static string Describe(IPlayer player, ITeam? previousTeam = null)
         {
             var objective = player.Team == ITeam.Wolf

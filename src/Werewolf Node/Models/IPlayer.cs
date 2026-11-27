@@ -84,6 +84,7 @@ namespace Werewolf_Node.Models
         public ITeam Team { get; set; } = ITeam.Village;
         //public bool HasNightAction { get; set; } = false;
         //public bool HasDayAction { get; set; } = false;
+        public bool DormantJiangshi { get; set; }
         public int DayCult { get; set; } = 0;
         public long RoleModel { get; set; } = 0;
         [JsonConverter(typeof(StringEnumConverter))]
