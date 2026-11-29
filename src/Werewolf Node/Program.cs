@@ -29,6 +29,7 @@ namespace Werewolf_Node
         internal const long ErrorGroup = long.MinValue;
         internal static FileVersionInfo Version => FileVersionInfo.GetVersionInfo(typeof(Program).Assembly.Location);
         static readonly ConcurrentDictionary<long,Werewolf> games = new ConcurrentDictionary<long,Werewolf>();
+        static readonly SemaphoreSlim[] openingGates = Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
         static readonly object membership = new();
         static readonly ConcurrentDictionary<long,GameUi> lastFinished = new ConcurrentDictionary<long,GameUi>();
         static readonly ConcurrentDictionary<long,(string GameId, int MessageId, bool Confirming)> abilityPrompts = new();
@@ -284,7 +285,7 @@ namespace Werewolf_Node
                 Sáng nay, người giữ mõ không ra đình. Bát chè trên bàn còn nguyên, cửa sau hé mở. Ngoài sân, một vệt chân dừng ngay chỗ đất chuyển sang nền gạch. Đến trưa, ai trong làng cũng kể rằng mình đã nghe tiếng động. Lạ một điều, chẳng có hai người nào nhớ cùng một giờ.
 
                 <b>Trước hồi mõ đầu tiên</b>
-                Admin gõ /choi trong nhóm. Người chơi bấm <b>Tham gia</b> rồi mở tin riêng với Quản trò. Nếu Telegram hỏi, bấm <b>Start</b>. Từ 5 người, chủ phòng có thể dùng /quantri để bắt đầu. Lá bài riêng cho bạn biết phe, kỹ năng và điều kiện thắng. Giữ kín lá bài; những gì bạn kể với làng là lựa chọn của bạn.
+                Ai cũng có thể gõ /choi trong nhóm. Người mở bàn đầu tiên là chủ phòng. Người chơi bấm <b>Tham gia</b> rồi mở tin riêng với Quản trò. Nếu Telegram hỏi, bấm <b>Start</b>. Từ 5 người, chủ phòng có thể dùng /quantri để bắt đầu. Lá bài riêng cho bạn biết phe, kỹ năng và điều kiện thắng. Giữ kín lá bài; những gì bạn kể với làng là lựa chọn của bạn.
 
                 🌙 <b>Khi các nhà tắt đèn</b>
                 Quản trò gọi người có việc trong đêm qua tin riêng. Tiên tri có thể soi một người, Người hộ mệnh chọn một người để bảo vệ. Nhận được lựa chọn thì bấm trước khi hết giờ; gõ /luot nếu cần mở lại. Dân làng thường chỉ cần chờ sáng.
@@ -304,6 +305,43 @@ namespace Werewolf_Node
                 ? "Mặc định, phòng 5–7 người dùng bộ Cơ bản. Từ 8 người dùng bộ Nâng cao. Chủ phòng có thể chọn Nâng cao cho phòng nhỏ."
                 : System.Net.WebUtility.HtmlEncode(Rules(room));
             return Send(guide + "\n\n<b>Luật phòng</b>\n" + settings, chat);
+        }
+
+        static async Task<string> OpenLobby(Chat chat, User host, string replayId = null, int messageId = 0)
+        {
+            long id = chat.Id;
+            var gate = openingGates[(int)((ulong)id % (ulong)openingGates.Length)];
+            await gate.WaitAsync();
+            try
+            {
+                if (games.TryGetValue(id, out var active))
+                    return $"Nhóm đã có bàn do {active.Ui.HostName} quản lý. Gõ /lang để xem bàn hiện tại.";
+                if (replayId != null)
+                {
+                    if (!lastFinished.TryGetValue(id, out var previous) || previous.GameId != replayId || previous.ReplayMessageId != messageId)
+                        return "Nút này thuộc ván cũ. Gõ /choi để mở bàn mới.";
+                    var member = await ChatModeration.Member(id, host.Id);
+                    if ((string)member["status"] is not ("creator" or "administrator" or "member") &&
+                        !((string)member["status"] == "restricted" && (bool?)member["is_member"] == true))
+                        return "Bạn cần là thành viên của nhóm để mở bàn.";
+                }
+                var readiness = await ChatModeration.Readiness(id, chat.Type);
+                if (readiness != null) return readiness;
+                using(var db=new WWContext()){
+                    if(!db.Groups.Any(x=>x.GroupId==id)){
+                        var grp=new Group{GroupId=id,Name=chat.Title,Language="Vietnamese",BotInGroup=true,MaxPlayers=35,DayTime=60,NightTime=30,LynchTime=30,ShowRolesEnd="All",Flags=(long)(GroupDefaults.LoadDefaults() & ~GroupConfig.Update)};
+                        grp.AddFlag(GroupConfig.AllowArsonist);grp.AddFlag(GroupConfig.EnableSecretLynch);grp.RemoveFlag(GroupConfig.ShowRolesDeath);
+                        db.Groups.Add(grp);db.SaveChanges();
+                    }
+                }
+                var room = new Werewolf(id, host, chat.Title, GameMode.Normal);
+                if (!room.MessageQueueing) return "Chưa mở được bàn. Hãy thử lại bằng /choi.";
+                games[id] = room;
+                if (lastFinished.TryRemove(id, out var oldBoard)) await oldBoard.CloseReplay();
+                await room.Ui.RefreshAsync(openManager:true);
+                return null;
+            }
+            finally { gate.Release(); }
         }
 
         static async Task Command(Message m)
@@ -336,8 +374,8 @@ namespace Werewolf_Node
                 if (arg.StartsWith("manage"))
                 {
                     var room = games.Values.FirstOrDefault(g => g.Guid == arg.Substring(6));
-                    if (room == null || !await ChatModeration.IsAdmin(room.ChatId, uid))
-                    { await Say(uid,"Bàn đã đóng hoặc bạn chưa có quyền admin nhóm."); return; }
+                    if (room == null || (room.Ui.HostId != uid && !await ChatModeration.IsAdmin(room.ChatId, uid)))
+                    { await Say(uid,"Bàn đã đóng hoặc bạn chưa có quyền quản lý bàn này."); return; }
                     if (room.Ui.HostId == uid) await room.Ui.RefreshAsync(openManager:true);
                     else await Say(uid, "Bạn muốn nhận quản lý bàn " + room.ChatGroup + "? Chủ phòng hiện tại sẽ được báo.",
                         InlineKeyboardButton.WithCallbackData("Nhận quản lý", "take|" + room.Guid));
@@ -355,34 +393,21 @@ namespace Werewolf_Node
                 cmd=arg=="vai" || arg=="sovai" || arg=="luot" || arg=="quantri" ? arg : "welcome";
             }
             if(cmd=="choi" && !pm){
-                if(game!=null){await Board(game);return;}
-                if (!await ChatModeration.IsAdmin(id,uid)) {
-                    await Say(id,"Chỉ admin nhóm được mở bàn. Chờ admin mở rồi bấm Tham gia ván mới nhé."); return;
-                }
-                var readiness=await ChatModeration.Readiness(id, m.Chat.Type);
-                if(readiness!=null){await Say(id,readiness);return;}
-                using(var db=new WWContext()){
-                    if(!db.Groups.Any(x=>x.GroupId==id)){
-                        var grp=new Group{GroupId=id,Name=m.Chat.Title,Language="Vietnamese",BotInGroup=true,MaxPlayers=35,DayTime=60,NightTime=30,LynchTime=30,ShowRolesEnd="All",Flags=(long)(GroupDefaults.LoadDefaults() & ~GroupConfig.Update)};
-                        grp.AddFlag(GroupConfig.AllowArsonist);grp.AddFlag(GroupConfig.EnableSecretLynch);grp.RemoveFlag(GroupConfig.ShowRolesDeath);
-                        db.Groups.Add(grp);db.SaveChanges();
-                    }
-                }
-                if (lastFinished.TryRemove(id,out var oldBoard)) await oldBoard.CloseReplay();
-
-                game=new Werewolf(id,m.From,m.Chat.Title,GameMode.Normal);
-                if(game.MessageQueueing) { games[id]=game; await game.Ui.RefreshAsync(openManager:true); }
+                if(m.Chat.Type is not (ChatType.Group or ChatType.Supergroup)) return;
+                if(m.From.IsBot || m.SenderChat != null){await Say(id,"Hãy dùng tài khoản cá nhân để mở bàn và nhận bảng quản lý riêng.");return;}
+                var notice = await OpenLobby(m.Chat, m.From);
+                if (notice != null) await Say(id, notice);
                 return;
             }
             if(cmd=="lang" && !pm){if(game==null)await Say(id,"Làng chưa có ván. Gõ /choi để mở.");else await Board(game);return;}
             if(cmd=="quantri"){
                 if(!pm){
                     if(game==null) await Say(id,"Làng chưa mở bàn.");
-                    else await Say(id,"Admin nhóm có thể quản lý hoặc tiếp quản bàn trong tin riêng.",Open("Mở quản lý","manage"+game.Guid));
+                    else await Say(id,"Chủ phòng mở bảng quản lý trong tin riêng. Admin nhóm có thể tiếp quản khi cần.",Open("Mở quản lý","manage"+game.Guid));
                     return;
                 }
                 var owned=games.Values.Where(g=>g.Ui?.HostId==uid).ToArray();
-                if(owned.Length==0) await Say(id,"Bạn chưa mở ván nào. Nếu là admin, gõ /choi trong nhóm để mở bàn hoặc /quantri trong nhóm để tiếp quản.");
+                if(owned.Length==0) await Say(id,"Bạn chưa mở ván nào. Gõ /choi trong nhóm để mở bàn khi làng chưa có ván.");
                 foreach(var room in owned) await room.Ui.RefreshAsync(openManager:true);
                 return;
             }
@@ -604,13 +629,11 @@ namespace Werewolf_Node
                 await ClearButtons(uid, q.Message.MessageId);
                 return;
             }
-            if(a.Length==2 && a[0]=="again" && id<0 && lastFinished.TryGetValue(id,out var previous) && previous.ReplayMessageId==q.Message.MessageId && a[1]==previous.GameId){
-                if(!await ChatModeration.IsAdmin(id,uid)){
-                    await Bot.AnswerCallbackQueryAsync(q.Id,"Chờ admin mở bàn nhé.",showAlert:true);return;
-                }
+            if(a.Length==2 && a[0]=="again" && id<0){
                 await Bot.AnswerCallbackQueryAsync(q.Id);
-                if(games.ContainsKey(id)){await Say(id,"Ván đang khép lại hoặc làng đã mở ván mới. Gõ /choi để xem.");return;}
-                await Command(new Message{From=q.From,Chat=q.Message.Chat,Text="/choi"});return;
+                var notice = await OpenLobby(q.Message.Chat, q.From, a[1], q.Message.MessageId);
+                if (notice != null) await Say(id, notice);
+                return;
             }
             if(a.Length==3 && (a[0]=="ability" || a[0]=="use" || a[0]=="dismiss") && id==uid){
                 var living=Mine(uid);
@@ -676,9 +699,6 @@ namespace Werewolf_Node
                 if(id!=uid || room?.Ui.HostId!=uid || q.Message.MessageId!=room.Ui.ManagerMessageId){
                     await Bot.AnswerCallbackQueryAsync(q.Id,"Bảng quản lý này không còn khả dụng cho bạn.");return;
                 }
-                if(!await ChatModeration.IsAdmin(room.ChatId,uid)){
-                    await Bot.AnswerCallbackQueryAsync(q.Id,"Bạn cần quyền admin nhóm để quản lý bàn.",showAlert:true);return;
-                }
                 var action=a[2];
                 if(action=="begin"){
                     if(!room.IsJoining || room.KillTimer || room.Players.Count<Settings.MinPlayers){
@@ -695,25 +715,17 @@ namespace Werewolf_Node
                 }
                 else if(action=="pace" && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config"){
                     var relaxed = room.NightSeconds == 45 && room.DaySeconds == 90 && room.VoteSeconds == 40;
-                    using var db = new WWContext();
-                    var group = db.Groups.Single(x => x.GroupId == room.ChatId);
-                    group.NightTime = relaxed ? 30 : 45;
-                    group.DayTime = relaxed ? 60 : 90;
-                    group.LynchTime = relaxed ? 30 : 40;
-                    db.SaveChanges();
-                    room.DbGroup.NightTime = group.NightTime;
-                    room.DbGroup.DayTime = group.DayTime;
-                    room.DbGroup.LynchTime = group.LynchTime;
+                    room.DbGroup.NightTime = relaxed ? 30 : 45;
+                    room.DbGroup.DayTime = relaxed ? 60 : 90;
+                    room.DbGroup.LynchTime = relaxed ? 30 : 40;
                 }
                 else if((action=="death" || action=="ballot") && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config"){
-                    var flag=action=="death"?GroupConfig.ShowRolesDeath:GroupConfig.EnableSecretLynch;
-                    using(var db=new WWContext()){
-                        var grp=db.Groups.Single(x=>x.GroupId==room.ChatId);
-                        if(grp.HasFlag(flag))grp.RemoveFlag(flag);else grp.AddFlag(flag);
-                        db.SaveChanges();room.DbGroup.Flags=grp.Flags;
-                        room.SecretLynch=grp.HasFlag(GroupConfig.EnableSecretLynch);
-                        room.ShowRolesOnDeath=grp.HasFlag(GroupConfig.ShowRolesDeath);
-                    }
+                    var flag = action == "death" ? GroupConfig.ShowRolesDeath : GroupConfig.EnableSecretLynch;
+                    var enabled = action == "death" ? !room.ShowRolesOnDeath : !room.SecretLynch;
+                    if (enabled) room.DbGroup.AddFlag(flag);
+                    else room.DbGroup.RemoveFlag(flag);
+                    if (action == "death") room.ShowRolesOnDeath = enabled;
+                    else room.SecretLynch = enabled;
                 }
                 else if(action=="pause" && room.IsRunning && !room.Paused){
                     room.Paused=true; await Say(room.ChatId,"⏸ Chủ phòng đã tạm dừng ván.");

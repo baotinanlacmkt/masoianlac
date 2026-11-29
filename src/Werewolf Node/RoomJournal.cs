@@ -48,8 +48,8 @@ namespace Werewolf_Node
                     using var db = new WWContext();
                     var game = db.Games.Find(entry.DatabaseId);
                     string message = game?.TimeEnded != null && game.Winner != "Interrupted"
-                        ? "🏮 Ván đã kết thúc và kết quả đã được lưu. Admin gõ /choi để mở bàn mới."
-                        : "🏮 Quản trò vừa khởi động lại. Bàn cũ đã đóng, ván dở không tính thắng thua. Admin gõ /choi để mở bàn mới.";
+                        ? "🏮 Ván đã kết thúc và kết quả đã được lưu. Gõ /choi để mở bàn mới."
+                        : "🏮 Quản trò vừa khởi động lại. Bàn cũ đã đóng, ván dở không tính thắng thua. Gõ /choi để mở bàn mới.";
                     if (game != null && !game.TimeEnded.HasValue)
                     {
                         game.TimeEnded = DateTime.Now;

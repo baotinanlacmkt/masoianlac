@@ -91,7 +91,7 @@ namespace Werewolf_Node
                 if (finished)
                 {
                     text = "🏮 Ván đã khép lại.\n" + (replay
-                        ? "Admin bấm Chơi ván nữa để mở sảnh mới."
+                        ? "Ai cũng có thể bấm Chơi ván nữa để mở sảnh mới."
                         : "Gõ /choi trong nhóm để mở sảnh mới.");
                     if (replay) rows.Add(new[] {
                         InlineKeyboardButton.WithCallbackData("Chơi ván nữa", "again|" + game.Guid) });
@@ -109,7 +109,7 @@ namespace Werewolf_Node
                         + "\n\nChủ phòng mở @" + Program.Me.Username + " và gõ /quantri để quản lý.";
                     if (!game.KillTimer)
                         rows.Add(new[] { Open("Tham gia ván mới", "join" + Program.ClientId + game.Guid) });
-                    rows.Add(new[] { Open("Cách chơi", "help" + game.Guid) });
+                    rows.Add(new[] { Open("Cách chơi", "help" + game.Guid), Open("Quản lý bàn", "manage" + game.Guid) });
                 }
                 else if (game.IsInitializing)
                 {

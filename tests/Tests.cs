@@ -243,16 +243,26 @@ class Tests
     static async Task Lifecycle()
     {
         const long chat=-201;
-        await Command(chat,67,"/choi");Check(!Games.ContainsKey(chat),"nonadmin cannot open");
-        await Command(chat,90,"/choi");var room=Games[chat];
+        await Task.WhenAll(new long[]{67,68}.Select(id=>Task.Run(()=>Command(chat,id,"/choi"))));
+        var room=Games[chat];
+        long host=room.Ui.HostId, guest=host==67?68:67;
+        Check((host==67||host==68) && fake.Calls.Count(c=>c.Method=="sendMessage" &&
+            (long?)c.Body["chat_id"]==chat && ((string)c.Body["text"]??"").Contains("Nhóm đã có bàn do Lan"+host))==1,
+            "concurrent ordinary openers elect one host and tell the other who owns the table");
+        await Command(host,host,"/start manage"+room.Guid);
+        await Click(guest,guest,"host|"+room.Guid+"|config",room.Ui.ManagerMessageId);
+        Check(room.Ui.ManagerView=="main","another member cannot configure the table");
+        await Click(host,host,"host|"+room.Guid+"|config",room.Ui.ManagerMessageId);
+        var originalPace=room.NightSeconds;
+        await Click(host,host,"host|"+room.Guid+"|pace",room.Ui.ManagerMessageId);
+        using(var saved=new WWContext()) Check(room.NightSeconds!=originalPace &&
+            saved.Groups.Single(x=>x.GroupId==chat).NightTime==originalPace,"ordinary host configures only this game");
         await Command(67,67,"/start join"+Program.ClientId+room.Guid);
         await Click(67,67,"leave|"+room.Guid,1);Check(room.Snapshot().Length==0,"join and leave lobby in PM");
-        await Click(91,91,"take|"+room.Guid,1);
-        Check(room.Ui.HostId==91,"another verified admin can take over");
-        await Click(67,67,"take|"+room.Guid,1);Check(room.Ui.HostId==91,"ordinary member cannot take over");
+        await Click(guest,guest,"take|"+room.Guid,1);Check(room.Ui.HostId==host,"ordinary member cannot take over");
         foreach(long id in new long[]{61,62,63,64,65})await Command(id,id,"/start join"+Program.ClientId+room.Guid);
         room.DbGroup.NightTime=1;room.DbGroup.DayTime=1;room.DbGroup.LynchTime=3;
-        await Click(91,91,"host|"+room.Guid+"|begin",room.Ui.ManagerMessageId);
+        await Click(host,host,"host|"+room.Guid+"|begin",room.Ui.ManagerMessageId);
         await Wait(()=>room.IsRunning && !room.IsInitializing && room.GameDay==1);
         var wolf=room.Snapshot().Single(p=>p.PlayerRole==IRole.Wolf);
         var victim=room.Snapshot().First(p=>p.PlayerRole==IRole.Villager);
@@ -271,8 +281,12 @@ class Tests
         var verdict=Array.FindIndex(events,c=>((string)c.Body["caption"]??"").Contains("Người Tốt chiến thắng"));
         var death=Array.FindIndex(events,c=>((string)c.Body["text"]??"").Contains("lĩnh trọn cú ngoạm"));
         Check(death>=0 && verdict>death,"dawn narration precedes result");
-        await Click(chat,67,"again|"+room.Guid,room.Ui.ReplayMessageId);Check(!Games.ContainsKey(chat),"ordinary member cannot replay");
-        await Click(chat,91,"again|"+room.Guid,room.Ui.ReplayMessageId);Check(Games[chat].IsJoining&&Games[chat].Snapshot().Length==0,"admin reopens a fresh lobby");
+        await Click(chat,guest,"again|"+room.Guid,room.Ui.ReplayMessageId);
+        var next=Games[chat];
+        await Click(chat,host,"again|"+room.Guid,room.Ui.ReplayMessageId);
+        Check(next==Games[chat]&&next.Ui.HostId==guest&&next.IsJoining&&next.Snapshot().Length==0 &&
+            next.NightSeconds==originalPace,"ordinary member reopens a fresh lobby and duplicate replay preserves it");
+        await Click(91,91,"take|"+next.Guid,1);Check(next.Ui.HostId==91,"verified group admin can recover management");
         Games[chat].Kill();
         await Wait(()=>!Games.ContainsKey(chat));
         var stale=Room(-202,Player(71,IRole.Villager));

@@ -562,7 +562,7 @@ namespace Werewolf_Node
                 if (!NotifyRoles() || !IsRunning)
                 {
                     if (stopRequested) return;
-                    SendWithQueue("Ván chưa bắt đầu vì có người chưa nhận được lá bài. Hãy mở tin riêng với bot, bấm Start rồi nhờ admin mở lại bàn.");
+                    SendWithQueue("Ván chưa bắt đầu vì có người chưa nhận được lá bài. Hãy mở tin riêng với bot, bấm Start rồi gõ /choi trong nhóm để mở lại bàn.");
                     MarkInterrupted();
                     return;
                 }
