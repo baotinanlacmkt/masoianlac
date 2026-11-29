@@ -8,7 +8,7 @@ namespace Database
 {
     public sealed class WWContext : DbContext
     {
-        static string UserDirectory => Environment.GetEnvironmentVariable("MASOI_DATA_DIR") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MaSoiHoiBan");
+        internal static string UserDirectory => Environment.GetEnvironmentVariable("MASOI_DATA_DIR") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MaSoiHoiBan");
         protected override void OnConfiguring(DbContextOptionsBuilder options) =>
             options.UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder{DataSource=Path.Combine(UserDirectory,"lang.db")}.ToString());
         protected override void OnModelCreating(ModelBuilder m)

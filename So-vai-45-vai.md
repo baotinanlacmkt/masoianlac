@@ -97,7 +97,7 @@ Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết
 *Bạn chọn đứng trước cửa một nhà, mong bình minh còn gọi được tên người bên trong.*
 
 **Cách chơi**
-Mỗi đêm, chọn một người để bảo vệ. Kỹ năng có thể chặn Sói, Sát nhân đơn độc 🗡️, đóng băng hoặc lửa trong những tình huống được xử lý tương ứng. Bạn thắng cùng phe Dân.
+Mỗi đêm, chọn một người khác để bảo vệ. Lượt bảo vệ hợp lệ vẫn có hiệu lực nếu bạn chết trong đêm ấy. Nó chặn được vết cắn của Sói hoặc Cương Thi 🧟, và có thể chặn đòn của Sát nhân, lửa hoặc đóng băng tùy tình huống. Bạn thắng cùng phe Dân.
 
 **Điều cần nhớ**
 Bạn có thể rửa dầu trên người được bảo vệ. Ghé bảo vệ Sói có 50% nguy cơ chết nếu bạn không vừa cứu được họ. Ghé Sát nhân đơn độc 🗡️ có thể khiến bạn chết. Thuốc độc của Nhà hóa học ⚗️ và những nguy hiểm khi đi thăm nhà có thể vượt qua tác dụng bảo vệ.
@@ -122,7 +122,7 @@ Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết
 Nhận biết những Thợ xây 🧱 khác trong làng.
 
 **Cách chơi**
-Đọc danh sách Thợ xây 🧱 mà Quản trò giới thiệu. Nếu chỉ có mình bạn, hãy chơi bằng suy luận và lá phiếu như Dân làng 🏡. Nếu có đồng minh, đối chiếu nhận định của họ trước khi quyết định công khai danh tính.
+Trong bộ nâng cao, Quản trò chia Thợ xây 🧱 thành cặp. Đọc danh sách đồng nghiệp trong tin riêng. Nếu chỉ có mình bạn, hãy chơi bằng suy luận và lá phiếu như Dân làng 🏡. Nếu có đồng minh, đối chiếu nhận định của họ trước khi quyết định công khai danh tính.
 
 **Điều kiện thắng**
 Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Ngoại lệ: Kẻ cầu án 🪢 được làng xử đúng điều kiện vẫn thắng; Người hùng đã hy sinh thành công vẫn thắng nếu Người Tốt thắng. Người bỏ ván hoặc bị loại vì vắng mặt không được tính thắng.
@@ -144,7 +144,7 @@ Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết
 Khi bị loại, bạn có thể nhận lượt bắn cuối tùy nguyên nhân.
 
 **Cách chơi**
-Khi Quản trò mở lượt bắn cuối trong tin riêng, chọn mục tiêu trong thời hạn hiển thị hoặc bỏ qua. Chuẩn bị sẵn người đáng nghi từ ban ngày, vì sau khi bị loại bạn có rất ít thời gian để cân nhắc.
+Khi Quản trò mở lượt bắn cuối, bạn có 30 giây để chọn người còn sống trong tin riêng hoặc bỏ qua. Bạn vẫn được tính là đã chết, và chỉ có lượt bắn này. Gõ /luot nếu cần mở lại. Chuẩn bị sẵn người đáng nghi từ ban ngày, vì sau khi bị loại bạn có rất ít thời gian để cân nhắc.
 
 **Điều kiện thắng**
 Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Ngoại lệ: Kẻ cầu án 🪢 được làng xử đúng điều kiện vẫn thắng; Người hùng đã hy sinh thành công vẫn thắng nếu Người Tốt thắng. Người bỏ ván hoặc bị loại vì vắng mặt không được tính thắng.
@@ -210,7 +210,7 @@ Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết
 Một lần tuyên bố hòa giải để ngăn làng xử người trong ngày.
 
 **Cách chơi**
-Mở /vai trong tin riêng để xác nhận hòa giải khi bạn muốn ngăn một cuộc xử oan. Chỉ dùng được một lần. Hãy hành động trước khi Quản trò chốt kết quả bỏ phiếu.
+Trong ngày hoặc lúc đang bầu, mở /vai để xác nhận hòa giải trước khi chốt phiếu. Bạn có một lần hủy tất cả lượt xử còn lại trong ngày, kể cả lượt bổ sung của Kẻ khuấy động 🥁. Nếu làng đã xử một người, kết quả đó vẫn tính.
 
 **Điều kiện thắng**
 Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Ngoại lệ: Kẻ cầu án 🪢 được làng xử đúng điều kiện vẫn thắng; Người hùng đã hy sinh thành công vẫn thắng nếu Người Tốt thắng. Người bỏ ván hoặc bị loại vì vắng mặt không được tính thắng.
@@ -221,7 +221,7 @@ Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết
 Một lần khiến làng có thêm một lượt bỏ phiếu.
 
 **Cách chơi**
-Trong ngày, chọn dùng kỹ năng để mở thêm một lượt xử. Cả làng sẽ bỏ phiếu lần nữa nếu ván còn tiếp diễn. Dùng khi có căn cứ về hai nghi phạm; hai lần đoán sai có thể khiến làng mất hai người.
+Trong ngày, chọn dùng kỹ năng để mở thêm một lượt xử. Cả làng sẽ bỏ phiếu lần nữa nếu ván còn tiếp diễn. Hòa giải hủy các lượt xử còn lại. Nếu bạn bấm sau khi làng đã hòa giải, bạn vẫn giữ kỹ năng. Dùng khi có căn cứ về hai nghi phạm; hai lần đoán sai có thể khiến làng mất hai người.
 
 **Điều kiện thắng**
 Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Ngoại lệ: Kẻ cầu án 🪢 được làng xử đúng điều kiện vẫn thắng; Người hùng đã hy sinh thành công vẫn thắng nếu Người Tốt thắng. Người bỏ ván hoặc bị loại vì vắng mặt không được tính thắng.
@@ -425,7 +425,7 @@ Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết
 Bạn đi săn cùng đàn. Khi có bạn tham gia, cuộc tấn công có 20% khả năng tạo vết cắn chuyển hóa thay vì cái chết thông thường, tùy vai mục tiêu và kết quả xử lý cuộc săn. Bạn thắng cùng Người Xấu.
 
 **Điều cần nhớ**
-Người bị cắn có giai đoạn chờ chuyển thành Sói. Quản trò thông báo cho đàn và xử lý chuyển vai theo lượt. Những vai có cơ chế riêng, như Kẻ mang lời nguyền 🩸 hay Thợ săn 🏹, được xét theo tương tác riêng. Tiên tri 🔮 soi bạn ra Ma Sói 🐺.
+Người còn sống sau khi bị cắn sẽ hóa Sói ở đầu đêm sau. Quản trò chờ xử lý vết cắn trước khi xét thắng theo số người. Quản trò thông báo cho đàn và xử lý chuyển vai theo lượt. Những vai có cơ chế riêng, như Kẻ mang lời nguyền 🩸 hay Thợ săn 🏹, được xét theo tương tác riêng. Tiên tri 🔮 soi bạn ra Ma Sói 🐺.
 
 **Gợi ý**
 Hãy theo dõi cả người sắp gia nhập đàn. Vội tố hoặc giết nhầm họ có thể làm mất lợi thế mà bạn vừa tạo ra.

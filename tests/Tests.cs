@@ -1,0 +1,286 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.Linq;
+using System.IO;
+using File = System.IO.File;
+using System.Net;
+using System.Net.Http;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+using Database;
+using Shared;
+using Werewolf_Node;
+using Werewolf_Node.Models;
+using Werewolf_Node.Helpers;
+
+sealed class MockTelegram : HttpMessageHandler
+{
+    public readonly ConcurrentQueue<(string Method, JObject Body)> Calls = new();
+    public long DenyDelivery;
+    public bool CanDelete = true;
+    int nextId;
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+    {
+        string method = request.RequestUri.AbsolutePath.Split('/').Last();
+        var body = new JObject();
+        if (request.Content is MultipartFormDataContent parts)
+        {
+            foreach (var part in parts.Where(p => p.Headers.ContentDisposition?.FileName == null))
+            {
+                var key = part.Headers.ContentDisposition?.Name?.Trim('"');
+                if (key != null) body[key] = await part.ReadAsStringAsync(token);
+            }
+        }
+        else if (request.Content != null)
+        {
+            var raw = await request.Content.ReadAsStringAsync(token);
+            if (raw.StartsWith("{")) body = JObject.Parse(raw);
+        }
+        Calls.Enqueue((method,body));
+        long chat = (long?)body["chat_id"] ?? 1;
+        long user = (long?)body["user_id"] ?? 1;
+        if (DenyDelivery != 0 && chat == DenyDelivery && method == "sendMessage")
+            return new(HttpStatusCode.Forbidden){Content=new StringContent("{\"ok\":false,\"error_code\":403,\"description\":\"Forbidden\"}")};
+        object result = method switch
+        {
+            "getChatMember" => new {status=user is 99 or 90 or 91 ? "administrator":"member",
+                user=new {id=user,is_bot=user==99,first_name="Test"},can_delete_messages=CanDelete},
+            "getChatMemberCount" => 10,
+            "sendPhoto" or "sendMessage" or "editMessageText" or "editMessageReplyMarkup" => new
+            {
+                message_id=Interlocked.Increment(ref nextId), date=1,
+                chat=new{id=chat,type=chat<0?"supergroup":"private"},text="ok",
+                photo=new[]{new{file_id="cached",file_unique_id="pic",width=10,height=10}}
+            },
+            _ => true
+        };
+        return new(HttpStatusCode.OK){Content=new StringContent(JsonConvert.SerializeObject(new{ok=true,result}))};
+    }
+}
+
+class Tests
+{
+    const BindingFlags Instance = BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public;
+    const BindingFlags Static = BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public;
+    static readonly MockTelegram fake = new();
+    static readonly string folder = Path.Combine(Path.GetTempPath(), "MaSoiTest-"+Guid.NewGuid().ToString("N"));
+    static readonly List<string> passed = new();
+    static ConcurrentDictionary<long,Werewolf> Games => (ConcurrentDictionary<long,Werewolf>)typeof(Program).GetField("games",Static).GetValue(null);
+    static IPlayer Player(long id,IRole role) => new() {Id=id,Name="Lan"+id,TeleUser=User(id),PlayerRole=role,Team=Werewolf.StartingTeam(role)};
+    static User User(long id) => new(){Id=id,FirstName="Lan"+id};
+    static Chat Chat(long id) => new(){Id=id,Title=id<0?"Làng thử":null,Type=id<0?ChatType.Supergroup:ChatType.Private};
+    static void Set(Werewolf g,string name,object value) => typeof(Werewolf).GetField(name,Instance).SetValue(g,value);
+    static object Call(Werewolf g,string name,params object[] args) => typeof(Werewolf).GetMethod(name,Instance).Invoke(g,args);
+    static async Task Command(long chat,long user,string text) =>
+        await (Task)typeof(Program).GetMethod("Command",Static).Invoke(null,new object[]{new Message{Chat=Chat(chat),From=User(user),Text=text}});
+    static async Task Click(long chat,long user,string data,int messageId) =>
+        await (Task)typeof(Program).GetMethod("Click",Static).Invoke(null,new object[]{new CallbackQuery{Id="test"+Guid.NewGuid(),From=User(user),Data=data,Message=new Message{MessageId=messageId,Chat=Chat(chat)}}});
+    static async Task Wait(Func<bool> predicate,int seconds=10)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(seconds);
+        while (!predicate() && DateTime.UtcNow < deadline) await Task.Delay(20);
+        if (!predicate()) throw new Exception("Timeout");
+    }
+    static void Check(bool condition,string label)
+    {
+        if (!condition) throw new Exception(label);
+        passed.Add(label);Console.WriteLine("PASS "+label);
+    }
+    static Werewolf Room(long chat, params IPlayer[] players)
+    {
+        var g=(Werewolf)RuntimeHelpers.GetUninitializedObject(typeof(Werewolf));
+        g.ChatId=chat;g.ChatGroup="Làng thử";g.Guid=Guid.NewGuid().ToString("N");g.IsRunning=true;g.GameDay=1;
+        g.Players=players.ToList();g.DbGroup=new(){GroupId=chat,Name="Làng thử",DayTime=1,NightTime=1,LynchTime=1,ShowRolesEnd="All",Language="Vietnamese"};
+        g.Language="Vietnamese";g.Locale=new(){Language="Vietnamese",File=Program.Languages["Vietnamese"].Doc};
+        Set(g,"InputGate",new object());Set(g,"publicQueueGate",new object());Set(g,"publicQueue",Task.CompletedTask);
+        Set(g,"WolfRoles",GameBalancing.WolfRoles);g.CustomWinMessages=new();g.Ui=new(g,User(90));
+        using var db=new WWContext();
+        db.Groups.Add(g.DbGroup);db.SaveChanges();
+        var game=new Database.Game{GroupId=chat,GrpId=g.DbGroup.Id,GroupName="Làng thử",TimeStarted=DateTime.Now,Mode="Normal"};
+        db.Games.Add(game);db.SaveChanges();g.GameId=game.Id;
+        foreach(var p in players)
+        {
+            var row=new Database.Player{TelegramId=p.Id,Name=p.Name,Language="Vietnamese"};db.Players.Add(row);db.SaveChanges();
+            db.GamePlayers.Add(new(){GameId=game.Id,PlayerId=row.Id,Role=p.PlayerRole.ToString(),Survived=!p.IsDead});
+        }
+        db.SaveChanges();Games[chat]=g;return g;
+    }
+    static async Task Ballot(Werewolf g, long target, params IPlayer[] eligible)
+    {
+        var work=Task.Run(()=>Call(g,"LynchCycle"));
+        await Wait(()=>eligible.All(p=>p.CurrentQuestion?.QType==QuestionType.Lynch));
+        foreach(var p in eligible)
+        {
+            var q=p.CurrentQuestion;
+            var answer=q.ValidAnswers.First(x=>x.EndsWith("|"+target));
+            await Click(p.Id,p.Id,answer,q.MessageId);
+        }
+        await work;
+    }
+    static void Deals()
+    {
+        int n=0;
+        for(int size=5;size<=35;size++)
+            for(int pass=0;pass<700;pass++)
+            {
+                bool chaos=pass%5==0;
+                var roles=GameBalancing.Balance(IRole.None,size,chaos,true,out _);
+                if(roles.Count!=size || roles.Count(GameBalancing.IsBad)!=(size+1)/4 ||
+                    !roles.Any(GameBalancing.WolfRoles.Contains) || roles.Count(r=>r==IRole.Mason)==1 ||
+                    !roles.Any(r=>r is IRole.Seer or IRole.ApprenticeSeer or IRole.Detective) ||
+                    (!chaos&&size>=6&&!roles.Any(r=>r is IRole.GuardianAngel or IRole.CultistHunter or IRole.Blacksmith or IRole.Sandman)) ||
+                    (!chaos&&size<10&&roles.Any(r=>r is IRole.SerialKiller or IRole.Arsonist or IRole.Cultist)))
+                    throw new Exception("Invalid deal at "+size);
+                n++;
+            }
+        Check(n==21700,"21700 deals, 5-35 seats, regular and chaos, verify pack / information / defense / pairs / attack limits");
+    }
+    static async Task Main()
+    {
+        Environment.SetEnvironmentVariable("MASOI_DATA_DIR",folder);
+        try { await Run(); }
+        finally { if(Directory.Exists(folder))Directory.Delete(folder,true); }
+    }
+    static async Task Run()
+    {
+        WWContext.Initialize();
+        Program.Bot=new TelegramBotClient("123456:abcdefghijklmnopqrstuvwxyzABCDE",new HttpClient(fake));
+        Program.Me=new(){Id=99,FirstName="Bot",IsBot=true,Username="TestBot"};
+        foreach(var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory,"Languages"),"*.xml"))
+            Program.Languages[Path.GetFileNameWithoutExtension(path)]=new LangFile(path);
+        Program.English=Program.Languages["English"].Doc;
+        fake.CanDelete=false;
+        Check(await ChatModeration.Readiness(-100,ChatType.Group)==null && await ChatModeration.Readiness(-100,ChatType.Supergroup)!=null,
+            "basic-group admin and supergroup delete permission");
+        fake.CanDelete=true;
+        Deals();
+
+        var h=Player(1,IRole.Hunter);h.IsDead=true;
+        var hunter=Room(-101,h,Player(2,IRole.Wolf),Player(3,IRole.Villager),Player(4,IRole.Villager));
+        var work=Task.Run(()=>hunter.HunterFinalShot(h,KillMthd.Lynch));
+        await Wait(()=>h.CurrentQuestion?.QType==QuestionType.HunterKill);
+        var msg=new Message{Chat=Chat(-101),From=h.TeleUser,MessageId=123,Text="xin chào"};
+        Check(h.IsDead && await ChatModeration.HandleMessage(hunter,msg),"dead hunter moderated during final shot");
+        var q=h.CurrentQuestion;
+        await Click(h.Id,h.Id,q.ValidAnswers.First(data=>data.EndsWith("|2")),q.MessageId);
+        await work;
+        Check(h.IsDead && hunter.Players[1].IsDead && hunter.Players[1].DeathCause==KillMthd.HunterShot,"final arrow delivered by private callback");
+        h.HiddenDeath=true;
+        Check(!await ChatModeration.HandleMessage(hunter,msg) && !h.PubliclyDead,"unpublished death hidden from group and board");
+        h.HiddenDeath=false; hunter.Players[1].DeathCause=KillMthd.SerialKilled;
+        Check(Werewolf.PrivateRoleDeathStory(hunter.Players[1]).Contains("Sát nhân"),"hidden victim role retains killer cause");
+        var warns=fake.Calls.Count(c=>c.Method=="sendMessage" && c.Body.ToString().Contains("Mạnh Bà"));
+        await ChatModeration.HandleMessage(hunter,new Message{Chat=Chat(-101),From=User(2),MessageId=125});
+        Check(fake.Calls.Count(c=>c.Method=="sendMessage"&&c.Body.ToString().Contains("Mạnh Bà"))==warns,"room reminder cooldown does not suppress deletion");
+
+        var good=Player(11,IRole.Villager);var tanner=Player(15,IRole.Tanner);tanner.NonVote=1;
+        var vote=Room(-102,good,Player(12,IRole.Villager),Player(13,IRole.Villager),Player(14,IRole.Wolf),tanner);
+        await Ballot(vote,15,vote.Players.Take(4).ToArray());
+        using(var db=new WWContext())
+        {
+            var kills=db.GameKills.Where(k=>k.GameId==vote.GameId&&k.VictimId==tanner.DBPlayerId).Select(k=>k.KillMethodId).ToArray();
+            Check(kills.SequenceEqual(new[]{(int)KillMthd.Idle}) && !tanner.FulfilledTannerObjective && vote.IsRunning,"AFK Tanner dies once, no false Bad victory");
+        }
+        var legal=Room(-103,Player(21,IRole.Villager),Player(22,IRole.Villager),Player(23,IRole.Villager),Player(24,IRole.Wolf),Player(25,IRole.Tanner));
+        await Ballot(legal,25,legal.Players.Take(4).ToArray());
+        Check(!legal.IsRunning && legal.Players[^1].Won && legal.Players[3].Won,"legitimate Tanner verdict ends game for Bad");
+        var missing=Room(-104,Player(31,IRole.Villager),Player(32,IRole.Villager),Player(33,IRole.Villager),Player(34,IRole.Wolf),Player(35,IRole.Tanner));
+        fake.DenyDelivery=35;missing.Players[^1].NonVote=1;
+        await Ballot(missing,34,missing.Players.Take(3).ToArray());
+        fake.DenyDelivery=0;
+        Check(!missing.Players[^1].IsDead && missing.Players[^1].NonVote==1,"undelivered ballot incurs no AFK penalty");
+
+        var bitten=Player(41,IRole.Villager);bitten.Bitten=true;var alpha=Player(42,IRole.AlphaWolf);alpha.IsDead=true;
+        var pending=Room(-105,bitten,alpha,Player(43,IRole.Villager),Player(44,IRole.Villager));
+        Check(!(bool)Call(pending,"CheckForGameEnd") && pending.IsRunning,"pending alpha bite defers verdict");
+        pending.GameDay=2;pending.DbGroup.NightTime=1;
+        Call(pending,"NightCycle");
+        Check(bitten.PlayerRole==IRole.Wolf && bitten.Team==ITeam.Wolf && !bitten.Bitten && pending.IsRunning,"next night converts last pending wolf before verdict");
+        var guard=Player(51,IRole.GuardianAngel);var jiangshi=Player(52,IRole.Cultist);var target=Player(53,IRole.Villager);
+        var protectedGame=Room(-106,guard,jiangshi,target,Player(54,IRole.Wolf),Player(55,IRole.Villager));
+        guard.IsDead=true;guard.Choice=53;jiangshi.Choice=53;
+        Call(protectedGame,"ResolveJiangshiBite",guard);
+        Check(target.WasSavedLastNight&&!target.IsDead&&target.Team==ITeam.Village,"previously committed protection blocks Jiangshi even after guard dies");
+        Check(Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true,SuccessfulHeroSacrifice=true},ITeam.Village) &&
+            !Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true},ITeam.Village),"personal victory exceptions");
+        await PeaceOrder(-107,110,true);
+        await PeaceOrder(-108,120,false);
+        await Lifecycle();
+        Console.WriteLine(passed.Count+" checks passed");
+    }
+    static async Task PeaceOrder(long chat,long firstId,bool peaceFirst)
+    {
+        var pacifist=Player(firstId,IRole.Pacifist);
+        var trouble=Player(firstId+1,IRole.Troublemaker);
+        var room=Room(chat,pacifist,trouble,Player(firstId+2,IRole.Wolf),Player(firstId+3,IRole.Villager),Player(firstId+4,IRole.Villager));
+        room.Time=Werewolf.GameTime.Day;room.AcceptPeace=true;
+        Call(room,"SendDayActions");
+        async Task Use(IPlayer player,string value)
+        {
+            var menu=player.CurrentQuestion;
+            var data=menu.ValidAnswers.Single(v=>v.EndsWith("|"+value));
+            await Click(player.Id,player.Id,data,menu.MessageId);
+            await Click(player.Id,player.Id,"ok|"+data.Substring(5),menu.MessageId);
+        }
+        if(peaceFirst){await Use(pacifist,"peace");await Use(trouble,"yes");}
+        else{await Use(trouble,"yes");await Use(pacifist,"peace");}
+        var before=fake.Calls.Count(c=>c.Method=="sendMessage"&&c.Body.ToString().Contains("Bạn nghi ai nhất"));
+        Call(room,"LynchCycle");
+        var after=fake.Calls.Count(c=>c.Method=="sendMessage"&&c.Body.ToString().Contains("Bạn nghi ai nhất"));
+        Check(pacifist.HasUsedAbility && trouble.HasUsedAbility!=peaceFirst && before==after &&
+            room.Snapshot().All(p=>!p.IsDead),"peace cancels remaining ballots, peace first="+peaceFirst);
+    }
+
+    static async Task Lifecycle()
+    {
+        const long chat=-201;
+        await Command(chat,67,"/choi");Check(!Games.ContainsKey(chat),"nonadmin cannot open");
+        await Command(chat,90,"/choi");var room=Games[chat];
+        await Command(67,67,"/start join"+Program.ClientId+room.Guid);
+        await Click(67,67,"leave|"+room.Guid,1);Check(room.Snapshot().Length==0,"join and leave lobby in PM");
+        await Click(91,91,"take|"+room.Guid,1);
+        Check(room.Ui.HostId==91,"another verified admin can take over");
+        await Click(67,67,"take|"+room.Guid,1);Check(room.Ui.HostId==91,"ordinary member cannot take over");
+        foreach(long id in new long[]{61,62,63,64,65})await Command(id,id,"/start join"+Program.ClientId+room.Guid);
+        room.DbGroup.NightTime=1;room.DbGroup.DayTime=1;room.DbGroup.LynchTime=3;
+        await Click(91,91,"host|"+room.Guid+"|begin",room.Ui.ManagerMessageId);
+        await Wait(()=>room.IsRunning && !room.IsInitializing && room.GameDay==1);
+        var wolf=room.Snapshot().Single(p=>p.PlayerRole==IRole.Wolf);
+        var victim=room.Snapshot().First(p=>p.PlayerRole==IRole.Villager);
+        await Wait(()=>wolf.CurrentQuestion?.QType==QuestionType.Kill);
+        var night=wolf.CurrentQuestion;await Click(wolf.Id,wolf.Id,night.ValidAnswers.First(x=>x.EndsWith("|"+victim.Id)),night.MessageId);
+        await Wait(()=>room.Time==Werewolf.GameTime.Lynch&&room.Snapshot().Where(x=>!x.IsDead).All(p=>p.CurrentQuestion?.QType==QuestionType.Lynch),35);
+        Check(victim.PubliclyDead,"normal game publishes wolf casualty before voting");
+        foreach(var voter in room.Snapshot().Where(p=>!p.IsDead&&p.Id!=wolf.Id))
+        {
+            var ballot=voter.CurrentQuestion;
+            await Click(voter.Id,voter.Id,ballot.ValidAnswers.First(x=>x.EndsWith("|"+wolf.Id)),ballot.MessageId);
+        }
+        await Wait(()=>!Games.ContainsKey(chat) && fake.Calls.Any(c=>c.Method=="editMessageReplyMarkup"&&c.Body.ToString().Contains("again|"+room.Guid)));
+        Check(room.Snapshot().Where(p=>p.Team==ITeam.Village&&!p.IsDead).All(p=>p.Won)&&!victim.Won,"game from opening through dawn, voting and individual results");
+        var events=fake.Calls.ToArray();
+        var verdict=Array.FindIndex(events,c=>((string)c.Body["caption"]??"").Contains("Người Tốt chiến thắng"));
+        var death=Array.FindIndex(events,c=>((string)c.Body["text"]??"").Contains("lĩnh trọn cú ngoạm"));
+        Check(death>=0 && verdict>death,"dawn narration precedes result");
+        await Click(chat,67,"again|"+room.Guid,room.Ui.ReplayMessageId);Check(!Games.ContainsKey(chat),"ordinary member cannot replay");
+        await Click(chat,91,"again|"+room.Guid,room.Ui.ReplayMessageId);Check(Games[chat].IsJoining&&Games[chat].Snapshot().Length==0,"admin reopens a fresh lobby");
+        Games[chat].Kill();
+        await Wait(()=>!Games.ContainsKey(chat));
+        var stale=Room(-202,Player(71,IRole.Villager));
+        var entry=new RoomJournal.Entry(stale.ChatId,stale.Guid,stale.GameId,915,90,916);
+        File.WriteAllText(Path.Combine(folder,"active-rooms",stale.Guid+".json"),System.Text.Json.JsonSerializer.Serialize(entry));
+        Games.TryRemove(stale.ChatId,out _);
+        await RoomJournal.Recover();
+        using var db=new WWContext();
+        Check(db.Games.Find(stale.GameId).Winner=="Interrupted"&&!File.Exists(Path.Combine(folder,"active-rooms",stale.Guid+".json")),"restart closes stale board, records interruption");
+    }
+}

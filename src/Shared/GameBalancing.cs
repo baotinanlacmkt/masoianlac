@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -11,20 +11,10 @@ namespace Shared
     {
         static void Shuffle<T>(IList<T> list)
         {
-            using (RNGCryptoServiceProvider provider = new RNGCryptoServiceProvider())
+            for (int i = list.Count - 1; i > 0; i--)
             {
-                int n = list.Count;
-                while (n > 1)
-                {
-                    byte[] box = new byte[1];
-                    do provider.GetBytes(box);
-                    while (!(box[0] < n * (byte.MaxValue / n)));
-                    int k = (box[0] % n);
-                    n--;
-                    T value = list[k];
-                    list[k] = list[n];
-                    list[n] = value;
-                }
+                int j = RandomNumberGenerator.GetInt32(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
             }
         }
 
@@ -49,17 +39,56 @@ namespace Shared
             var bad = possibleRoles.Where(IsBad).ToList();
             Shuffle(good);
             Shuffle(bad);
-            var count = Math.Max(1, (playerCount + 1) / 4);
-            var result = bad.Take(count).ToList();
-            if (result.Count == 0 || good.Count == 0) throw new IndexOutOfRangeException("Thiếu vai cho một phe.");
-            while (result.Count < count) result.Add(result[0]);
-            if (good.Any(r => r is IRole.Thief or IRole.Doppelgänger))
+            int badSeats = Math.Max(1, (playerCount + 1) / 4);
+            var pack = bad.Where(WolfRoles.Contains).ToList();
+            if (pack.Count == 0 || good.Count == 0)
+                throw new IndexOutOfRangeException("Bộ vai cần có Sói săn và Người Tốt.");
+            var result = new List<IRole> { pack[0] };
+            int extraAttacks = chaos ? badSeats : playerCount < 10 ? 0 : playerCount < 15 ? 1 : 2;
+            foreach (var role in bad.Where(role => role != pack[0]))
             {
-                var copyable = good.FindIndex(r => r is IRole.Hunter or IRole.Prince or IRole.WiseElder or IRole.WolfMan or IRole.ClumsyGuy);
-                if (copyable >= 0) (good[0], good[copyable]) = (good[copyable], good[0]);
+                if (result.Count >= badSeats) break;
+                if (role is IRole.Arsonist or IRole.SerialKiller or IRole.Cultist)
+                {
+                    if (extraAttacks == 0) continue;
+                    extraAttacks--;
+                }
+                result.Add(role);
             }
-            result.AddRange(good.Take(playerCount - count));
-            while (result.Count < playerCount) result.Add(IRole.Villager);
+            while (result.Count < badSeats) result.Add(pack[0]);
+
+            void Reserve(params IRole[] options)
+            {
+                var index = good.FindIndex(role => options.Contains(role));
+                if (index < 0 || result.Count >= playerCount) return;
+                result.Add(good[index]);
+                good.RemoveAt(index);
+            }
+            Reserve(IRole.Seer, IRole.ApprenticeSeer, IRole.Detective);
+            if (!chaos && playerCount >= 6)
+                Reserve(IRole.GuardianAngel, IRole.CultistHunter, IRole.Blacksmith, IRole.Sandman);
+            int villageAttackSlots = !chaos && playerCount < 10 ? 1 : 3;
+            foreach (var role in good)
+            {
+                if (result.Count >= playerCount) break;
+                if (role == IRole.Mason)
+                {
+                    if (playerCount - result.Count < 2) continue;
+                    result.Add(role);
+                }
+                if (role is IRole.Gunner or IRole.Chemist or IRole.Spumpkin)
+                {
+                    if (villageAttackSlots == 0) continue;
+                    villageAttackSlots--;
+                }
+                if (role == IRole.Beholder && !result.Any(r => r is IRole.Seer or IRole.ApprenticeSeer)) continue;
+                result.Add(role);
+            }
+            var filler = possibleRoles.Contains(IRole.Villager) ? IRole.Villager :
+                result.FirstOrDefault(role => !IsBad(role) && role != IRole.Mason);
+            if (result.Count < playerCount && filler == IRole.None)
+                throw new IndexOutOfRangeException("Thiếu vai Người Tốt có thể chia.");
+            while (result.Count < playerCount) result.Add(filler);
             return result;
         }
 

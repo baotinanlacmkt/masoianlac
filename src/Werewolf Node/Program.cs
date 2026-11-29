@@ -29,7 +29,7 @@ namespace Werewolf_Node
         internal const long ErrorGroup = long.MinValue;
         internal static FileVersionInfo Version => FileVersionInfo.GetVersionInfo(typeof(Program).Assembly.Location);
         static readonly ConcurrentDictionary<long,Werewolf> games = new ConcurrentDictionary<long,Werewolf>();
-        static readonly ConcurrentDictionary<long,long> hosts = new ConcurrentDictionary<long,long>();
+        static readonly object membership = new();
         static readonly ConcurrentDictionary<long,GameUi> lastFinished = new ConcurrentDictionary<long,GameUi>();
         static readonly ConcurrentDictionary<long,(string GameId, int MessageId, bool Confirming)> abilityPrompts = new();
         static readonly SemaphoreSlim buttonCleanup = new SemaphoreSlim(1, 1);
@@ -61,41 +61,102 @@ namespace Werewolf_Node
             WWContext.Initialize();
             Bot = new TelegramBotClient(Environment.GetEnvironmentVariable("MASOI_TOKEN"));
             Me = await Bot.GetMeAsync();
+            await RoomJournal.Recover();
+            await ChatModeration.RestoreInactive();
+            _ = ChatModeration.RecoveryLoop();
             await Bot.SetMyCommandsAsync(commands.Select((c,i)=>new BotCommand {Command=c,Description=hints[i]}));
             Console.WriteLine("Bot đang chạy: @" + Me.Username);
             int offset=0;
             while(true)
             {
                 Update[] updates;
-                try { updates=await Bot.GetUpdatesAsync(offset:offset,timeout:20,allowedUpdates:new[]{UpdateType.Message,UpdateType.CallbackQuery}); }
+                try { updates=await Bot.GetUpdatesAsync(offset:offset,timeout:20,allowedUpdates:new[]{UpdateType.Message,UpdateType.EditedMessage,UpdateType.CallbackQuery}); }
                 catch(Telegram.Bot.Exceptions.ApiRequestException e) when(e.ErrorCode==409 || e.ErrorCode==401) { throw; }
                 catch(Exception e) {Console.WriteLine("Chờ kết nối: "+e.GetType().Name); await Task.Delay(3000); continue;}
-                foreach(var u in updates)
+                if (updates.Length == 0) continue;
+                // Each room consumes its updates in Telegram order. Different rooms can progress together.
+                var lanes = updates.GroupBy(UpdateRoom).ToArray();
+                await Parallel.ForEachAsync(lanes, new ParallelOptions { MaxDegreeOfParallelism = 6 }, async (lane, token) =>
                 {
-                    try { if(u.CallbackQuery!=null) await Click(u.CallbackQuery); else if(u.Message?.From!=null) await Command(u.Message); }
-                    catch(Exception e) {Console.WriteLine("Lỗi xử lý: "+SafeMessage(e));}
-                    offset=u.Id+1;
-                }
+                    foreach (var update in lane)
+                    {
+                        try
+                        {
+                            if (update.CallbackQuery != null) await Click(update.CallbackQuery);
+                            else
+                            {
+                                var message = update.Message ?? update.EditedMessage;
+                                if (message?.From == null) continue;
+                                games.TryGetValue(message.Chat.Id, out var room);
+                                if (!await ChatModeration.HandleMessage(room, message) && update.Message != null)
+                                    await Command(message);
+                            }
+                        }
+                        catch (Exception error) { Console.WriteLine("Lỗi xử lý: " + SafeMessage(error)); }
+                    }
+                });
+                offset = updates[^1].Id + 1;
             }
         }
 
-        internal static void RemoveGame(Werewolf g)
+        static long UpdateRoom(Update update)
         {
-            if(g==null) return;
-            ((ICollection<KeyValuePair<long,Werewolf>>)games).Remove(new KeyValuePair<long,Werewolf>(g.ChatId,g));
-            g.IsRunning=false; g.IsJoining=false; g.MessageQueueing=false;
-            foreach (var player in g.Players?.ToArray() ?? Array.Empty<Models.IPlayer>()) {
-                player.CurrentQuestion = null;
-                CloseAbility(player.Id,g.Guid);
+            var query = update.CallbackQuery;
+            var message = query?.Message ?? update.Message ?? update.EditedMessage;
+            if (message == null || message.Chat.Id < 0) return message?.Chat.Id ?? 0;
+            var data = query?.Data ?? message.Text ?? "";
+            var explicitRoom = data.StartsWith("/start ") || query != null
+                ? games.Values.FirstOrDefault(g => data.Contains(g.Guid, StringComparison.Ordinal)) : null;
+            return explicitRoom?.ChatId ?? Mine(query?.From.Id ?? message.From?.Id ?? 0)?.ChatId ?? message.Chat.Id;
+        }
+
+        internal static bool IsGameActive(string id) => games.Values.Any(g => g.Guid == id && g.IsRunning);
+
+        internal static void RemoveGame(Werewolf g, bool allowReplay = false)
+        {
+            if (g == null || Interlocked.Exchange(ref g.Removed, 1) != 0) return;
+            g.IsRunning = false;
+            g.IsJoining = false;
+            g.MessageQueueing = false;
+            try
+            {
+                g.FlushPublic();
+                g.MarkInterrupted();
+                foreach (var player in g.Snapshot())
+                {
+                    player.CurrentQuestion = null;
+                    CloseAbility(player.Id, g.Guid);
+                }
+                ChatModeration.Forget(g.ChatId);
+                g.Ui?.Finish();
+                if (allowReplay && g.Ui != null) lastFinished[g.ChatId] = g.Ui;
             }
-            g.Ui?.Finish();
+            finally
+            {
+                try { RoomJournal.Close(g.Guid); }
+                finally { ((ICollection<KeyValuePair<long,Werewolf>>)games).Remove(new(g.ChatId, g)); }
+            }
+            if (allowReplay && g.Ui != null)
+                g.Ui.OpenReplay().GetAwaiter().GetResult();
+        }
+
+        internal static async Task<T> SendWithBackoff<T>(Func<Task<T>> send)
+        {
+            for (int attempt = 0; ; attempt++)
+            {
+                try { return await send(); }
+                catch (Telegram.Bot.Exceptions.ApiRequestException ex) when (ex.ErrorCode == 429 && attempt < 2)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(Math.Max(1, ex.Parameters?.RetryAfter ?? 1)));
+                }
+            }
         }
 
         internal static async Task<Message> Send(string message,long id,bool clearKeyboard=false,InlineKeyboardMarkup customMenu=null,Werewolf game=null,bool notify=false,bool preview=false)
         {
             if(id==ErrorGroup) {Console.Error.WriteLine(message);return null;}
             IReplyMarkup markup=clearKeyboard ? (IReplyMarkup)new ReplyKeyboardRemove() : customMenu;
-            return await Bot.SendTextMessageAsync(id,message,parseMode:ParseMode.Html,replyMarkup:markup,disableWebPagePreview:!preview,disableNotification:notify);
+            return await SendWithBackoff(() => Bot.SendTextMessageAsync(id,message,parseMode:ParseMode.Html,replyMarkup:markup,disableWebPagePreview:!preview,disableNotification:notify));
         }
 
         internal static async Task SendPlayerCard(Werewolf game, IPlayer player, ITeam? previousTeam = null)
@@ -123,8 +184,8 @@ namespace Werewolf_Node
             {
                 try
                 {
-                    return await Bot.SendPhotoAsync(chat, new InputFileId(fileId),
-                        caption: caption, parseMode: ParseMode.Html, replyMarkup: menu);
+                    return await SendWithBackoff(() => Bot.SendPhotoAsync(chat, new InputFileId(fileId),
+                        caption: caption, parseMode: ParseMode.Html, replyMarkup: menu));
                 }
                 catch (Telegram.Bot.Exceptions.ApiRequestException error) when (error.ErrorCode == 400 &&
                     (error.Message.Contains("file identifier", StringComparison.OrdinalIgnoreCase) ||
@@ -151,9 +212,12 @@ namespace Werewolf_Node
                     var sent = await SendCached(cached);
                     if (sent != null) return sent;
                 }
-                using var image = System.IO.File.OpenRead(path);
-                var result = await Bot.SendPhotoAsync(chat, new InputFile(image, filename),
-                    caption: caption, parseMode: ParseMode.Html, replyMarkup: menu);
+                var result = await SendWithBackoff(async () =>
+                {
+                    using var image = System.IO.File.OpenRead(path);
+                    return await Bot.SendPhotoAsync(chat, new InputFile(image, filename),
+                        caption: caption, parseMode: ParseMode.Html, replyMarkup: menu);
+                });
                 var fileId = result.Photo?.LastOrDefault()?.FileId;
                 if (!string.IsNullOrEmpty(fileId)) photoIds[path] = fileId;
                 return result;
@@ -209,9 +273,9 @@ namespace Werewolf_Node
             Bot.SendTextMessageAsync(id,text,replyMarkup:keys.Length==0?null:new InlineKeyboardMarkup(keys));
         static InlineKeyboardButton Open(string title,string cmd) =>
             InlineKeyboardButton.WithUrl(title,"https://t.me/"+Me.Username+"?start="+cmd);
-        static Werewolf Mine(long uid) => games.Values.FirstOrDefault(g=>g.Players?.Any(p=>p.Id==uid)==true);
+        static Werewolf Mine(long uid) => games.Values.FirstOrDefault(g=>g.Snapshot().Any(p=>p.Id==uid));
         internal static string Rules(Werewolf g) => g==null ? "Mỗi người nhận vai riêng. Đêm dùng kỹ năng, ngày bàn luận rồi bỏ phiếu. Điều kiện thắng tùy phe và vai. Gõ /choi trong nhóm để mở ván." :
-            $"Luật ván • {g.ChatGroup}\nBộ vai: {(g.AdvancedRoles ? "Nâng cao" : "Cơ bản với 5–7 người, nâng cao từ 8 người")}.\nĐêm đầu {g.NightSeconds+15}s · Đêm sau {g.NightSeconds}s · Thảo luận {g.DaySeconds}s · Bỏ phiếu tối đa {g.VoteSeconds}s.\nPhiếu {(g.SecretLynch?"kín":"công khai")}. Khi bị loại: {(g.ShowRolesOnDeath?"lật vai":"giữ kín vai")}. Hai lượt bỏ phiếu liên tiếp không bầu có thể bị loại.";
+            $"Luật ván • {g.ChatGroup}\nBộ vai: {g.DeckName}.\nĐêm đầu {g.NightSeconds+15}s · Đêm sau {g.NightSeconds}s · Thảo luận tối đa {g.DaySeconds}s (rút ngắn khi còn tối đa 5 người) · Bỏ phiếu tối đa {g.VoteSeconds}s.\nPhiếu {(g.SecretLynch?"kín":"công khai")}. Khi bị loại: {(g.ShowRolesOnDeath?"lật vai":"giữ kín vai")}. Hai lượt bỏ phiếu liên tiếp không bầu có thể bị loại.";
         static Task<Message> SendHowToPlay(long chat, Werewolf room)
         {
             const string guide = """
@@ -220,7 +284,7 @@ namespace Werewolf_Node
                 Sáng nay, người giữ mõ không ra đình. Bát chè trên bàn còn nguyên, cửa sau hé mở. Ngoài sân, một vệt chân dừng ngay chỗ đất chuyển sang nền gạch. Đến trưa, ai trong làng cũng kể rằng mình đã nghe tiếng động. Lạ một điều, chẳng có hai người nào nhớ cùng một giờ.
 
                 <b>Trước hồi mõ đầu tiên</b>
-                Gõ /choi trong nhóm, bấm <b>Tham gia</b> rồi mở tin riêng với Quản trò. Nếu Telegram hỏi, bấm <b>Start</b>. Từ 5 người, chủ phòng có thể dùng /quantri để bắt đầu. Lá bài riêng cho bạn biết phe, kỹ năng và điều kiện thắng. Giữ kín lá bài; những gì bạn kể với làng là lựa chọn của bạn.
+                Admin gõ /choi trong nhóm. Người chơi bấm <b>Tham gia</b> rồi mở tin riêng với Quản trò. Nếu Telegram hỏi, bấm <b>Start</b>. Từ 5 người, chủ phòng có thể dùng /quantri để bắt đầu. Lá bài riêng cho bạn biết phe, kỹ năng và điều kiện thắng. Giữ kín lá bài; những gì bạn kể với làng là lựa chọn của bạn.
 
                 🌙 <b>Khi các nhà tắt đèn</b>
                 Quản trò gọi người có việc trong đêm qua tin riêng. Tiên tri có thể soi một người, Người hộ mệnh chọn một người để bảo vệ. Nhận được lựa chọn thì bấm trước khi hết giờ; gõ /luot nếu cần mở lại. Dân làng thường chỉ cần chờ sáng.
@@ -228,11 +292,11 @@ namespace Werewolf_Node
 
                 ☀️ <b>Khi cả làng ra đình</b>
                 Đọc bản tin sáng trong nhóm. Có người vắng mặt, cũng có thể cả làng đều về đủ. Đừng vội theo người nói to nhất. Hãy hỏi một câu có thể kiểm chứng: “Hôm qua bạn nghi người thợ rèn. Sáng nay có chuyện gì khiến bạn đổi ý?” Một người có thể nhớ sai, giấu kỹ năng hoặc đang che cho đồng đội.
-                Đến giờ xử, bấm <b>Đi bỏ phiếu</b> và chọn người trong tin riêng. Thông thường, người nhiều phiếu nhất bị loại; nếu hòa ở vị trí đầu, làng không xử ai. Bỏ hai lượt bầu liên tiếp có thể khiến bạn bị loại.
+                Đến giờ xử, bấm <b>Đi bỏ phiếu</b> và chọn người trong tin riêng. Thông thường, người nhiều phiếu nhất bị loại; nếu hòa ở vị trí đầu, làng không xử ai. Lỡ hai lần bầu chính liên tiếp sau khi nhận được phiếu sẽ khiến bạn bị loại vì vắng mặt. Hòa giải hủy các lượt xử còn lại hôm đó.
 
                 🏮 <b>Ai được nghe hồi mõ cuối?</b>
                 <b>Người Tốt</b> thắng khi loại hết Người Xấu. <b>Người Xấu</b> thắng khi số Người Xấu còn sống bằng hoặc vượt số Người Tốt. Nếu cả làng cùng bị loại, ván hòa. Nếu làng bỏ phiếu xử Kẻ cầu án, Người Xấu thắng ngay, kể cả khi Kẻ cầu án là người xấu cuối cùng. Chết bởi Sói, lửa, súng hoặc liên kết tình nhân không kích hoạt chiến thắng này.
-                <b>Kết quả cá nhân</b> tính thắng cho người còn sống thuộc phe thắng. Hai ngoại lệ là Kẻ cầu án được làng xử đúng điều kiện và Người hùng đã hy sinh thành công khi phe Người Tốt thắng. Người bỏ ván hoặc bị loại vì vắng mặt không được tính thắng. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
+                <b>Kết quả cá nhân</b> tính thắng cho người còn sống thuộc phe thắng. Hai ngoại lệ là Kẻ cầu án được làng xử đúng điều kiện và Người hùng đã hy sinh thành công khi phe Người Tốt thắng. Người bỏ ván hoặc bị loại vì vắng mặt không được tính thắng. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Từ khi công bố người chết, Quản trò sẽ xóa tin nhóm của họ đến hết ván. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
 
                 /lang tìm bảng ván · /vai đọc lại lá bài riêng · /luot mở lượt đang chờ · /sovai tra cứu đủ 45 vai.
                 """;
@@ -260,10 +324,24 @@ namespace Werewolf_Node
                     if(target==null || !target.IsJoining){await Say(id,"Sảnh đã đóng. Gõ /lang trong nhóm để xem ván.");return;}
                     var already=Mine(uid);
                     if(already!=null){await Say(id,already==target?"Bạn đã vào làng.":"Bạn đang ở một ván khác.");return;}
-                    var member=await Bot.GetChatMemberAsync(target.ChatId,uid);
-                    if(member.Status==ChatMemberStatus.Left || member.Status==ChatMemberStatus.Kicked){await Say(id,"Bạn cần vào nhóm đang mở ván.");return;}
-                    target.AddPlayer(m.From);
+                    var member=await ChatModeration.Member(target.ChatId,uid);
+                    if((string)member["status"] is "left" or "kicked" || ((string)member["status"] == "restricted" && (bool?)member["is_member"] == false)){await Say(id,"Bạn cần vào nhóm đang mở ván.");return;}
+                    lock (membership)
+                    {
+                        if (Mine(uid) == null)
+                            lock (target.InputGate) target.AddPlayer(m.From);
+                    }
                     await target.Ui.RefreshAsync(uid==target.Ui.HostId); return;
+                }
+                if (arg.StartsWith("manage"))
+                {
+                    var room = games.Values.FirstOrDefault(g => g.Guid == arg.Substring(6));
+                    if (room == null || !await ChatModeration.IsAdmin(room.ChatId, uid))
+                    { await Say(uid,"Bàn đã đóng hoặc bạn chưa có quyền admin nhóm."); return; }
+                    if (room.Ui.HostId == uid) await room.Ui.RefreshAsync(openManager:true);
+                    else await Say(uid, "Bạn muốn nhận quản lý bàn " + room.ChatGroup + "? Chủ phòng hiện tại sẽ được báo.",
+                        InlineKeyboardButton.WithCallbackData("Nhận quản lý", "take|" + room.Guid));
+                    return;
                 }
                 if (arg.StartsWith("turn")) {
                     await OpenTurn(id, games.Values.FirstOrDefault(g => g.Guid == arg.Substring(4)));
@@ -278,6 +356,11 @@ namespace Werewolf_Node
             }
             if(cmd=="choi" && !pm){
                 if(game!=null){await Board(game);return;}
+                if (!await ChatModeration.IsAdmin(id,uid)) {
+                    await Say(id,"Chỉ admin nhóm được mở bàn. Chờ admin mở rồi bấm Tham gia ván mới nhé."); return;
+                }
+                var readiness=await ChatModeration.Readiness(id, m.Chat.Type);
+                if(readiness!=null){await Say(id,readiness);return;}
                 using(var db=new WWContext()){
                     if(!db.Groups.Any(x=>x.GroupId==id)){
                         var grp=new Group{GroupId=id,Name=m.Chat.Title,Language="Vietnamese",BotInGroup=true,MaxPlayers=35,DayTime=60,NightTime=30,LynchTime=30,ShowRolesEnd="All",Flags=(long)(GroupDefaults.LoadDefaults() & ~GroupConfig.Update)};
@@ -286,16 +369,20 @@ namespace Werewolf_Node
                     }
                 }
                 if (lastFinished.TryRemove(id,out var oldBoard)) await oldBoard.CloseReplay();
-                hosts[id]=uid;
+
                 game=new Werewolf(id,m.From,m.Chat.Title,GameMode.Normal);
                 if(game.MessageQueueing) { games[id]=game; await game.Ui.RefreshAsync(openManager:true); }
                 return;
             }
             if(cmd=="lang" && !pm){if(game==null)await Say(id,"Làng chưa có ván. Gõ /choi để mở.");else await Board(game);return;}
             if(cmd=="quantri"){
-                if(!pm){await Say(id,"Chủ phòng quản lý ván trong tin riêng.",Open("Mở quản lý","quantri"));return;}
+                if(!pm){
+                    if(game==null) await Say(id,"Làng chưa mở bàn.");
+                    else await Say(id,"Admin nhóm có thể quản lý hoặc tiếp quản bàn trong tin riêng.",Open("Mở quản lý","manage"+game.Guid));
+                    return;
+                }
                 var owned=games.Values.Where(g=>g.Ui?.HostId==uid).ToArray();
-                if(owned.Length==0) await Say(id,"Bạn chưa mở ván nào. Gõ /choi trong nhóm để làm chủ phòng.");
+                if(owned.Length==0) await Say(id,"Bạn chưa mở ván nào. Nếu là admin, gõ /choi trong nhóm để mở bàn hoặc /quantri trong nhóm để tiếp quản.");
                 foreach(var room in owned) await room.Ui.RefreshAsync(openManager:true);
                 return;
             }
@@ -360,7 +447,7 @@ namespace Werewolf_Node
                 await Say(uid,"Bạn chưa có lượt trong ván này. Tham gia từ sảnh hiện tại của nhóm nhé."); return;
             }
             if(game.Paused){await Say(uid,"Ván đang tạm dừng. Chờ chủ phòng tiếp tục nhé.");return;}
-            if(player.IsDead){await Say(uid,"Bạn đã bị loại. Theo dõi phần chơi còn lại trong nhóm và giữ kín thông tin vai nhé.");return;}
+            if(!player.CanAnswer){await Say(uid,"Bạn đã bị loại. Theo dõi phần chơi còn lại trong nhóm và giữ kín thông tin vai nhé.");return;}
             var pending=player.CurrentQuestion;
             if(pending?.Buttons==null) {
                 await Say(uid,"Hiện bạn không có lựa chọn nào đang chờ. Theo dõi nhóm và tin nhắn tiếp theo của Quản trò.",
@@ -374,12 +461,12 @@ namespace Werewolf_Node
             copy.MessageId=sent.MessageId;
             if(!player.ReplaceQuestion(pending,copy))
                 await ClearButtons(uid,sent.MessageId);
+            else if(copy.QType == QuestionType.Lynch) player.BallotDelivered = true;
         }
 
         internal static void PublishResult(Werewolf game, ITeam team, string caption)
         {
-            var menu = new InlineKeyboardMarkup(InlineKeyboardButton.WithCallbackData(
-                "Chơi ván nữa", "again|" + game.Guid));
+
             var title = team switch
             {
                 ITeam.Village => "Người Tốt chiến thắng",
@@ -396,14 +483,14 @@ namespace Werewolf_Node
             try
             {
                 var filename = team + ".jpg";
-                result = SendArtwork(game.ChatId, "results", filename, caption, menu).GetAwaiter().GetResult();
+                result = SendArtwork(game.ChatId, "results", filename, caption).GetAwaiter().GetResult();
             }
             catch (Exception error)
             {
                 Console.WriteLine("Ảnh kết quả chưa gửi được: " + error.GetType().Name);
                 try
                 {
-                    result = Send(caption, game.ChatId, customMenu: menu).GetAwaiter().GetResult();
+                    result = Send(caption, game.ChatId).GetAwaiter().GetResult();
                 }
                 catch (Exception fallbackError)
                 {
@@ -413,14 +500,6 @@ namespace Werewolf_Node
                 }
             }
             game.Ui.ResultMessageId = result.MessageId;
-            lastFinished[game.ChatId] = game.Ui;
-        }
-
-        internal static void EnableBoardReplay(Werewolf g)
-        {
-            if(games.ContainsKey(g.ChatId)) return;
-            lastFinished[g.ChatId]=g.Ui;
-            g.Ui.Finish(allowReplay:true);
         }
 
         static async Task Board(Werewolf g)
@@ -501,7 +580,34 @@ namespace Werewolf_Node
         static async Task Click(CallbackQuery q){
             if(q.Message==null || q.Data==null)return;
             var a=q.Data.Split('|'); var id=q.Message.Chat.Id; var uid=q.From.Id;
+            if (id == uid && a.Length == 2 && a[0] == "leave")
+            {
+                var room = games.Values.FirstOrDefault(g => g.Guid == a[1]);
+                bool removed = false;
+                if (room != null)
+                    lock (room.InputGate)
+                        if (room.IsJoining && !room.KillTimer)
+                            removed = room.Players.RemoveAll(p => p.Id == uid) != 0;
+                await Bot.AnswerCallbackQueryAsync(q.Id, removed ? "Bạn đã rời sảnh." : "Nút rời sảnh đã hết hiệu lực.");
+                await ClearButtons(uid, q.Message.MessageId);
+                if (removed) await room.Ui.RefreshAsync();
+                return;
+            }
+            if (id == uid && a.Length == 2 && a[0] == "take")
+            {
+                var room = games.Values.FirstOrDefault(g => g.Guid == a[1]);
+                if (room == null || !await ChatModeration.IsAdmin(room.ChatId, uid))
+                { await Bot.AnswerCallbackQueryAsync(q.Id,"Bạn cần là admin của bàn đang mở."); return; }
+                await Bot.AnswerCallbackQueryAsync(q.Id);
+                await room.Ui.Transfer(q.From);
+                await Say(room.ChatId, "🏮 " + q.From.FirstName + " đã nhận quản lý bàn.");
+                await ClearButtons(uid, q.Message.MessageId);
+                return;
+            }
             if(a.Length==2 && a[0]=="again" && id<0 && lastFinished.TryGetValue(id,out var previous) && previous.ReplayMessageId==q.Message.MessageId && a[1]==previous.GameId){
+                if(!await ChatModeration.IsAdmin(id,uid)){
+                    await Bot.AnswerCallbackQueryAsync(q.Id,"Chờ admin mở bàn nhé.",showAlert:true);return;
+                }
                 await Bot.AnswerCallbackQueryAsync(q.Id);
                 if(games.ContainsKey(id)){await Say(id,"Ván đang khép lại hoặc làng đã mở ván mới. Gõ /choi để xem.");return;}
                 await Command(new Message{From=q.From,Chat=q.Message.Chat,Text="/choi"});return;
@@ -570,6 +676,9 @@ namespace Werewolf_Node
                 if(id!=uid || room?.Ui.HostId!=uid || q.Message.MessageId!=room.Ui.ManagerMessageId){
                     await Bot.AnswerCallbackQueryAsync(q.Id,"Bảng quản lý này không còn khả dụng cho bạn.");return;
                 }
+                if(!await ChatModeration.IsAdmin(room.ChatId,uid)){
+                    await Bot.AnswerCallbackQueryAsync(q.Id,"Bạn cần quyền admin nhóm để quản lý bàn.",showAlert:true);return;
+                }
                 var action=a[2];
                 if(action=="begin"){
                     if(!room.IsJoining || room.KillTimer || room.Players.Count<Settings.MinPlayers){
@@ -579,7 +688,11 @@ namespace Werewolf_Node
                 }
                 else if(action=="config" && room.IsJoining && !room.KillTimer) room.Ui.ManagerView="config";
                 else if(action=="roles" && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config")
-                    room.AdvancedRoles = !room.AdvancedRoles;
+                {
+                    if (room.GameMode == GameMode.Chaos) { room.GameMode = GameMode.Normal; room.AdvancedRoles = false; }
+                    else if (room.AdvancedRoles) room.GameMode = GameMode.Chaos;
+                    else room.AdvancedRoles = true;
+                }
                 else if(action=="pace" && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config"){
                     var relaxed = room.NightSeconds == 45 && room.DaySeconds == 90 && room.VoteSeconds == 40;
                     using var db = new WWContext();
@@ -608,11 +721,11 @@ namespace Werewolf_Node
                 else if(action=="resume" && room.IsRunning && room.Paused){
                     room.Paused=false; await Say(room.ChatId,"▶️ Cả làng tiếp tục nhé.");
                 }
-                else if(action=="stop"){
+                else if(action=="stop" && (room.IsRunning || room.IsJoining)){
                     room.Ui.StopWasJoining=room.IsJoining; room.Ui.ManagerView="stop";
                 }
                 else if(action=="back") room.Ui.ManagerView="main";
-                else if(action=="end" && room.Ui.ManagerView=="stop" && room.Ui.StopWasJoining==room.IsJoining){
+                else if(action=="end" && (room.IsJoining || room.IsRunning) && room.Ui.ManagerView=="stop" && room.Ui.StopWasJoining==room.IsJoining){
                     await Bot.AnswerCallbackQueryAsync(q.Id,"Đã dừng ván."); room.Kill(); return;
                 }
                 else {
@@ -623,7 +736,7 @@ namespace Werewolf_Node
             }
             if(a.Length==5 && (a[0]=="vote" || a[0]=="ok" || a[0]=="back") && a[1]==ClientId && id==uid){
                 var game=games.Values.FirstOrDefault(x=>x.Guid==a[2] && x.IsRunning);
-                var player=game?.Players?.FirstOrDefault(p=>p.Id==uid && !p.IsDead);
+                var player=game?.Players?.FirstOrDefault(p=>p.Id==uid && p.CanAnswer);
                 if(game?.Paused==true){await Bot.AnswerCallbackQueryAsync(q.Id,"Ván đang tạm dừng.");return;}
                 var pending=player?.CurrentQuestion;
                 string original="vote|"+string.Join("|",a.Skip(1));

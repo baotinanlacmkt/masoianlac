@@ -50,6 +50,12 @@ namespace Werewolf_Node.Models
         /// Indicates this person died overnight
         /// </summary>
         public bool DiedLastNight { get; set; }
+        public KillMthd? DeathCause { get; set; }
+        public volatile bool HiddenDeath;
+        public DateTimeOffset PublicDeathAt { get; set; }
+        public bool PubliclyDead => IsDead && !HiddenDeath;
+        public bool BallotDelivered { get; set; }
+        public bool CanAnswer => !IsDead || CurrentQuestion?.QType == QuestionType.HunterKill;
 
         /// <summary>
         /// Number of people whom this player killed last night

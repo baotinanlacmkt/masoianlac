@@ -20,8 +20,8 @@ namespace Werewolf_Node
         string boardContent, managerContent;
         bool finished, replay;
         int seconds, tickRefreshPending;
-        internal readonly long HostId;
-        internal readonly string HostName;
+        internal long HostId;
+        internal string HostName;
         internal string ManagerView = "main";
         internal bool StopWasJoining;
         internal int ManagerMessageId => managerId;
@@ -85,13 +85,13 @@ namespace Werewolf_Node
             await gate.WaitAsync();
             try
             {
-                var players = game.Players?.ToArray() ?? Array.Empty<Models.IPlayer>();
+                var players = game.Snapshot();
                 var rows = new List<InlineKeyboardButton[]>();
                 string text;
                 if (finished)
                 {
                     text = "🏮 Ván đã khép lại.\n" + (replay
-                        ? "Bấm Chơi ván nữa để mở sảnh mới. Người bấm sẽ làm chủ phòng."
+                        ? "Admin bấm Chơi ván nữa để mở sảnh mới."
                         : "Gõ /choi trong nhóm để mở sảnh mới.");
                     if (replay) rows.Add(new[] {
                         InlineKeyboardButton.WithCallbackData("Chơi ván nữa", "again|" + game.Guid) });
@@ -103,12 +103,12 @@ namespace Werewolf_Node
                         + $"Đã có {players.Length} người · "
                         + (missing > 0 ? $"Cần thêm {missing} người." : "Đã đủ người để bắt đầu.")
                         + $"\nSảnh tự chốt sau khoảng {seconds} giây."
-                        + $"\nBộ vai · {(game.AdvancedRoles || players.Length >= 8 ? "Nâng cao" : "Cơ bản")}"
+                        + $"\nBộ vai · {game.DeckName}"
                         + "\nChủ phòng · " + HostName
                         + "\n" + string.Join(", ", players.Select(p => Name(p.Name)))
                         + "\n\nChủ phòng mở @" + Program.Me.Username + " và gõ /quantri để quản lý.";
                     if (!game.KillTimer)
-                        rows.Add(new[] { Open("Tham gia", "join" + Program.ClientId + game.Guid) });
+                        rows.Add(new[] { Open("Tham gia ván mới", "join" + Program.ClientId + game.Guid) });
                     rows.Add(new[] { Open("Cách chơi", "help" + game.Guid) });
                 }
                 else if (game.IsInitializing)
@@ -119,13 +119,14 @@ namespace Werewolf_Node
                 {
                     var phase = game.Time == Werewolf.GameTime.Night ? "🌙 Ban đêm"
                         : game.Time == Werewolf.GameTime.Lynch ? "🗳 Bỏ phiếu" : "☀️ Thảo luận";
-                    text = (game.Paused ? "⏸ Ván đang tạm dừng" : phase)
+                    text = (game.Paused ? "⏸ Ván đang tạm dừng" : game.ShotSeconds > 0 ? "🏹 Lượt bắn cuối" : phase)
                         + $" · Lượt {game.GameDay}\n"
                         + (game.Paused ? "Chờ chủ phòng tiếp tục."
+                            : game.ShotSeconds > 0 ? $"Thợ săn còn {game.ShotSeconds} giây để chọn trong tin riêng."
                             : seconds > 0 ? $"Còn khoảng {seconds} giây." : "Đang tổng hợp kết quả.")
-                        + $"\nCòn sống {players.Count(p => !p.IsDead)}/{players.Length}\n"
-                        + string.Join(", ", players.Where(p => !p.IsDead).Select(p => Name(p.Name)));
-                    var dead = players.Where(p => p.IsDead).ToArray();
+                        + $"\nCòn sống {players.Count(p => !p.PubliclyDead)}/{players.Length}\n"
+                        + string.Join(", ", players.Where(p => !p.PubliclyDead).Select(p => Name(p.Name)));
+                    var dead = players.Where(p => p.PubliclyDead).ToArray();
                     if (dead.Length > 0)
                         text += "\nĐã rời ván · " + string.Join(", ", dead.Select(p =>
                             Name(p.Name) + (game.ShowRolesOnDeath ? " (" + Program.RoleName(p.PlayerRole) + ")" : "")));
@@ -133,19 +134,22 @@ namespace Werewolf_Node
                     {
                         var label = game.Time == Werewolf.GameTime.Lynch ? "Đi bỏ phiếu"
                             : game.Time == Werewolf.GameTime.Night ? "Mở tin riêng" : "Xem vai của tôi";
-                        var command = game.Time == Werewolf.GameTime.Day ? "vai" : "turn" + game.Guid;
+                        if (game.ShotSeconds > 0) label = "Mở lượt bắn cuối";
+                        var command = game.ShotSeconds == 0 && game.Time == Werewolf.GameTime.Day ? "vai" : "turn" + game.Guid;
                         rows.Add(new[] { Open(label, command) });
                     }
                 }
                 var board = await Upsert(game.ChatId, boardId, boardContent, text, Rows(rows));
                 boardId = board.Id;
                 boardContent = board.Content;
+                if (!finished) RoomJournal.Track(game, boardId, HostId, managerId);
                 if (openManager || managerId != 0)
                 {
                     var manager = Manager(players.Length);
                     var saved = await Upsert(HostId, managerId, managerContent, manager.Text, manager.Markup);
                     managerId = saved.Id;
                     managerContent = saved.Content;
+                    if (!finished) RoomJournal.Track(game, boardId, HostId, managerId);
                 }
             }
             catch (Exception e)
@@ -178,7 +182,7 @@ namespace Werewolf_Node
                     (45, 90, 40) => "Thong thả",
                     _ => "Tùy chỉnh"
                 };
-                rows.Add(new[] { Control("Bộ vai · " + (game.AdvancedRoles ? "Nâng cao" : "Tự động"), "roles") });
+                rows.Add(new[] { Control("Bộ vai · " + game.DeckName, "roles") });
                 rows.Add(new[] { Control("Đổi nhịp · " + pace, "pace") });
                 rows.Add(new[] { Control("Lật vai khi bị loại · " + (game.ShowRolesOnDeath ? "Bật" : "Tắt"), "death") });
                 rows.Add(new[] { Control("Bỏ phiếu · " + (game.SecretLynch ? "Kín" : "Công khai"), "ballot") });
@@ -232,6 +236,38 @@ namespace Werewolf_Node
             finished = true;
             replay = replay || allowReplay;
             Refresh();
+        }
+
+        internal async Task Transfer(User next)
+        {
+            await gate.WaitAsync();
+            try
+            {
+                if (finished || HostId == next.Id) return;
+                if (managerId != 0) await Program.ClearButtons(HostId, managerId);
+                HostId = next.Id;
+                HostName = Clean(next.FirstName + " " + next.LastName);
+                managerId = 0;
+                managerContent = null;
+                ManagerView = "main";
+            }
+            finally { gate.Release(); }
+            await RefreshAsync(openManager: true);
+        }
+
+        internal async Task OpenReplay()
+        {
+            if (ResultMessageId != 0)
+            {
+                try
+                {
+                    await Program.Bot.EditMessageReplyMarkupAsync(game.ChatId, ResultMessageId,
+                        new InlineKeyboardMarkup(InlineKeyboardButton.WithCallbackData("Chơi ván nữa", "again|" + game.Guid)));
+                    return;
+                }
+                catch { ResultMessageId = 0; }
+            }
+            Finish(allowReplay:true);
         }
 
         internal async Task CloseReplay()

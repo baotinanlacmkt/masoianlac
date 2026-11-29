@@ -36,7 +36,7 @@ namespace Werewolf_Node
             NoOneCastLynch;
         public GameMode GameMode;
         internal bool AdvancedRoles { get; set; }
-        internal bool UsesBasicRoles(int count) => !AdvancedRoles && count is >= 5 and <= 7;
+        internal bool UsesBasicRoles(int count) => GameMode != GameMode.Chaos && !AdvancedRoles && count is >= 5 and <= 7;
         public string Guid;
         private readonly InlineKeyboardMarkup _requestPMButton;
         public DateTime LastPlayersOutput = DateTime.Now;
@@ -56,7 +56,16 @@ namespace Werewolf_Node
 
 
 
-        private int _playerListId = 0;
+        internal readonly object InputGate = new();
+        internal IPlayer[] Snapshot() { lock (InputGate) return Players?.ToArray() ?? Array.Empty<IPlayer>(); }
+        internal string DeckName => GameMode == GameMode.Chaos ? "Hỗn loạn" : AdvancedRoles || (Players?.Count ?? 0) >= 8 ? "Nâng cao" : "Cơ bản";
+        internal volatile bool AcceptPeace;
+        internal volatile int ShotSeconds;
+        internal int Removed;
+        private volatile bool stopRequested;
+        internal volatile bool PublishingResult;
+        private readonly object publicQueueGate = new();
+        private Task publicQueue = Task.CompletedTask;
         public bool RandomMode = false;
         public bool ShowRolesOnDeath, SecretLynch, ShowIDs, AllowNSFW, ThiefFull, AllowArsonist, BurningOverkill;
         public bool SecretLynchShowVoters, SecretLynchShowVotes;
@@ -126,7 +135,7 @@ namespace Werewolf_Node
                 ArsonistWins = Settings.ArsonistWins.ToList();
                 BurnToDeath = Settings.BurnToDeath.ToList();
 
-                new Thread(GroupQueue).Start();
+
                 using (var db = new WWContext())
                 {
                     ChatGroup = chatGroup;
@@ -405,7 +414,7 @@ namespace Werewolf_Node
                         break;
                     }
 
-                    _requestPlayerListUpdate = true;
+
 
                     if (count != Players.Count) //if a player joined, add time
                     {
@@ -422,11 +431,15 @@ namespace Werewolf_Node
                     Thread.Sleep(1000);
                 }
 
-                IsJoining = false;
-                IsInitializing = true;
+                lock (InputGate)
+                {
+                    if (!IsJoining) return;
+                    IsJoining = false;
+                    IsInitializing = true;
+                }
                 Ui?.Refresh();
 
-                Thread.Sleep(2000); //wait for last second joins
+
                 CleanupButtons();
                 //check we have enough players...
                 if (Players.Count < Settings.MinPlayers)
@@ -478,8 +491,13 @@ namespace Werewolf_Node
                     Send(cMsg);
                 }
 
-                IsRunning = true;
+                lock (InputGate)
+                {
+                    if (stopRequested) return;
+                    IsRunning = true;
+                }
                 AssignRoles();
+                if (!IsRunning) return;
                 //create new game for database
                 using (var db = new WWContext())
                 {
@@ -496,7 +514,7 @@ namespace Werewolf_Node
 #endif
                     };
 
-                    db.SaveChanges();
+                    using var transaction = db.Database.BeginTransaction();
                     db.Games.Add(game);
                     db.SaveChanges();
 
@@ -514,7 +532,6 @@ namespace Werewolf_Node
 
                         p.Language = dbp.Language;
 
-                        db.SaveChanges();
                         var gamePlayer = new GamePlayer
                         {
                             GameId = game.Id,
@@ -522,16 +539,17 @@ namespace Werewolf_Node
                             Role = p.PlayerRole.ToString()
                         };
                         dbp.GamePlayers.Add(gamePlayer);
-                        db.SaveChanges();
 
                         //new Task(() => { ImageHelper.GetUserImage(p.TeleUser.Id); }).Start();
                     }
 
-                    GameId = db.Games.Where(x => x.GroupId == ChatId).OrderByDescending(x => x.Id).FirstOrDefault()?.Id ?? 0;
+                    db.SaveChanges();
+                    transaction.Commit();
+                    GameId = game.Id;
+                    Ui.Refresh();
 
                     
                 }
-                IsInitializing = false;
 
                 //disable Inconspicuous achievement if less than 20 players
                 if (Players.Count < 20)
@@ -540,9 +558,18 @@ namespace Werewolf_Node
                         p.HasBeenVoted = true;
                 }
 
-                NotifyRoles();
+                if (stopRequested) return;
+                if (!NotifyRoles() || !IsRunning)
+                {
+                    if (stopRequested) return;
+                    SendWithQueue("Ván chưa bắt đầu vì có người chưa nhận được lá bài. Hãy mở tin riêng với bot, bấm Start rồi nhờ admin mở lại bàn.");
+                    MarkInterrupted();
+                    return;
+                }
+                IsInitializing = false;
 
                 Time = GameTime.Night;
+                AcceptPeace = false;
                 while (IsRunning)
                 {
                     GameDay++;
@@ -634,13 +661,14 @@ namespace Werewolf_Node
                     Send(GetLocaleString("PlayerLimitReached"), p.Id);
                     return;
                 }
-                //check one more time
-                if (IsInitializing || !IsJoining) return;
+                // The lobby can close while Telegram verifies membership.
+                if (KillTimer || IsInitializing || !IsJoining) return;
                 //add player
                 Players.Add(p);
 
                 var groupname = String.IsNullOrWhiteSpace(DbGroup.GroupLink) ? ChatGroup : $"<a href=\"{DbGroup.GroupLink}\">{ChatGroup.FormatHTML()}</a>";
-                Send(GetLocaleString("YouJoined", groupname), p.Id);
+                Send(GetLocaleString("YouJoined", groupname), p.Id, menu: new InlineKeyboardMarkup(
+                    InlineKeyboardButton.WithCallbackData("Rời sảnh", "leave|" + Guid)));
 
                 //var msg = GetLocaleString("PlayerJoined", p.GetName(), Players.Count.ToBold(), Settings.MinPlayers.ToBold(),
                 //    DbGroup.MaxPlayers.ToBold() ?? Settings.MaxPlayers.ToBold());
@@ -750,15 +778,13 @@ namespace Werewolf_Node
                 if (IsRunning)
                 {
                     //kill the player
-                    p.IsDead = true;
-                    p.TimeDied = DateTime.Now;
+                    KillPlayer(p, KillMthd.Flee, killer: p, isNight: false, hunterFinalShot: false);
                     p.Fled = true;
                     if (DbGroup.HasFlag(GroupConfig.ShowRolesDeath))
                         SendWithQueue(GetLocaleString("PlayerRoleWas", p.GetName(), GetDescription(p.PlayerRole)));
 
                     CheckRoleChanges();
-                    //add the 'kill'
-                    DBKill(p, p, KillMthd.Flee);
+
                     CheckForGameEnd();
                 }
                 else if (IsJoining && !IsInitializing)// really, should never be both joining and initializing but....
@@ -778,6 +804,11 @@ namespace Werewolf_Node
         #region Communications
         public void HandleReply(CallbackQuery query)
         {
+            lock (InputGate) HandleChoice(query);
+        }
+
+        private void HandleChoice(CallbackQuery query)
+        {
             try
             {
                 if (!IsRunning) return; // ignore button presses after the game ended
@@ -789,12 +820,17 @@ namespace Werewolf_Node
                 //2 - gameid
                 //3 - QuestionTypeId
                 //4 - choiceid
-                var player = Players.FirstOrDefault(x => x.Id == query.From.Id && !x.IsDead);
+                var player = Players.FirstOrDefault(x => x.Id == query.From.Id && x.CanAnswer);
 
                 QuestionType qtype = (QuestionType)int.Parse(args[3]);
                 string choice = args[4];
 
-                if (player == null) return;
+                if (player == null || (player.IsDead && qtype != QuestionType.HunterKill)) return;
+                if (qtype == QuestionType.Pacifist && (!AcceptPeace || resolvingNight || ShotSeconds > 0))
+                {
+                    ReplyToCallback(query, "Chỉ có thể hòa giải trong ngày, trước khi chốt phiếu.");
+                    return;
+                }
 
                 #region Reveal at any time roles
                 if (qtype == QuestionType.Mayor && player.PlayerRole == IRole.Mayor && choice == "reveal" && !player.HasUsedAbility)
@@ -830,7 +866,7 @@ namespace Werewolf_Node
                 #endregion
 
 
-                if (player.CurrentQuestion == null || player.CurrentQuestion.QType != qtype || !player.CurrentQuestion.ValidAnswers.Contains(query.Data))
+                if (player.CurrentQuestion == null || player.CurrentQuestion.MessageId != query.Message?.MessageId || player.CurrentQuestion.QType != qtype || !player.CurrentQuestion.ValidAnswers.Contains(query.Data))
                 {
                     return;
                 }
@@ -870,8 +906,14 @@ namespace Werewolf_Node
                     if (choice == "yes")
                     {
                         player.HasUsedAbility = true;
+                        if (_pacifistUsed)
+                        {
+                            player.HasUsedAbility = false;
+                            player.CurrentQuestion = null;
+                            ReplyToCallback(query, "Hôm nay làng đã hòa giải. Bạn vẫn còn kỹ năng.");
+                            return;
+                        }
                         _doubleLynch = true;
-                        _pacifistUsed = false; // trouble overrides peace
                         SendWithQueue(GetLocaleString("TroublemakerDoubleLynch", player.GetName()), artwork: "Verdict");
                     }
 
@@ -1024,16 +1066,12 @@ namespace Werewolf_Node
 
                 if (qtype == QuestionType.Lynch && player.CurrentQuestion.QType == QuestionType.Lynch)
                 {
-                    if (!DbGroup.HasFlag(GroupConfig.EnableSecretLynch))
+                    if (!SecretLynch)
                     {
                         var msg = GetLocaleString("PlayerVotedLynch", player.GetName(), target.GetName());
                         SendWithQueue(msg);
                     }
-                    else
-                    {
-                        var msg = GetLocaleString("PlayerVoteCounts", Players.Count(x => !x.IsDead && x.Choice != 0), Players.Count(x => !x.IsDead));
-                        SendWithQueue(msg);
-                    }
+
 
                     if (NoOneCastLynch)
                     {
@@ -1072,159 +1110,38 @@ namespace Werewolf_Node
 
         private void SendWithQueue(string text, string artwork = null, bool requestPM = false)
         {
-            _messageQueue.Enqueue(new Message(text, artwork, requestPM));
+            if (stopRequested || string.IsNullOrWhiteSpace(text)) return;
+            lock (publicQueueGate) publicQueue = DeliverAfter(publicQueue, text, artwork, requestPM);
         }
 
-        private void SendWithQueue(Message m)
+        private async Task DeliverAfter(Task previous, string text, string artwork, bool requestPM)
         {
-            _messageQueue.Enqueue(m);
-        }
-
-
-        //TODO move the message queue elsewhere
-        class Message
-        {
-            public string Msg { get; }
-            public string Artwork { get; }
-
-            public bool RequestPM { get; }
-            public bool PlayerList { get; set; }
-            public bool Joining { get; set; } = false;
-            public bool Notify { get; set; }
-
-            public Message(string msg, string artwork = null, bool requestPM = false, bool notify = false)
-            {
-                Msg = msg;
-                Artwork = artwork;
-                RequestPM = requestPM;
-                Notify = notify;
-            }
-        }
-
-        private readonly ConcurrentQueue<Message> _messageQueue = new ConcurrentQueue<Message>();
-        private bool _requestPlayerListUpdate = false;
-        private void GroupQueue()
-        {
+            await previous.ConfigureAwait(false);
             try
             {
-                string final;
-                while (MessageQueueing)
-                {
-                    if (_requestPlayerListUpdate)
-                    {
-                        SendPlayerList(true);
-                        _requestPlayerListUpdate = false;
-                    }
-                    final = "";
-                    bool requestPM = false;
-                    bool byteMax = false;
-                    bool pList = false;
-                    var i = 0;
-                    while (!byteMax && _messageQueue.TryPeek(out var m))
-                    {
-                        i++;
-
-                        if (m.Joining)
-                        {
-                            _messageQueue.TryDequeue(out _);
-                            if (_playerListId == 0)
-                            {
-                                try
-                                {
-                                    _playerListId = Send(m.Msg).Result.MessageId;
-                                }
-                                catch
-                                {
-                                    //ignored
-                                }
-                            }
-                            else
-                                Program.Bot.EditMessageTextAsync(chatId: ChatId, messageId: _playerListId, text: m.Msg, parseMode: ParseMode.Html, disableWebPagePreview: true);
-                            continue;
-                        }
-
-                        if (!String.IsNullOrEmpty(m.Artwork))
-                        {
-                            if (!String.IsNullOrEmpty(final))
-                                Send(final, menu: requestPM ? _requestPMButton : null).GetAwaiter().GetResult();
-
-                            _messageQueue.TryDequeue(out _);
-                            Program.SendEvent(ChatId, m.Msg, m.Artwork).GetAwaiter().GetResult();
-                            requestPM = false;
-                            pList = false;
-                            final = "";
-                        }
-                        else
-                        {
-                            var temp = final + m.Msg + Environment.NewLine + Environment.NewLine;
-                            if ((Encoding.UTF8.GetByteCount(temp) > 512 && i > 1))
-                            {
-                                byteMax = true; //break and send
-                            }
-                            else
-                            {
-                                _messageQueue.TryDequeue(out _); //remove the message, we are sending it.
-                                final += m.Msg + Environment.NewLine + Environment.NewLine;
-                                if (m.RequestPM)
-                                    requestPM = true;
-                                if (m.PlayerList)
-                                    pList = true;
-                            }
-
-                        }
-                    }
-                    if (!String.IsNullOrEmpty(final))
-                    {
-                        if (requestPM)
-                        {
-                            Send(final, 0, false, _requestPMButton);
-                        }
-                        else
-                        {
-                            if (pList)
-                            {
-                                try
-                                {
-                                    var result = Send(final).Result;
-                                    _playerListId = result.MessageId;
-                                }
-                                catch
-                                {
-                                    _playerListId = 0;
-                                }
-                            }
-                            else
-                                Send(final, notify: true, preview: true);
-                        }
-
-                    }
-                    Thread.Sleep(1000);
-
-                }
-                //do one last send
-                final = "";
-                while (_messageQueue.TryDequeue(out var m))
-                {
-                    if (m == null) continue;
-                    if (m.Artwork != null)
-                    {
-                        if (!String.IsNullOrEmpty(final))
-                            Send(final).GetAwaiter().GetResult();
-                        Program.SendEvent(ChatId, m.Msg, m.Artwork).GetAwaiter().GetResult();
-                        final = "";
-                    }
-                    else
-                    {
-                        final += m.Msg + Environment.NewLine;
-                    }
-
-                }
-                if (!String.IsNullOrEmpty(final))
-                    Send(final, preview: true);
+                if (artwork != null) await Program.SendEvent(ChatId, text, artwork);
+                else await Send(text, menu: requestPM ? _requestPMButton : null);
             }
-            catch (Exception e)
+            catch (Exception error) { LogAllExceptions(error); }
+        }
+
+        internal void FlushPublic()
+        {
+            Task pending;
+            lock (publicQueueGate) pending = publicQueue;
+            pending.GetAwaiter().GetResult();
+        }
+
+        internal void MarkInterrupted()
+        {
+            if (GameId == 0) return;
+            using var db = new WWContext();
+            var record = db.Games.Find(GameId);
+            if (record != null && !record.TimeEnded.HasValue)
             {
-                LogAllExceptions(e);
+                record.TimeEnded = DateTime.Now;
+                record.Winner = "Interrupted";
+                db.SaveChanges();
             }
         }
 
@@ -1257,13 +1174,6 @@ namespace Werewolf_Node
                     : GameBalancing.Balance(roleflags, Players.Count, GameMode == Shared.GameMode.Chaos, BurningOverkill, out PossibleRoles);
                 if (basic) PossibleRoles = rolesToAssign.ToList();
 
-                //shuffle things
-                Players.Shuffle();
-                Players.Shuffle();
-                Players.Shuffle();
-                Players.Shuffle();
-                Players.Shuffle();
-                rolesToAssign.Shuffle();
                 rolesToAssign.Shuffle();
 
 
@@ -1285,19 +1195,6 @@ namespace Werewolf_Node
                 }
 
                 SetRoleAttributes();
-
-                //shuffle again
-                for (var i = 0; i < 10; i++)
-                {
-                    try
-                    {
-                        Players.Shuffle();
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
-                }
 
                 foreach (var p in Players)
                 {
@@ -1330,35 +1227,24 @@ namespace Werewolf_Node
         internal static ITeam StartingTeam(IRole role) =>
             GameBalancing.IsBad(role) ? ITeam.Wolf : ITeam.Village;
 
-        private void NotifyRoles()
+        private bool NotifyRoles()
         {
-            if (Players == null) return; //how the hell?
-
-
-            //notify each player
-            foreach (var p in Players.ToList())
+            var failures = 0;
+            Parallel.ForEach(Players.ToArray(), new ParallelOptions { MaxDegreeOfParallelism = 4 }, p =>
             {
-                if (p?.PlayerRole == null) continue;
-
+                if (!IsRunning) return;
                 try
                 {
-                    // ReSharper disable once UnusedVariable
-                    Program.SendPlayerCard(this,p).GetAwaiter().GetResult();
-
-
-                    if (p.PlayerRole == IRole.Spumpkin)
-                        AddAchievement(p, AchievementsReworked.TodaysSpecial);
+                    Program.SendPlayerCard(this, p).GetAwaiter().GetResult();
+                    if (p.PlayerRole == IRole.Spumpkin) AddAchievement(p, AchievementsReworked.TodaysSpecial);
                 }
-                catch (AggregateException ae)
+                catch (Exception error)
                 {
-                    LogException(ae);
+                    Interlocked.Increment(ref failures);
+                    LogAllExceptions(error);
                 }
-                catch (Exception e)
-                {
-                    LogAllExceptions(e);
-                }
-                Thread.Sleep(50);
-            }
+            });
+            return failures == 0;
         }
 
         internal string GetRoleInfo(IRole role)
@@ -1926,7 +1812,8 @@ namespace Werewolf_Node
                                     newTeamMembers.Where(x => WolfRoles.Contains(x.PlayerRole)).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next));
                             }
                         }
-                        Players.GetPlayerForRole(IRole.AlphaWolf, false).AlphaConvertCount++;
+                        if (Players.GetPlayerForRole(IRole.AlphaWolf, false) is { } alphaWolf)
+                            alphaWolf.AlphaConvertCount++;
 
                         Send(msg1, p.Id);
                         break;
@@ -2029,6 +1916,9 @@ namespace Werewolf_Node
 
         private void NotifyRoleUpdate(IPlayer player, ITeam previousTeam)
         {
+            if (previousTeam != player.Team)
+                foreach (var ally in Players.Where(p => !p.IsDead && p != player && p.Team == ITeam.Wolf))
+                    _ = Send($"{player.GetName()} " + (player.Team == ITeam.Wolf ? "vừa gia nhập phe Người Xấu." : "đã rời phe Người Xấu."), ally.Id);
             try { Program.SendPlayerCard(this, player, previousTeam).GetAwaiter().GetResult(); }
             catch (Exception error) { Console.WriteLine("Chưa gửi được hướng dẫn đổi vai: " + error.GetType().Name); }
         }
@@ -2285,6 +2175,7 @@ namespace Werewolf_Node
                 if (CheckForGameEnd()) return;
                 if (_pacifistUsed)
                 {
+                    AcceptPeace = false;
                     SendWithQueue(GetLocaleString("PacifistNoLynchNow"));
                     _pacifistUsed = false;
                     return;
@@ -2293,7 +2184,9 @@ namespace Werewolf_Node
                 if (lynchAttempt == 2) SendWithQueue(GetLocaleString("TroubleDoubleLynchNow"));
                 SendWithQueue(GetLocaleString("LynchTime", VoteSeconds.ToBold()));
                 SendPlayerList();
+                lock (InputGate) AcceptPeace = true;
                 SendLynchMenu();
+                FlushPublic();
                 Ui?.BeginPhase(VoteSeconds);
 
                 for (var i = 0; i < (VoteSeconds); i++)
@@ -2302,6 +2195,7 @@ namespace Werewolf_Node
                     if (CheckForGameEnd()) return;
                     if (_pacifistUsed)
                     {
+                        AcceptPeace = false;
                         SendWithQueue(GetLocaleString("PacifistNoLynchNow"));
                         _pacifistUsed = false;
                         foreach (var p in Players.Where(x => x.CurrentQuestion != null))
@@ -2335,37 +2229,25 @@ namespace Werewolf_Node
                     if (livePlayers.All(x => x.Choice != 0))
                         break;
                 }
-                //remove menus
-                try
+                lock (InputGate)
                 {
-                    foreach (var p in Players.Where(x => x.CurrentQuestion != null))
+                    AcceptPeace = false;
+                    foreach (var p in Players) p.CurrentQuestion = null;
+                    if (_pacifistUsed)
                     {
-                        try
-                        {
-                            if (p.CurrentQuestion.MessageId != 0)
-                            {
-                                Program.Bot.EditMessageTextAsync(chatId: p.Id, messageId: p.CurrentQuestion.MessageId, text: GetLocaleString("TimesUp"));
-                            }
-                        }
-                        catch
-                        {
-                            // ignored
-                        }
-                        p.CurrentQuestion = null;
+                        _pacifistUsed = false;
+                        SendWithQueue(GetLocaleString("PacifistNoLynchNow"));
+                        return;
                     }
                 }
-                catch
-                {
-                    // ignored
-                }
 
-                //Log.WriteLine("Lynch time ended, adding up votes");
+                // Only first-ballot absences count. The displayed verdict uses surviving candidates.
                 if (CheckForGameEnd()) return;
                 foreach (var p in Players.Where(x => !x.IsDead))
                 {
                     if (p.Choice != 0 && p.Choice != -1)
                     {
-                        var target = Players.FirstOrDefault(x => x.Id == p.Choice);
+                        var target = Players.FirstOrDefault(x => !x.IsDead && x.Id == p.Choice);
                         if (target != null)
                         {
                             target.HasBeenVoted = true;
@@ -2384,10 +2266,14 @@ namespace Werewolf_Node
                         }
                         p.NonVote = 0;
                     }
-                    else if (!p.IsDead && lynchAttempt < 2)
+                    else if (p.BallotDelivered && !p.IsDead && lynchAttempt < 2)
                     {
                         p.NonVote++;
-                        if (p.NonVote < 2) continue;
+                        if (p.NonVote < 2)
+                        {
+                            _ = Send("Bạn vừa lỡ một lượt bầu. Lượt tới hãy chọn người trong tin riêng hoặc gõ /luot. Lỡ hai lượt liên tiếp sẽ bị loại.", p.Id);
+                            continue;
+                        }
                         var idles24 = 0;
                         var groupIdles24 = 0;
                         try
@@ -2413,11 +2299,13 @@ namespace Werewolf_Node
 
                 try
                 {
-                    var maxVotes = Players.Max(x => x.Votes);
-                    var choices = Players.Where(x => x.Votes == maxVotes).ToList();
+                    var candidates = Players.Where(x => !x.IsDead).ToList();
+                    if (candidates.Count == 0) { CheckForGameEnd(); return; }
+                    var maxVotes = candidates.Max(x => x.Votes);
+                    var choices = candidates.Where(x => x.Votes == maxVotes).ToList();
                     IPlayer lynched = new IPlayer() { Votes = -1 }; // -1 = tie // -2 = no votes at all //
 
-                    if (Players.All(x => x.Votes == 0))
+                    if (maxVotes == 0)
                     {
                         lynched.Votes = -2;
                     }
@@ -2444,7 +2332,7 @@ namespace Werewolf_Node
                     {
                         string sendMsg = "";
                         // secret lynch vote results..
-                        var playerGotVoted = Players.Where(x => x.Votes > 0).OrderByDescending(x => x.Votes);
+                        var playerGotVoted = candidates.Where(x => x.Votes > 0).OrderByDescending(x => x.Votes);
                         foreach (IPlayer p in playerGotVoted)
                         {
                             if (SecretLynchShowVoters == true)
@@ -2519,7 +2407,7 @@ namespace Werewolf_Node
                         SendWithQueue(GetLocaleString("NoLynchVotes"));
                     }
 
-                    if (CheckForGameEnd(true)) return;
+                    if (CheckForGameEnd()) return;
                 }
                 catch (Exception e)
                 {
@@ -2527,7 +2415,7 @@ namespace Werewolf_Node
                         e = e.InnerException;
 
 
-                    Send("Oh no, something went wrong :( Error report is being sent to the developers\n" + e.Message);
+                    Send("Quản trò gặp lỗi khi kiểm phiếu. Ván đã dừng và không tính thắng thua.");
 #if DEBUG
                     Send(e.StackTrace);
 #else
@@ -2543,42 +2431,25 @@ namespace Werewolf_Node
         {
             if (!IsRunning) return;
             Time = GameTime.Day;
+            AcceptPeace = true;
 
             //see who died over night
             if (Players == null) return;
             foreach (var p in Players)
                 p.CurrentQuestion = null;
-            var duration = DaySeconds;
+            var duration = Players.Count(p => !p.IsDead) <= 5
+                ? Math.Min(DaySeconds, DaySeconds >= 90 ? 50 : 45) : DaySeconds;
             SendWithQueue(GetLocaleString("Day", GameDay.ToBold()));
             SendPlayerList();
             SendDayActions();
-            Ui?.BeginPhase(duration);
             SendWithQueue($"Cả làng có {duration} giây thảo luận. Bạn nghi ai, và vì sao?");
+            FlushPublic();
+            Ui?.BeginPhase(duration);
             for (var i = 0; i < duration && IsRunning; i++) WaitTick();
 
             if (!IsRunning) return;
-            try
-            {
-                foreach (var p in Players.Where(x => x.CurrentQuestion != null))
-                {
-                    try
-                    {
-                        if (p.CurrentQuestion.MessageId != 0 && !new[] { QuestionType.Mayor, QuestionType.Pacifist }.Contains(p.CurrentQuestion.QType))
-                        {
-                            Program.Bot.EditMessageTextAsync(chatId: p.Id, messageId: p.CurrentQuestion.MessageId, text: GetLocaleString("TimesUp"));
-                        }
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
-                    p.CurrentQuestion = null;
-                }
-            }
-            catch
-            {
-                // ignored
-            }
+            lock (InputGate)
+                foreach (var p in Players) p.CurrentQuestion = null;
 
             if (Players == null) return;
 
@@ -2601,7 +2472,7 @@ namespace Werewolf_Node
             var gunner = Players.FirstOrDefault(x => x.PlayerRole == IRole.Gunner & !x.IsDead && x.Choice != 0 && x.Choice != -1);
             if (gunner != null)
             {
-                var check = Players.FirstOrDefault(x => x.Id == gunner.Choice);
+                var check = Players.FirstOrDefault(x => x.Id == gunner.Choice && !x.IsDead);
                 if (check != null)
                 {
                     //kill them
@@ -2632,7 +2503,7 @@ namespace Werewolf_Node
             var spumpkin = Players.FirstOrDefault(x => x.PlayerRole == IRole.Spumpkin & !x.IsDead && x.Choice != 0 && x.Choice != -1);
             if (spumpkin != null)
             {
-                var check = Players.FirstOrDefault(x => x.Id == spumpkin.Choice);
+                var check = Players.FirstOrDefault(x => x.Id == spumpkin.Choice && !x.IsDead);
                 if (check != null)
                 {
                     if (Program.R.Next(100) < 40)
@@ -2725,7 +2596,7 @@ namespace Werewolf_Node
             var attacker = votes.First();
             attacker.VisitingSameNightCount++;
             victim.BeingVisitedSameNightCount++;
-            if (guard != null && !guard.IsDead && !guard.Frozen && guard.Choice == victim.Id)
+            if (guard != null && !guard.Frozen && guard.Choice == victim.Id)
             {
                 victim.WasSavedLastNight = true;
                 Send("Vết cắn đã bị Người hộ mệnh chặn.", attacker.Id);
@@ -2758,13 +2629,13 @@ namespace Werewolf_Node
             if (!IsRunning) return;
             //FUN!
             Time = GameTime.Night;
+            AcceptPeace = false;
             var nightStart = DateTime.Now;
             foreach (var sleeper in Players.Where(p => ShouldAwaken(p, GameDay)).ToList())
             {
                 sleeper.DormantJiangshi = false;
                 BecomeJiangshi(sleeper, "Đêm thứ ba. Tiếng mõ vẫn vọng ngoài đình, nhưng trong lồng ngực bạn, tiếng tim đã im.");
             }
-            if (CheckForGameEnd(true)) return;
             foreach (var p in Players)
             {
                 p.Choice = 0;
@@ -2810,10 +2681,12 @@ namespace Werewolf_Node
 
             SendWithQueue(GetLocaleString("NightTime", nightTime.ToBold()));
             SendPlayerList();
+            var eligibleAtNightfall = Players.Where(p => !p.IsDead && !p.Drunk).ToArray();
             SendNightActions();
+            FlushPublic();
             Ui?.BeginPhase(nightTime);
 
-            var nightPlayers = Players.Where(x => !x.IsDead & !x.Drunk);
+
             // ReSharper disable once LoopVariableIsNeverChangedInsideLoop
             for (var i = 0; i < nightTime; i++)
             {
@@ -2824,30 +2697,12 @@ namespace Werewolf_Node
                 // Giữ giờ bình minh cố định để không lộ vai qua thời gian.
             }
 
-            try
+            lock (InputGate)
             {
-                foreach (var p in Players.Where(x => x.CurrentQuestion != null))
-                {
-                    try
-                    {
-                        if (p.CurrentQuestion.MessageId != 0)
-                        {
-                            Program.Bot.EditMessageTextAsync(chatId: p.Id, messageId: p.CurrentQuestion.MessageId, text: GetLocaleString("TimesUp"));
-                        }
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
-                    p.CurrentQuestion = null;
-                }
+                if (!IsRunning) return;
+                resolvingNight = true;
+                foreach (var p in Players) p.CurrentQuestion = null;
             }
-            catch
-            {
-                // ignored
-            }
-
-            resolvingNight = true;
             try
             {
             //if first night, make sure cupid / wc / dg have picked
@@ -3022,7 +2877,7 @@ namespace Werewolf_Node
             #endregion
 
             #region Wolf Night - Non-snow wolves
-            var wolves = nightPlayers.GetPlayersForRoles(WolfRoles).ToList();
+            var wolves = eligibleAtNightfall.GetPlayersForRoles(WolfRoles).ToList();
             var voteWolves = wolves.Where(x => !x.Drunk).ToList();
             var voteWolvesCount = voteWolves.Count;
             WolfCubKilled = false;
@@ -3039,7 +2894,7 @@ namespace Werewolf_Node
                     foreach (var pl in p)
                         pl.Votes++;
                 }
-                wolfChoices.Add(Players.Where(x => x.Votes > 0).OrderByDescending(x => x.Votes).FirstOrDefault()?.Id ?? 0);
+                wolfChoices.Add(Players.Where(x => !x.IsDead && x.Votes > 0).OrderByDescending(x => x.Votes).ThenBy(_ => Program.R.Next()).FirstOrDefault()?.Id ?? 0);
 
 
                 //choice2 (will be 0 if wolfcub wasn't killed)
@@ -3051,7 +2906,7 @@ namespace Werewolf_Node
                     foreach (var pl in p)
                         pl.Votes++;
                 }
-                wolfChoices.Add(Players.Where(x => x.Votes > 0).OrderByDescending(x => x.Votes).FirstOrDefault()?.Id ?? 0);
+                wolfChoices.Add(Players.Where(x => !x.IsDead && x.Votes > 0).OrderByDescending(x => x.Votes).ThenBy(_ => Program.R.Next()).FirstOrDefault()?.Id ?? 0);
                 int eatCount = 0;
                 foreach (var choice in wolfChoices.Where(x => x != 0 && x != -1))
                 {
@@ -3361,6 +3216,8 @@ namespace Werewolf_Node
                         {
                             chemist.HasUsedAbility = false;
                             KillPlayer(target, KillMthd.Chemistry, killer: chemist);
+                            if (target.PlayerRole == IRole.WiseElder && !chemist.IsDead)
+                                Transform(chemist, IRole.Villager, TransformationMethod.KillElder);
                             _ = Program.SendEvent(target.Id, GetLocaleString("ChemistVisitYouSuccess"), "Skill");
                             _ = Program.SendEvent(chemist.Id, GetLocaleString("ChemistSuccess", target.GetName()), "Skill");
                             if (++chemist.ChemistVisitSurviveCount == 3)
@@ -3883,7 +3740,7 @@ namespace Werewolf_Node
                         var lover = Players.First(x => x.Id == p.LoverId);
                         SendWithQueue(lover.LoverMsg);
                         if (lover.PlayerRole == IRole.Hunter)
-                            hunterFinalShot.Add(lover, KillMthd.LoverDied);
+                            hunterFinalShot[lover] = KillMthd.LoverDied;
                     }
                     foreach (var p in burnDeaths.Where(x => x.FinalShotDelay.HasValue))
                         hunterFinalShot.Add(p, p.FinalShotDelay.Value);
@@ -3895,7 +3752,7 @@ namespace Werewolf_Node
                     var msg2 = "";
                     if (secret)
                     {
-                        SendWithQueue(GetLocaleString("GenericDeathNoReveal", p.GetName()));
+                        SendWithQueue(PrivateRoleDeathStory(p));
                     }
                     else
                     {
@@ -3958,14 +3815,7 @@ namespace Werewolf_Node
                             {
                                 msg = GetLocaleString("ChemistSuccessPublic", p.GetName(), $"{p.GetName()} {GetLocaleString("Was")} {GetDescription(p.PlayerRole)}");
 
-                                if (p.PlayerRole == IRole.WiseElder && chemist != null && !chemist.IsDead)
-                                {
-                                    chemist.PlayerRole = IRole.Villager;
-                                    chemist.ChangedRolesCount++;
-                                    chemist.CurrentQuestion = null;
-                                    NotifyRoleUpdate(chemist, chemist.Team);
-                                    msg2 = GetLocaleString("ChemistKillWiseElder");
-                                }
+
                             }
                         }
                         //killed by visiting grave digger
@@ -4105,12 +3955,18 @@ namespace Werewolf_Node
                         SendWithQueue(msg2);
                     var lover = Players.FirstOrDefault(x => x.Id == p.LoverId && !string.IsNullOrEmpty(x.LoverMsg));
                     if (lover != null) SendWithQueue(lover.LoverMsg);
-                    if (p.FinalShotDelay.HasValue) hunterFinalShot.Add(p, p.FinalShotDelay.Value);
-                    if (lover?.FinalShotDelay.HasValue ?? false) hunterFinalShot.Add(lover, lover.FinalShotDelay.Value);
+                    if (p.FinalShotDelay.HasValue) hunterFinalShot[p] = p.FinalShotDelay.Value;
+                    if (lover?.FinalShotDelay.HasValue ?? false) hunterFinalShot[lover] = lover.FinalShotDelay.Value;
                 }
 
-                foreach (var h in hunterFinalShot)
-                    HunterFinalShot(h.Key, h.Value);
+                FlushPublic();
+                foreach (var dead in Players.Where(p => p.HiddenDeath))
+                {
+                    dead.PublicDeathAt = DateTimeOffset.UtcNow;
+                    dead.HiddenDeath = false;
+                }
+                Ui?.Refresh();
+                foreach (var h in hunterFinalShot) HunterFinalShot(h.Key, h.Value);
 
                 var bloodyVictims = Players.Where(x => x.TimeDied > nightStart && x.IsDead);
 
@@ -4156,6 +4012,29 @@ namespace Werewolf_Node
 
         }
 
+        internal static string PrivateRoleDeathStory(IPlayer p)
+        {
+            var name = p.GetName();
+            return p.DeathCause switch
+            {
+                KillMthd.Eat when p.KilledByRole == IRole.Cultist => $"{name} dính vết cắn của Cương Thi. Chưa kịp gọi thầy đã phải theo ông bà.",
+                KillMthd.Eat => $"Ngoài bờ tre còn nguyên dấu chân Sói. {name} lĩnh trọn cú ngoạm, hết đường chối cãi.",
+                KillMthd.SerialKilled => $"Đêm qua Sát nhân ghé nhà {name}. Khách về rồi, chủ nhà cũng đi luôn.",
+                KillMthd.Burn or KillMthd.VisitBurning => $"Đám cháy đêm qua cuốn mất {name}. Cả làng xách nước tới thì chỉ còn kịp đứng nhìn.",
+                KillMthd.Chemistry => $"{name} gục vì một chén thuốc. Làng đã dặn đừng có uống linh tinh rồi mà!",
+                KillMthd.HunterShot or KillMthd.Shoot => $"Sau tiếng súng đêm qua, {name} ngã xuống. Khỏi đổ cho Sói vụ này nhé.",
+                KillMthd.FallGrave => $"{name} hụt chân rơi xuống huyệt. Đi đêm lắm cũng có ngày khỏi phải về.",
+                KillMthd.VisitWolf or KillMthd.GuardWolf => $"{name} mò đúng cửa nhà Sói. Chủ nhà tiếp khách bằng cả hàm răng.",
+                KillMthd.VisitKiller or KillMthd.GuardKiller or KillMthd.StealKiller => $"{name} gõ nhầm cửa nhà Sát nhân. Gõ được chứ về thì chịu.",
+                KillMthd.VisitVictim when p.KilledByRole == IRole.SerialKiller => $"{name} ghé thăm đúng lúc Sát nhân ra tay. Một nhà, hai người chẳng về.",
+                KillMthd.VisitVictim => $"{name} sang chơi đúng nhà đàn Sói đang săn. Sói tiện miệng xơi cả khách.",
+                KillMthd.Spotted when p.KilledByRole == IRole.Wolf => $"{name} nấp bên huyệt, để đàn Sói đánh hơi thấy. Lần này là đào đúng chỗ cho mình rồi.",
+                KillMthd.Spotted => $"{name} bị Sát nhân bắt gặp bên huyệt. Đào huyệt đã mệt, còn bị giữ lại luôn.",
+                KillMthd.Suicide => $"{name} tự chuốc lấy cái chết trong đêm. Làng đành gạch một tên.",
+                _ => $"Trời vừa sáng đã thấy {name} bỏ mạng. Làng chưa lần ra thủ phạm."
+            };
+        }
+
         private int CountCultistsAlive()
         {
             int cultists = 0;
@@ -4169,47 +4048,32 @@ namespace Werewolf_Node
 
         private volatile bool resolvingNight;
 
-        private bool CheckForGameEnd(bool checkbitten = false)
+        private bool CheckForGameEnd()
         {
             if (Players == null)
                 return true;
             if (!IsRunning) return true;
-            if (resolvingNight) return false;
+            if (resolvingNight || ShotSeconds > 0) return false;
             var alivePlayers = Players.Where(x => !x.IsDead);
 
-            //first of all, check for traitor!
-            if (alivePlayers.All(x => !WolfRoles.Contains(x.PlayerRole)))
+            // A living infection can still change the next count and the wolf succession.
+            bool pendingBite = alivePlayers.Any(p => p.Bitten && !WolfRoles.Contains(p.PlayerRole) && p.PlayerRole != IRole.SnowWolf);
+            if (pendingBite) return false;
+            if (!alivePlayers.Any(p => WolfRoles.Contains(p.PlayerRole)))
             {
-                var snowwolf = alivePlayers.FirstOrDefault(x => x.PlayerRole == IRole.SnowWolf);
-                if (snowwolf != null)
+                var successor = alivePlayers.FirstOrDefault(p => p.PlayerRole == IRole.SnowWolf);
+                if (successor != null)
                 {
-                    if (!checkbitten || alivePlayers.All(x => !x.Bitten)) //snowwolf should not turn wolf if bitten is about to turn
-                    {
-                        //snowwolf becomes normal wolf!
-                        snowwolf.PlayerRole = IRole.Wolf;
-                        snowwolf.ChangedRolesCount++;
-                        Send(GetLocaleString("SnowWolfTurnWolf"), snowwolf.Id);
-                        snowwolf.CurrentQuestion = null;
-                        NotifyRoleUpdate(snowwolf, snowwolf.Team);
-                    }
-                    else return false; //bitten is turning wolf! game doesn't end
+                    successor.PlayerRole = IRole.Wolf;
+                    successor.ChangedRolesCount++;
+                    successor.CurrentQuestion = null;
+                    _ = Send(GetLocaleString("SnowWolfTurnWolf"), successor.Id);
+                    NotifyRoleUpdate(successor, successor.Team);
                 }
-                else
-                {
-                    var traitor = alivePlayers.FirstOrDefault(x => x.PlayerRole == IRole.Traitor);
-                    if (traitor != null)
-                    {
-                        if (!checkbitten || alivePlayers.All(x => !x.Bitten)) //traitor should not turn wolf if bitten is about to turn
-                        {
-                            //traitor turns wolf!
-                            Transform(traitor, IRole.Wolf, TransformationMethod.Traitor);
-                        }
-                        else return false; //bitten is turning wolf! game doesn't end
-                    }
-                }
+                else if (alivePlayers.FirstOrDefault(p => p.PlayerRole == IRole.Traitor) is { } traitor)
+                    Transform(traitor, IRole.Wolf, TransformationMethod.Traitor);
             }
 
-            if (checkbitten && alivePlayers.Any(p => p.Bitten) && !alivePlayers.Any(p => p.Team == ITeam.Wolf)) return false;
             var winner = WinningTeam(alivePlayers.Count(p => p.Team == ITeam.Village), alivePlayers.Count(p => p.Team == ITeam.Wolf));
             return winner.HasValue && DoGameEnd(winner.Value);
         }
@@ -4231,8 +4095,12 @@ namespace Werewolf_Node
             using (var db = new WWContext())
             {
                 //Log.WriteLine($"Doing game end.  IsRunning: {IsRunning}");
-                if (!IsRunning) return true;
-                IsRunning = false;
+                lock (InputGate)
+                {
+                    if (!IsRunning || stopRequested) return true;
+                    PublishingResult = true;
+                    IsRunning = false;
+                }
                 CheckLongHaul();
                 var msg = "";
 
@@ -4272,14 +4140,16 @@ namespace Werewolf_Node
                     _timePlayed = game.TimeEnded.Value - game.TimeStarted.Value;
                     msg += "\n" + GetLocaleString("EndTime", _timePlayed.Value.ToString(@"hh\:mm\:ss"));
                 }
+                FlushPublic();
                 Program.PublishResult(this, team, resultCaption);
+                PublishingResult = false;
                 SendWithQueue(msg);
                 var customwins = CustomWinMessages.Where(x => Players.Any(y => y.Id == x.Key && y.Won));
                 if (customwins.Any())
                     SendWithQueue(customwins.ElementAt(Program.R.Next(customwins.Count())).Value);
                 //Program.Bot.SendTextMessage(ChatId, "[Enjoy playing? Support the developers and get some swag!](https://teespring.com/stores/werewolf-for-telegram)", parseMode: ParseMode.Markdown, disableWebPagePreview: true);
-                UpdateAchievements();
-                UpdateGroupRanking();
+                try { UpdateAchievements(); UpdateGroupRanking(); }
+                catch (Exception error) { LogAllExceptions(error); }
                 //if (ChatId == -1001094614730)
                 //{
                 //    foreach (var p in Players.Where(x => x.IsDead))
@@ -4288,9 +4158,8 @@ namespace Werewolf_Node
                 //    }
                 //}
 
-                Thread.Sleep(4500);
-                Program.RemoveGame(this);
-                if (Ui.ResultMessageId == 0) Program.EnableBoardReplay(this);
+                FlushPublic();
+                Program.RemoveGame(this, allowReplay: true);
                 return true;
             }
         }
@@ -4305,7 +4174,8 @@ namespace Werewolf_Node
             if (Players == null)
                 return;
             NoOneCastLynch = true;
-            foreach (var player in Players.Where(x => !x.IsDead).OrderBy(x => x.Name))
+            Parallel.ForEach(Players.Where(x => !x.IsDead).OrderBy(x => x.Name).ToArray(),
+                new ParallelOptions { MaxDegreeOfParallelism = 4 }, player =>
             {
                 player.CurrentQuestion = null;
                 player.Choice = 0;
@@ -4313,9 +4183,9 @@ namespace Werewolf_Node
                 if (ShufflePlayerList)
                     possibleChoices.Shuffle();
                 var choices = possibleChoices.Select(x => new[] { InlineKeyboardButton.WithCallbackData(x.Name, $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.Lynch}|{x.Id}") }).ToList();
+                player.BallotDelivered = false;
                 SendMenu(choices, player, GetLocaleString("AskLynch"), QuestionType.Lynch);
-                Thread.Sleep(100);
-            }
+            });
         }
 
         private void SendMenu(List<InlineKeyboardButton[]> choices, IPlayer to, string text, QuestionType qtype)
@@ -4349,6 +4219,8 @@ namespace Werewolf_Node
                 {
                     Console.WriteLine($"Error getting menu send result: {e.Message} {to.TeleUser.Username} {to.Name}");
                 }
+                if (!IsRunning) { if (msgId > 0) _ = Program.ClearButtons(to.Id, msgId); return; }
+                if (qtype == QuestionType.Lynch && msgId > 0) to.BallotDelivered = true;
                 to.CurrentQuestion = (new QuestionAsked
                 {
                     Text = text,
@@ -4379,7 +4251,7 @@ namespace Werewolf_Node
                 p.CurrentQuestion = null;
                 p.Choice = 0;
             }
-            Thread.Sleep(1000); //sleep to let any clear keyboard messages go through....
+
             //really, the only day action is the detective, if there is one...
             var detective = Players.FirstOrDefault(x => x != null && x.PlayerRole == IRole.Detective & !x.IsDead);
             if (detective != null)
@@ -4518,7 +4390,8 @@ namespace Werewolf_Node
         private void SendNightActions()
         {
             if (Players == null) return;
-            Thread.Sleep(1000); //sleep to let any clear keyboard messages go through....
+
+            var deliveries = new List<Action>();
             foreach (var player in Players.Where(x => !x.IsDead))
             {
                 player.CurrentQuestion = null;
@@ -4689,10 +4562,11 @@ namespace Werewolf_Node
                 if ((player.PlayerRole != IRole.WildChild && player.PlayerRole != IRole.Cupid && player.PlayerRole != IRole.Doppelgänger && player.PlayerRole != IRole.Thief) || (player.PlayerRole == IRole.Thief && ThiefFull))
                     buttons.Add(new[] { InlineKeyboardButton.WithCallbackData(GetLocaleString("Skip"), $"vote|{Program.ClientId}|{Guid}|{(int)qtype}|-1") });
 
-                SendMenu(buttons, player, msg, qtype);
-                Thread.Sleep(100);
+                deliveries.Add(() => SendMenu(buttons, player, msg, qtype));
+
 
             } // alive players foreach
+            Parallel.ForEach(deliveries, new ParallelOptions { MaxDegreeOfParallelism = 4 }, deliver => deliver());
             _silverSpread = false;
 
             foreach (var p in Players)
@@ -4746,8 +4620,16 @@ namespace Werewolf_Node
 
         public void Kill()
         {
-            Send(IsJoining ? "Chủ phòng đã hủy sảnh." : "Chủ phòng đã dừng ván.");
-            Program.RemoveGame(this);
+            lock (InputGate)
+            {
+                if (stopRequested || (!IsJoining && !IsRunning && !IsInitializing)) return;
+                SendWithQueue(IsJoining ? "Chủ phòng đã hủy sảnh." : "Chủ phòng đã dừng ván.");
+                stopRequested = true;
+                IsJoining = false;
+                IsRunning = false;
+                Paused = false;
+            }
+            // GameTimer owns final cleanup before the next room can open.
         }
 
         private string GetRandomImage(List<string> input)
@@ -4778,26 +4660,24 @@ namespace Werewolf_Node
             hunterChoices.AddRange(possibleTargets.Select(x => new[] { InlineKeyboardButton.WithCallbackData(x.Name, $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.HunterKill}|{x.Id}") }));
             hunterChoices.Add(new[] { InlineKeyboardButton.WithCallbackData(GetLocaleString("Skip"), $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.HunterKill}|-1") });
 
-            //raise hunter from dead long enough to shoot
-            hunter.IsDead = false;
-
-            SendMenu(hunterChoices, hunter, GetLocaleString(method == KillMthd.Lynch ? "HunterLynchedChoice" : "HunterShotChoice"), QuestionType.HunterKill);
-
+            if (possibleTargets.Count == 0 || !IsRunning) return;
+            hunter.FinalShotDelay = null;
             hunter.Choice = 0;
-            //hunter gets 30 seconds to choose
-            for (int i = 0; i < 30; i++)
+            FlushPublic();
+            ShotSeconds = 30;
+
+            SendMenu(hunterChoices, hunter, GetLocaleString(method == KillMthd.Lynch ? "HunterLynchedChoice" : "HunterShotChoice") + " Bạn có 30 giây.", QuestionType.HunterKill);
+
+            Ui?.Refresh();
+            while (ShotSeconds > 0 && IsRunning && hunter.Choice == 0)
             {
-                if (hunter.Choice != 0)
-                {
-                    i = 30;
-                }
-                while (Paused && IsRunning) Thread.Sleep(200);
-                if (!IsRunning) break;
+                if (Paused) { Thread.Sleep(200); continue; }
                 Thread.Sleep(1000);
+                if (--ShotSeconds % 10 == 0) Ui?.Refresh();
             }
+            ShotSeconds = 0;
             var finalMessage = hunter.CurrentQuestion?.MessageId ?? 0;
-            hunter.IsDead = true;
-            hunter.CurrentQuestion = null;
+            lock (InputGate) hunter.CurrentQuestion = null;
             if (!IsRunning) return;
             if (hunter.Choice == 0)
             {
@@ -4813,7 +4693,7 @@ namespace Werewolf_Node
                 else
                 {
                     //someone has been killed.....
-                    var killed = Players.FirstOrDefault(x => x.Id == hunter.Choice);
+                    var killed = Players.FirstOrDefault(x => x.Id == hunter.Choice && !x.IsDead);
                     if (killed != null)
                     {
                         SendWithQueue(GetLocaleString(method == KillMthd.Lynch ? "HunterKilledFinalLynched" : "HunterKilledFinalShot", hunter.GetName(), killed.GetName(), !DbGroup.HasFlag(GroupConfig.ShowRolesDeath) ? "" : $"{killed.GetName()} {GetLocaleString("Was")} {GetDescription(killed.PlayerRole)}"));
@@ -4932,6 +4812,10 @@ namespace Werewolf_Node
 
         private void KillPlayer(IPlayer p, KillMthd? killMethod, IEnumerable<IPlayer> killers = null, bool isNight = true, bool diedByVisitingVictim = false, bool diedByVisitingKiller = false, IRole? killedByRole = null, bool hunterFinalShot = true, List<IPlayer> dyingSimultaneously = null)
         {
+            if (p == null || p.IsDead) return;
+            p.HiddenDeath = isNight && resolvingNight;
+            if (!p.HiddenDeath) p.PublicDeathAt = DateTimeOffset.UtcNow;
+            p.DeathCause = killMethod;
             // if it was a death by love, don't handle it separately
             p.DiedLastNight = isNight && killMethod != KillMthd.LoverDied;
             p.TimeDied = DateTime.Now;
