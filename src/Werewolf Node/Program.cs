@@ -88,6 +88,16 @@ namespace Werewolf_Node
                             {
                                 var message = update.Message ?? update.EditedMessage;
                                 if (message?.From == null) continue;
+                                if (message.Chat.Id < 0)
+                                {
+                                    using var roster = new WWContext();
+                                    TrackMember(roster, message.Chat.Id, message.From);
+                                    foreach (var joined in message.NewChatMembers ?? Array.Empty<User>())
+                                        TrackMember(roster, message.Chat.Id, joined);
+                                    if (message.LeftChatMember is { } left && roster.Set<VillageMember>().Find(message.Chat.Id,left.Id) is { } entry)
+                                        roster.Remove(entry);
+                                    roster.SaveChanges();
+                                }
                                 games.TryGetValue(message.Chat.Id, out var room);
                                 if (!await ChatModeration.HandleMessage(room, message) && update.Message != null)
                                     await Command(message);
@@ -99,6 +109,35 @@ namespace Werewolf_Node
                 offset = updates[^1].Id + 1;
             }
         }
+
+        static void TrackMember(WWContext db, long chat, User user)
+        {
+            if (user.IsBot) return;
+            var member = db.Set<VillageMember>().Find(chat,user.Id);
+            if (member == null)
+            {
+                member = new VillageMember { ChatId=chat, UserId=user.Id };
+                db.Add(member);
+            }
+            member.Label = string.IsNullOrWhiteSpace(user.Username) ? user.FirstName : "@" + user.Username;
+        }
+
+        static async Task AnnounceLobby(long chat, User host)
+        {
+            using var db = new WWContext();
+            TrackMember(db,chat,host);
+            db.SaveChanges();
+            var mentions = db.Set<VillageMember>().Where(m=>m.ChatId==chat && m.UserId!=host.Id)
+                .OrderBy(m=>m.UserId).AsEnumerable().Select(m=>Mention(m.UserId,m.Label)).ToArray();
+            var heading = $"🔔 Loa loa, dân làng ơi! Trưởng phòng {Mention(host.Id,host.FirstName)} đã mở bàn!";
+            const string invite = "Mau tề tựu về đình, lần theo dấu chân lạ và tìm ra kẻ đội lốt dân lành! 🐾 Gõ /lang để vào bàn.";
+            if (mentions.Length == 0) await Send(heading+"\nKính mời các con dân trong làng! "+invite,chat);
+            foreach (var batch in mentions.Chunk(20))
+                await Send(heading+"\nKính mời các con dân trong làng "+string.Join(", ",batch)+"! "+invite,chat);
+        }
+
+        internal static string Mention(long id,string label) =>
+            $"<a href=\"tg://user?id={id}\">{System.Net.WebUtility.HtmlEncode(label ?? id.ToString())}</a>";
 
         static long UpdateRoom(Update update)
         {
@@ -297,7 +336,7 @@ namespace Werewolf_Node
 
                 🏮 <b>Ai được nghe hồi mõ cuối?</b>
                 <b>Người Tốt</b> thắng khi loại hết Người Xấu. <b>Người Xấu</b> thắng khi số Người Xấu còn sống bằng hoặc vượt số Người Tốt. Nếu cả làng cùng bị loại, ván hòa. Nếu làng bỏ phiếu xử Kẻ cầu án, Người Xấu thắng ngay, kể cả khi Kẻ cầu án là người xấu cuối cùng. Chết bởi Sói, lửa, súng hoặc liên kết tình nhân không kích hoạt chiến thắng này.
-                <b>Kết quả cá nhân</b> tính thắng cho người còn sống thuộc phe thắng. Hai ngoại lệ là Kẻ cầu án được làng xử đúng điều kiện và Người hùng đã hy sinh thành công khi phe Người Tốt thắng. Người bỏ ván hoặc bị loại vì vắng mặt không được tính thắng. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Từ khi công bố người chết, Quản trò sẽ xóa tin nhóm của họ đến hết ván. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
+                <b>Kết quả cá nhân</b> tính theo phe lúc kết ván. Mỗi thành viên phe thắng được 1 điểm cho bảng xếp hạng của làng, kể cả người đã bị loại. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Từ khi công bố người chết, Quản trò sẽ xóa tin nhóm của họ đến hết ván. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
 
                 /lang tìm bảng ván · /vai đọc lại lá bài riêng · /luot mở lượt đang chờ · /sovai tra cứu đủ 45 vai.
                 """;
@@ -334,11 +373,18 @@ namespace Werewolf_Node
                         db.Groups.Add(grp);db.SaveChanges();
                     }
                 }
-                var room = new Werewolf(id, host, chat.Title, GameMode.Normal);
+                Werewolf room;
+                lock (membership)
+                {
+                    if (Mine(host.Id) != null) return "Bạn đang ở một ván khác.";
+                    room = new Werewolf(id, host, chat.Title, GameMode.Normal);
                 if (!room.MessageQueueing) return "Chưa mở được bàn. Hãy thử lại bằng /choi.";
-                games[id] = room;
+                    lock (room.InputGate) room.AddPlayer(host);
+                    games[id] = room;
+                }
                 if (lastFinished.TryRemove(id, out var oldBoard)) await oldBoard.CloseReplay();
                 await room.Ui.RefreshAsync(openManager:true);
+                await AnnounceLobby(id,host);
                 return null;
             }
             finally { gate.Release(); }

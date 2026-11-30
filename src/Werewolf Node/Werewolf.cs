@@ -4123,9 +4123,7 @@ namespace Werewolf_Node
         }
 
         internal static bool HasPersonalVictory(IPlayer player, ITeam winner) =>
-            !player.Fled && !player.DiedByFleeOrIdle && winner != ITeam.NoOne &&
-            player.Team == winner &&
-            (!player.IsDead || player.SuccessfulHeroSacrifice || player.FulfilledTannerObjective);
+            winner != ITeam.NoOne && player.Team == winner;
 
         private bool DoGameEnd(ITeam team, bool tannerLynched = false)
         {
@@ -4181,6 +4179,37 @@ namespace Werewolf_Node
                 Program.PublishResult(this, team, resultCaption);
                 PublishingResult = false;
                 SendWithQueue(msg);
+                var winners = Players.Where(p => p.Won).ToArray();
+                if (winners.Length == 0)
+                    SendWithQueue("Ván vừa rồi khép lại mà chưa phân thắng bại. Cả làng được 0 điểm lượt này.");
+                foreach (var batch in winners.Chunk(20))
+                {
+                    var names = batch.Select(p => Program.Mention(p.Id,
+                        string.IsNullOrWhiteSpace(p.TeleUser?.Username) ? p.Name : "@" + p.TeleUser.Username));
+                    SendWithQueue("📣 Sau ván vừa rồi, xin xướng tên các con dân trong làng: "
+                        + string.Join(", ", names) + "! Mỗi người được cộng 1 điểm vào bảng xếp hạng làng. 🎉");
+                }
+                var standings = (from gp in db.GamePlayers
+                                 join g in db.Games on gp.GameId equals g.Id
+                                 join p in db.Players on gp.PlayerId equals p.Id
+                                 where g.GroupId == ChatId && g.TimeEnded != null && g.Winner != "Interrupted"
+                                 group gp by new { p.Id, p.Name } into scores
+                                 select new { scores.Key.Id, scores.Key.Name, Points = scores.Sum(row => row.Won ? 1 : 0) })
+                                 .OrderByDescending(x => x.Points).ThenBy(x => x.Id).ToList();
+                int position = 0, rank = 0, previous = -1;
+                foreach (var batch in standings.Chunk(20))
+                {
+                    var lines = new List<string> { "🏆 <b>Sau đây là bảng xếp hạng làng!</b>" };
+                    foreach (var row in batch)
+                    {
+                        position++;
+                        if (row.Points != previous) rank = position;
+                        previous = row.Points;
+                        lines.Add($"{rank}. {System.Net.WebUtility.HtmlEncode(row.Name)} · {row.Points} điểm");
+                    }
+                    if (position == standings.Count) lines.Add("\n🍗 Ông nào bét bảng thì cuối tuần mời quẩy đùi gà nhé!");
+                    SendWithQueue(string.Join("\n",lines));
+                }
                 var customwins = CustomWinMessages.Where(x => Players.Any(y => y.Id == x.Key && y.Won));
                 if (customwins.Any())
                     SendWithQueue(customwins.ElementAt(Program.R.Next(customwins.Count())).Value);

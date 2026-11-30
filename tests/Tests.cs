@@ -271,7 +271,7 @@ class Tests
         Call(protectedGame,"ResolveJiangshiBite",guard);
         Check(target.WasSavedLastNight&&!target.IsDead&&target.Team==ITeam.Village,"previously committed protection blocks Jiangshi even after guard dies");
         Check(Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true,SuccessfulHeroSacrifice=true},ITeam.Village) &&
-            !Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true},ITeam.Village),"personal victory exceptions");
+            Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true},ITeam.Village),"personal victory exceptions");
         await PeaceOrder(-107,110,true);
         await PeaceOrder(-108,120,false);
         await Lifecycle();
@@ -317,8 +317,8 @@ class Tests
         await Click(host,host,"host|"+room.Guid+"|pace",room.Ui.ManagerMessageId);
         using(var saved=new WWContext()) Check(room.NightSeconds!=originalPace &&
             saved.Groups.Single(x=>x.GroupId==chat).NightTime==room.NightSeconds,"host settings committed immediately");
-        await Command(67,67,"/start join"+Program.ClientId+room.Guid);
-        await Click(67,67,"leave|"+room.Guid,1);Check(room.Snapshot().Length==0,"join and leave lobby in PM");
+        Check(room.Snapshot().Single().Id==host,"host automatically joins");
+        await Click(host,host,"leave|"+room.Guid,1);Check(room.Snapshot().Length==0,"join and leave lobby in PM");
         await Click(guest,guest,"take|"+room.Guid,1);Check(room.Ui.HostId==host,"ordinary member cannot take over");
         foreach(long id in new long[]{61,62,63,64})await Command(id,id,"/start join"+Program.ClientId+room.Guid);
         string start="begin|"+room.Guid;
@@ -352,7 +352,7 @@ class Tests
             await Click(voter.Id,voter.Id,ballot.ValidAnswers.First(x=>x.EndsWith("|"+wolf.Id)),ballot.MessageId);
         }
         await Wait(()=>!Games.ContainsKey(chat) && fake.Calls.Any(c=>c.Method=="editMessageReplyMarkup"&&c.Body.ToString().Contains("again|"+room.Guid)));
-        Check(room.Snapshot().Where(p=>p.Team==ITeam.Village&&!p.IsDead).All(p=>p.Won)&&!victim.Won,"game from opening through dawn, voting and individual results");
+        Check(room.Snapshot().Where(p=>p.Team==ITeam.Village&&!p.IsDead).All(p=>p.Won)&&victim.Won,"game from opening through dawn, voting and individual results");
         var events=fake.Calls.ToArray();
         var verdict=Array.FindIndex(events,c=>((string)c.Body["caption"]??"").Contains("Người Tốt chiến thắng"));
         var death=Array.FindIndex(events,c=>((string)c.Body["text"]??"").Contains("lĩnh trọn cú ngoạm"));
@@ -360,7 +360,7 @@ class Tests
         await Click(chat,guest,"again|"+room.Guid,room.Ui.ReplayMessageId);
         var next=Games[chat];
         await Click(chat,host,"again|"+room.Guid,room.Ui.ReplayMessageId);
-        Check(next==Games[chat]&&next.Ui.HostId==guest&&next.IsJoining&&next.Snapshot().Length==0 &&
+        Check(next==Games[chat]&&next.Ui.HostId==guest&&next.IsJoining&&next.Snapshot().Single().Id==guest &&
             next.NightSeconds==45,"ordinary member reopens a fresh lobby and duplicate replay preserves it");
         await Click(91,91,"take|"+next.Guid,1);Check(next.Ui.HostId==91,"verified group admin can recover management");
         Games[chat].Kill();

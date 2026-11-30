@@ -4,7 +4,7 @@
 
 Sau mỗi lượt bỏ phiếu, nhóm nhận bảng kiểm phiếu trước phán quyết. Bảng xếp theo số phiếu hợp lệ. Nếu phiếu Trưởng làng có trọng số hai, bảng ghi thêm số người thực tế đã bầu cho ứng viên.
 
-Ai mở bàn đầu tiên bằng /choi hoặc nút Chơi ván nữa sẽ làm chủ phòng của ván đó. Khi đã có bàn, dùng /lang để tìm bàn. Chủ phòng bấm Quản lý bàn để chỉnh bộ vai, nhịp chơi, kiểu bỏ phiếu và cách lật vai trước khi bắt đầu. Bot tự lưu bốn lựa chọn cho nhóm trong lang.db mỗi khi chủ phòng chỉnh. Ván sau dùng cấu hình gần nhất dù đổi chủ phòng hoặc bot khởi động lại. Chủ phòng muốn nhận vai cũng cần bấm Tham gia như mọi người.
+Ai mở bàn đầu tiên bằng /choi hoặc nút Chơi ván nữa sẽ làm chủ phòng của ván đó. Khi đã có bàn, dùng /lang để tìm bàn. Chủ phòng bấm Quản lý bàn để chỉnh bộ vai, nhịp chơi, kiểu bỏ phiếu và cách lật vai trước khi bắt đầu. Bot tự lưu bốn lựa chọn cho nhóm trong lang.db mỗi khi chủ phòng chỉnh. Ván sau dùng cấu hình gần nhất dù đổi chủ phòng hoặc bot khởi động lại. Chủ phòng tự động vào bàn. Hãy Start bot trong tin riêng để nhận vai.
 Chạy một tiến trình bot liên tục. Người chơi chỉ mở Telegram. Bot chủ động kết nối Telegram bằng long polling, không cần tên miền, webhook hoặc cổng vào công khai.
 
 ## Railway (qua trình duyệt)
@@ -47,7 +47,7 @@ Khi cập nhật từ v4, tải lên thư mục src, thư mục media (bao gồm
 
 
 ## Luật hai phe
-Người chơi được tính thắng nếu còn sống và thuộc phe thắng khi kết ván. Các kỹ năng gốc có thể đổi vai hoặc đổi phe. Nếu làng bỏ phiếu xử Kẻ cầu án, Người Xấu thắng ngay.
+Người chơi được tính thắng nếu thuộc phe thắng khi kết ván. Các kỹ năng gốc có thể đổi vai hoặc đổi phe. Nếu làng bỏ phiếu xử Kẻ cầu án, Người Xấu thắng ngay.
 
 ## Bản v9
 Cương Thi thay Hội viên bí mật, Người hùng cảm tử thay Thợ săn Hội kín. Cập nhật cả src và media/roles cùng các sổ vai đi kèm.
