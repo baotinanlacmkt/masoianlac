@@ -27,7 +27,7 @@
   <string key="NotEnoughPlayers">
     <value>Làng chưa đủ người. Gõ /choi để mở lại khi có ít nhất 5 người nhé.</value></string>
   <string key="StartingGameWait">
-    <value>Đang mở ván mới, đợi Quản trò chia vai và cập nhật dữ liệu tí nha.</value>
+    <value>Bạn vừa bước qua cổng Làng thì nghe tiếng mõ chiều. Bà cụ bán nước vội thu mấy chiếc ghế con, chỉ kịp dặn một câu: “Đêm có ai gọi tên cũng chớ mở cửa, nghe con.” Bạn còn chưa kịp hỏi vì sao, Quản trò đã rút một lá bài. Lá ấy dành cho bạn…</value>
   </string>
   <string key="BannedForExploit" deprecated="true">
     
@@ -258,7 +258,7 @@ Mở /sovai để xem tương tác và những điều cần nhớ.</value></str
   <string key="DayTime">
     <value>☀️ Trời sáng rồi, cả làng dậy thôi! Thảo luận trong {0} giây.</value></string>
   <string key="NightTime">
-    <value>🌙 Đêm xuống. Bạn có {0} giây để làm việc của mình.</value></string>
+    <value>🌙 Đêm xuống. Cả làng đã cài then, vậy mà ngoài ngõ vẫn có tiếng chân. Con chó đầu xóm vừa sủa một tiếng rồi im bặt. Nếu được Quản trò gọi, bạn có {0} giây để hành động trong tin riêng. Sáng mai, khi mõ đình điểm, liệu nhà nào sẽ thiếu một người?</value></string>
   <string key="LynchKill">
     
     
