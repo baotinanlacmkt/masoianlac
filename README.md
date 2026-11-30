@@ -1,6 +1,8 @@
-# Ma Sói trên Telegram · V17
+# Ma Sói trên Telegram · V19
 
-Đang dùng V13? Chờ hết ván, giải nén gói cập nhật V13 lên V17 rồi tải các tệp lên đúng vị trí trong repo GitHub hiện tại. Commit và chờ Railway triển khai thành công. Giữ volume và token hiện có.
+Đang dùng V17? Chờ hết ván, giải nén gói cập nhật V17 lên V19 rồi tải các tệp lên đúng vị trí trong repo GitHub hiện tại. Commit và chờ Railway triển khai thành công. Giữ volume và token hiện có.
+
+Sau mỗi lượt bỏ phiếu, nhóm nhận bảng kiểm phiếu trước phán quyết. Bảng xếp theo số phiếu hợp lệ. Nếu phiếu Trưởng làng có trọng số hai, bảng ghi thêm số người thực tế đã bầu cho ứng viên.
 
 Ai mở bàn đầu tiên bằng /choi hoặc nút Chơi ván nữa sẽ làm chủ phòng của ván đó. Khi đã có bàn, dùng /lang để tìm bàn. Chủ phòng bấm Quản lý bàn để chỉnh bộ vai, nhịp chơi, kiểu bỏ phiếu và cách lật vai trước khi bắt đầu. Các lựa chọn chỉ áp dụng cho ván đó. Chủ phòng muốn nhận vai cũng cần bấm Tham gia như mọi người.
 Chạy một tiến trình bot liên tục. Người chơi chỉ mở Telegram. Bot chủ động kết nối Telegram bằng long polling, không cần tên miền, webhook hoặc cổng vào công khai.
@@ -10,7 +12,7 @@ Chạy một tiến trình bot liên tục. Người chơi chỉ mở Telegram. 
 2. Trên railway.com chọn New Project → Deploy from GitHub Repo, cấp quyền đọc repo vừa tạo. Railway tự nhận Dockerfile.
 3. Trong service → Variables, thêm MASOI_TOKEN với token do @BotFather cấp qua /newbot. Tạo volume và gắn vào service tại /data. Giữ 1 replica và tắt Serverless/App Sleeping nếu đang bật. Chọn gói đủ tài nguyên cho dịch vụ chạy liên tục; xem chi phí trên tài khoản trước khi bật.
 4. Áp dụng thay đổi và Deploy. Trong Deploy Logs chờ dòng “Bot đang chạy: @...”. Nếu lần đầu deploy trước khi nhập token thất bại, thêm biến rồi redeploy.
-5. Thêm bot vào nhóm, cấp quyền admin Xóa tin nhắn rồi bất kỳ thành viên nào cũng có thể gõ /choi. Mỗi người bấm Tham gia rồi Start trong tin riêng. Tối thiểu 5 người; người mở ván dùng /quantri trong tin riêng rồi bấm Bắt đầu ván.
+5. Thêm bot vào nhóm, cấp quyền admin Xóa tin nhắn rồi bất kỳ thành viên nào cũng có thể gõ /choi. Mỗi người bấm Tham gia rồi Start trong tin riêng. Tối thiểu 5 người; chủ phòng bấm ▶️ Bắt đầu ngay trên bảng sảnh của nhóm để chia vai sớm.
 
 ## Nếu đã có VPS Linux và Docker Compose
 Giải nén gói lên VPS. Trong cùng thư mục Dockerfile tạo file .env riêng với một dòng MASOI_TOKEN=token_cua_ban rồi đặt quyền chmod 600 .env. Chạy:

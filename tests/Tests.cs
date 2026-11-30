@@ -199,6 +199,30 @@ class Tests
         fake.DenyDelivery=0;
         Check(!missing.Players[^1].IsDead && missing.Players[^1].NonVote==1,"undelivered ballot incurs no AFK penalty");
 
+        foreach(bool secret in new[]{false,true})
+        {
+            long first=secret?210:200;
+            var members=Enumerable.Range(0,5).Select(i=>Player(first+i,i==4?IRole.Wolf:i==2&&secret?IRole.Mayor:IRole.Villager)).ToArray();
+            var table=Room(-first,members);
+            table.SecretLynch=secret;
+            members[2].HasUsedAbility=secret;
+            table.DbGroup.LynchTime=4;
+            var voting=Task.Run(()=>Call(table,"LynchCycle"));
+            await Wait(()=>members.All(p=>p.CurrentQuestion?.QType==QuestionType.Lynch));
+            foreach(var voter in members)
+            {
+                var menu=voter.CurrentQuestion;
+                long targetId=voter==members[0]||voter==members[4]?first+1:first;
+                await Click(voter.Id,voter.Id,menu.ValidAnswers.Single(x=>x.EndsWith("|"+targetId)),menu.MessageId);
+            }
+            await voting;table.FlushPublic();
+            var tally=fake.Calls.Where(c=>c.Method=="sendMessage"&&(long?)c.Body["chat_id"]==table.ChatId)
+                .Select(c=>(string)c.Body["text"]).Single(t=>t.Contains("Kết quả bỏ phiếu"));
+            var lines=tally.Split('\n');
+            Check(lines.Length==3 && lines[1].Contains("Lan"+first+"</a> · "+(secret?"4 phiếu (3 người bầu)":"3 phiếu")) &&
+                lines[2].Contains("Lan"+(first+1)+"</a> · 2 phiếu"),"ranked tally from five actual ballots, secret="+secret);
+        }
+
         var bitten=Player(41,IRole.Villager);bitten.Bitten=true;var alpha=Player(42,IRole.AlphaWolf);alpha.IsDead=true;
         var pending=Room(-105,bitten,alpha,Player(43,IRole.Villager),Player(44,IRole.Villager));
         Check(!(bool)Call(pending,"CheckForGameEnd") && pending.IsRunning,"pending alpha bite defers verdict");
@@ -260,9 +284,25 @@ class Tests
         await Command(67,67,"/start join"+Program.ClientId+room.Guid);
         await Click(67,67,"leave|"+room.Guid,1);Check(room.Snapshot().Length==0,"join and leave lobby in PM");
         await Click(guest,guest,"take|"+room.Guid,1);Check(room.Ui.HostId==host,"ordinary member cannot take over");
-        foreach(long id in new long[]{61,62,63,64,65})await Command(id,id,"/start join"+Program.ClientId+room.Guid);
+        foreach(long id in new long[]{61,62,63,64})await Command(id,id,"/start join"+Program.ClientId+room.Guid);
+        string start="begin|"+room.Guid;
+        bool Visible() => fake.Calls.Last(c=>(long?)c.Body["chat_id"]==chat &&
+            c.Body["reply_markup"]?["inline_keyboard"]!=null).Body["reply_markup"].ToString().Contains(start);
+        Check(!Visible(),"quick start hidden with four players");
+        await Click(chat,host,start,room.Ui.BoardMessageId);
+        Check(!room.KillTimer,"cannot start below minimum");
+        await Command(65,65,"/start join"+Program.ClientId+room.Guid);
+        Check(Visible(),"fifth join shows quick start on group board");
+        await Click(65,65,"leave|"+room.Guid,1);
+        Check(!Visible(),"quick start disappears when fifth player leaves");
+        await Command(65,65,"/start join"+Program.ClientId+room.Guid);
+        await Click(chat,guest,start,room.Ui.BoardMessageId);
+        await Click(chat,host,start,room.Ui.BoardMessageId+1);
+        Check(!room.KillTimer,"guest and outdated board cannot start");
         room.DbGroup.NightTime=1;room.DbGroup.DayTime=1;room.DbGroup.LynchTime=3;
-        await Click(host,host,"host|"+room.Guid+"|begin",room.Ui.ManagerMessageId);
+        await Click(chat,host,start,room.Ui.BoardMessageId);
+        await Click(chat,host,start,room.Ui.BoardMessageId);
+        Check(room.KillTimer,"host locks lobby immediately from group");
         await Wait(()=>room.IsRunning && !room.IsInitializing && room.GameDay==1);
         var wolf=room.Snapshot().Single(p=>p.PlayerRole==IRole.Wolf);
         var victim=room.Snapshot().First(p=>p.PlayerRole==IRole.Villager);

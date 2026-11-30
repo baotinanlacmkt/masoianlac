@@ -96,22 +96,22 @@ namespace Werewolf_Node
                     if (replay) rows.Add(new[] {
                         InlineKeyboardButton.WithCallbackData("Chơi ván nữa", "again|" + game.Guid) });
                 }
-                else if (game.IsJoining)
+                else if (game.IsJoining && !game.KillTimer)
                 {
                     var missing = Math.Max(0, Settings.MinPlayers - players.Length);
                     text = "🏮 Làng đang chờ người\n"
                         + $"Đã có {players.Length} người · "
-                        + (missing > 0 ? $"Cần thêm {missing} người." : "Đã đủ người để bắt đầu.")
+                        + (missing > 0 ? $"Cần thêm {missing} người." : "Chủ phòng có thể bấm Bắt đầu ngay.")
                         + $"\nSảnh tự chốt sau khoảng {seconds} giây."
                         + $"\nBộ vai · {game.DeckName}"
                         + "\nChủ phòng · " + HostName
-                        + "\n" + string.Join(", ", players.Select(p => Name(p.Name)))
-                        + "\n\nChủ phòng mở @" + Program.Me.Username + " và gõ /quantri để quản lý.";
-                    if (!game.KillTimer)
-                        rows.Add(new[] { Open("Tham gia ván mới", "join" + Program.ClientId + game.Guid) });
+                        + "\n" + string.Join(", ", players.Select(p => Name(p.Name)));
+                    if (missing == 0)
+                        rows.Add(new[] { InlineKeyboardButton.WithCallbackData("▶️ Bắt đầu ngay", "begin|" + game.Guid) });
+                    rows.Add(new[] { Open("Tham gia ván mới", "join" + Program.ClientId + game.Guid) });
                     rows.Add(new[] { Open("Cách chơi", "help" + game.Guid), Open("Quản lý bàn", "manage" + game.Guid) });
                 }
-                else if (game.IsInitializing)
+                else if (game.IsInitializing || game.IsJoining && game.KillTimer)
                 {
                     text = "🏮 Đang chia vai. Cả làng kiểm tra tin riêng nhé!";
                 }

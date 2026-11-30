@@ -70,7 +70,7 @@ namespace Werewolf_Node.Models
         /// <summary>
         /// Who lynched who? (For secret lynching)
         /// </summary>
-        public Dictionary<IPlayer, int> VotedBy = new Dictionary<IPlayer, int>();
+        public int BallotsReceived;
 
         /// <summary>
         /// For the gunner only

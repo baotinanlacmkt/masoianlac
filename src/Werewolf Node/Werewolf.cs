@@ -29,11 +29,11 @@ namespace Werewolf_Node
         public List<IPlayer> Players = new List<IPlayer>();
         public bool IsRunning,
             IsJoining = true,
-            KillTimer,
             IsInitializing,
             MessageQueueing = true,
             WolfCubKilled,
             NoOneCastLynch;
+        public volatile bool KillTimer;
         public GameMode GameMode;
         internal bool AdvancedRoles { get; set; }
         internal bool UsesBasicRoles(int count) => GameMode != GameMode.Chaos && !AdvancedRoles && count is >= 5 and <= 7;
@@ -68,7 +68,6 @@ namespace Werewolf_Node
         private Task publicQueue = Task.CompletedTask;
         public bool RandomMode = false;
         public bool ShowRolesOnDeath, SecretLynch, ShowIDs, AllowNSFW, ThiefFull, AllowArsonist, BurningOverkill;
-        public bool SecretLynchShowVoters, SecretLynchShowVotes;
         public bool ShufflePlayerList;
         public string ShowRolesEnd;
         private DateTime lastGrave = DateTime.MinValue, secondLastGrave = DateTime.MinValue;
@@ -197,8 +196,6 @@ namespace Werewolf_Node
                         ThiefFull = Program.R.Next(100) < 50;
                         SecretLynch = Program.R.Next(100) < 50;
                         ShowRolesOnDeath = Program.R.Next(100) < 50;
-                        SecretLynchShowVotes = Program.R.Next(100) < 50;
-                        SecretLynchShowVoters = Program.R.Next(100) < 50;
                         AllowArsonist = Program.R.Next(100) < 50;
                         BurningOverkill = Program.R.Next(100) < 1;
                         var r = Program.R.Next(100);
@@ -218,8 +215,6 @@ namespace Werewolf_Node
                         ThiefFull = DbGroup.HasFlag(GroupConfig.ThiefFull);
                         SecretLynch = DbGroup.HasFlag(GroupConfig.EnableSecretLynch);
                         ShowRolesOnDeath = DbGroup.HasFlag(GroupConfig.ShowRolesDeath);
-                        SecretLynchShowVotes = DbGroup.HasFlag(GroupConfig.SecretLynchShowVotes);
-                        SecretLynchShowVoters = DbGroup.HasFlag(GroupConfig.SecretLynchShowVoters);
                         AllowArsonist = DbGroup.HasFlag(GroupConfig.AllowArsonist);
                         BurningOverkill = DbGroup.HasFlag(GroupConfig.BurningOverkill);
                     }
@@ -409,10 +404,7 @@ namespace Werewolf_Node
                         return;
 
                     if (KillTimer) //forcestart
-                    {
-                        KillTimer = false;
                         break;
-                    }
 
 
 
@@ -2131,9 +2123,16 @@ namespace Werewolf_Node
             Thread.Sleep(1000);
             Ui?.Tick();
         }
-        public void ForceStart()
+        internal string RequestStart(long user)
         {
-            KillTimer = true;
+            lock (InputGate)
+            {
+                if (user != Ui.HostId) return "Chỉ chủ phòng mới có thể bắt đầu ván.";
+                if (!IsJoining || KillTimer) return "Sảnh đã chốt.";
+                if (Players.Count < Settings.MinPlayers) return $"Cần ít nhất {Settings.MinPlayers} người để bắt đầu.";
+                KillTimer = true;
+                return "Đã chốt sảnh. Chuẩn bị nhận vai!";
+            }
         }
         public void ExtendTime(long id, bool admin, int seconds)
         {
@@ -2168,7 +2167,7 @@ namespace Werewolf_Node
                 foreach (var p in Players)
                 {
                     p.CurrentQuestion = null;
-                    p.VotedBy.Clear();
+                    p.BallotsReceived = 0;
                     p.Votes = 0;
                 }
 
@@ -2253,15 +2252,12 @@ namespace Werewolf_Node
                             target.HasBeenVoted = true;
                             target.Votes++;
 
-                            if (SecretLynch && SecretLynchShowVotes && SecretLynchShowVoters && !target.VotedBy.ContainsKey(p))
-                                target.VotedBy.Add(p, 1);
+                            target.BallotsReceived++;
 
                             if (p.PlayerRole == IRole.Mayor && p.HasUsedAbility) //Mayor counts twice
                             {
                                 p.MayorLynchAfterRevealCount++;
                                 target.Votes++;
-                                if (SecretLynch && SecretLynchShowVotes && SecretLynchShowVoters)
-                                    target.VotedBy[p]++;
                             }
                         }
                         p.NonVote = 0;
@@ -2300,6 +2296,15 @@ namespace Werewolf_Node
                 try
                 {
                     var candidates = Players.Where(x => !x.IsDead).ToList();
+                    var tally = new List<string> { $"🗳 <b>Kết quả bỏ phiếu · Ngày {GameDay}</b>" +
+                        (doubleLynch ? $" · Lượt {lynchAttempt}" : "") };
+                    foreach (var candidate in candidates.Where(x => x.Votes > 0).OrderByDescending(x => x.Votes))
+                    {
+                        var people = candidate.BallotsReceived == candidate.Votes ? "" : $" ({candidate.BallotsReceived} người bầu)";
+                        tally.Add($"{candidate.GetName()} · {candidate.Votes} phiếu{people}");
+                    }
+                    if (tally.Count == 1) tally.Add("Không có phiếu hợp lệ.");
+                    SendWithQueue(string.Join("\n", tally));
                     if (candidates.Count == 0) { CheckForGameEnd(); return; }
                     var maxVotes = candidates.Max(x => x.Votes);
                     var choices = candidates.Where(x => x.Votes == maxVotes).ToList();
@@ -2323,35 +2328,6 @@ namespace Werewolf_Node
                     else
                     {
                         lynched = Players.First(x => x.Id == choices.First().Id);
-                    }
-
-                    //Log.WriteLine("lynched Votes = " + lynched.Votes);
-
-                    // if secret lynch is on and show votes
-                    if (SecretLynch && SecretLynchShowVotes)
-                    {
-                        string sendMsg = "";
-                        // secret lynch vote results..
-                        var playerGotVoted = candidates.Where(x => x.Votes > 0).OrderByDescending(x => x.Votes);
-                        foreach (IPlayer p in playerGotVoted)
-                        {
-                            if (SecretLynchShowVoters == true)
-                            {
-                                List<string> voterList = new List<string>();
-                                string voterNames = "";
-                                foreach (KeyValuePair<IPlayer, int> pp in p.VotedBy)
-                                {
-                                    voterList.Add(pp.Value > 1 ? $"{pp.Key.GetName()} ({pp.Value})" : pp.Key.GetName());
-                                }
-                                voterNames = voterList.Aggregate((x, y) => x + ", " + y);
-                                sendMsg += GetLocaleString("SecretLynchResultEach", p.Votes, p.GetName(), voterNames) + "\n";
-                            }
-                            else
-                            {
-                                sendMsg += GetLocaleString("SecretLynchResultNumber", p.Votes, p.GetName()) + "\n";
-                            }
-                        }
-                        SendWithQueue(GetLocaleString("SecretLynchResultFull", sendMsg));
                     }
 
                     if (lynched.Votes > 0)

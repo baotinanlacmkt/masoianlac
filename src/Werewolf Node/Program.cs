@@ -285,7 +285,7 @@ namespace Werewolf_Node
                 Sáng nay, người giữ mõ không ra đình. Bát chè trên bàn còn nguyên, cửa sau hé mở. Ngoài sân, một vệt chân dừng ngay chỗ đất chuyển sang nền gạch. Đến trưa, ai trong làng cũng kể rằng mình đã nghe tiếng động. Lạ một điều, chẳng có hai người nào nhớ cùng một giờ.
 
                 <b>Trước hồi mõ đầu tiên</b>
-                Ai cũng có thể gõ /choi trong nhóm. Người mở bàn đầu tiên là chủ phòng. Người chơi bấm <b>Tham gia</b> rồi mở tin riêng với Quản trò. Nếu Telegram hỏi, bấm <b>Start</b>. Từ 5 người, chủ phòng có thể dùng /quantri để bắt đầu. Lá bài riêng cho bạn biết phe, kỹ năng và điều kiện thắng. Giữ kín lá bài; những gì bạn kể với làng là lựa chọn của bạn.
+                Ai cũng có thể gõ /choi trong nhóm. Người mở bàn đầu tiên là chủ phòng. Người chơi bấm <b>Tham gia</b> rồi mở tin riêng với Quản trò. Nếu Telegram hỏi, bấm <b>Start</b>. Khi đủ 5 người, chủ phòng bấm <b>▶️ Bắt đầu ngay</b> trên bảng sảnh của nhóm để chia vai. Lá bài riêng cho bạn biết phe, kỹ năng và điều kiện thắng. Giữ kín lá bài; những gì bạn kể với làng là lựa chọn của bạn.
 
                 🌙 <b>Khi các nhà tắt đèn</b>
                 Quản trò gọi người có việc trong đêm qua tin riêng. Tiên tri có thể soi một người, Người hộ mệnh chọn một người để bảo vệ. Nhận được lựa chọn thì bấm trước khi hết giờ; gõ /luot nếu cần mở lại. Dân làng thường chỉ cần chờ sáng.
@@ -694,6 +694,12 @@ namespace Werewolf_Node
                 await BookCard(id, index);
                 return;
             }
+            if(a.Length==2 && a[0]=="begin"){
+                string reply = games.TryGetValue(id,out var lobby) && lobby.Guid==a[1] && lobby.Ui.BoardMessageId==q.Message.MessageId
+                    ? lobby.RequestStart(uid) : "Bảng sảnh này đã hết hiệu lực.";
+                await Bot.AnswerCallbackQueryAsync(q.Id,reply);
+                return;
+            }
             if(a.Length==3 && a[0]=="host"){
                 var room=games.Values.FirstOrDefault(g=>g.Guid==a[1]);
                 if(id!=uid || room?.Ui.HostId!=uid || q.Message.MessageId!=room.Ui.ManagerMessageId){
@@ -701,10 +707,8 @@ namespace Werewolf_Node
                 }
                 var action=a[2];
                 if(action=="begin"){
-                    if(!room.IsJoining || room.KillTimer || room.Players.Count<Settings.MinPlayers){
-                        await Bot.AnswerCallbackQueryAsync(q.Id,"Chưa thể bắt đầu. Kiểm tra số người trong sảnh.");return;
-                    }
-                    room.ForceStart();
+                    await Bot.AnswerCallbackQueryAsync(q.Id,room.RequestStart(uid));
+                    return;
                 }
                 else if(action=="config" && room.IsJoining && !room.KillTimer) room.Ui.ManagerView="config";
                 else if(action=="roles" && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config")
