@@ -711,25 +711,11 @@ namespace Werewolf_Node
                     return;
                 }
                 else if(action=="config" && room.IsJoining && !room.KillTimer) room.Ui.ManagerView="config";
-                else if(action=="roles" && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config")
-                {
-                    if (room.GameMode == GameMode.Chaos) { room.GameMode = GameMode.Normal; room.AdvancedRoles = false; }
-                    else if (room.AdvancedRoles) room.GameMode = GameMode.Chaos;
-                    else room.AdvancedRoles = true;
-                }
-                else if(action=="pace" && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config"){
-                    var relaxed = room.NightSeconds == 45 && room.DaySeconds == 90 && room.VoteSeconds == 40;
-                    room.DbGroup.NightTime = relaxed ? 30 : 45;
-                    room.DbGroup.DayTime = relaxed ? 60 : 90;
-                    room.DbGroup.LynchTime = relaxed ? 30 : 40;
-                }
-                else if((action=="death" || action=="ballot") && room.IsJoining && !room.KillTimer && room.Ui.ManagerView=="config"){
-                    var flag = action == "death" ? GroupConfig.ShowRolesDeath : GroupConfig.EnableSecretLynch;
-                    var enabled = action == "death" ? !room.ShowRolesOnDeath : !room.SecretLynch;
-                    if (enabled) room.DbGroup.AddFlag(flag);
-                    else room.DbGroup.RemoveFlag(flag);
-                    if (action == "death") room.ShowRolesOnDeath = enabled;
-                    else room.SecretLynch = enabled;
+                else if(action is "roles" or "pace" or "death" or "ballot"){
+                    var notice = room.SaveLobbySetting(uid, action);
+                    await Bot.AnswerCallbackQueryAsync(q.Id, notice);
+                    await room.Ui.RefreshAsync(openManager:true);
+                    return;
                 }
                 else if(action=="pause" && room.IsRunning && !room.Paused){
                     room.Paused=true; await Say(room.ChatId,"⏸ Chủ phòng đã tạm dừng ván.");

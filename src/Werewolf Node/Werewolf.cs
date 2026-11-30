@@ -35,6 +35,7 @@ namespace Werewolf_Node
             NoOneCastLynch;
         public volatile bool KillTimer;
         public GameMode GameMode;
+        private const string AdvancedDeck = "Advanced";
         internal bool AdvancedRoles { get; set; }
         internal bool UsesBasicRoles(int count) => GameMode != GameMode.Chaos && !AdvancedRoles && count is >= 5 and <= 7;
         public string Guid;
@@ -211,6 +212,7 @@ namespace Werewolf_Node
                     {
                         //decide if chaos or not
                         GameMode = DbGroup.Mode == "Player" ? gameMode : modes.FirstOrDefault(x => x.ToString() == DbGroup.Mode);
+                        AdvancedRoles = DbGroup.Mode == AdvancedDeck;
                         ShowRolesEnd = DbGroup.ShowRolesEnd;
                         ThiefFull = DbGroup.HasFlag(GroupConfig.ThiefFull);
                         SecretLynch = DbGroup.HasFlag(GroupConfig.EnableSecretLynch);
@@ -2123,6 +2125,65 @@ namespace Werewolf_Node
             Thread.Sleep(1000);
             Ui?.Tick();
         }
+        internal string SaveLobbySetting(long user, string action)
+        {
+            lock (InputGate)
+            {
+                if (!IsJoining || KillTimer || Ui.HostId != user || Ui.ManagerView != "config")
+                    return "Bảng cài đặt đã đóng hoặc quyền chủ phòng đã thay đổi.";
+
+                var mode = GameMode;
+                bool advanced = AdvancedRoles, secret = SecretLynch, reveal = ShowRolesOnDeath;
+                int night = NightSeconds, day = DaySeconds, vote = VoteSeconds;
+                switch (action)
+                {
+                    case "roles":
+                        if (mode == GameMode.Chaos) { mode = GameMode.Normal; advanced = false; }
+                        else if (advanced) mode = GameMode.Chaos;
+                        else advanced = true;
+                        break;
+                    case "pace":
+                        (night, day, vote) = (night, day, vote) == (45, 90, 40)
+                            ? (30, 60, 30) : (45, 90, 40);
+                        break;
+                    case "death": reveal = !reveal; break;
+                    case "ballot": secret = !secret; break;
+                    default: return "Tùy chọn không hợp lệ.";
+                }
+
+                try
+                {
+                    using var db = new WWContext();
+                    var group = db.Groups.Single(g => g.GroupId == ChatId);
+                    group.Mode = mode == GameMode.Chaos ? mode.ToString() : advanced ? AdvancedDeck : GameMode.Normal.ToString();
+                    group.NightTime = night;
+                    group.DayTime = day;
+                    group.LynchTime = vote;
+                    group.RemoveFlag(GroupConfig.RandomMode);
+                    if (secret) group.AddFlag(GroupConfig.EnableSecretLynch); else group.RemoveFlag(GroupConfig.EnableSecretLynch);
+                    if (reveal) group.AddFlag(GroupConfig.ShowRolesDeath); else group.RemoveFlag(GroupConfig.ShowRolesDeath);
+                    db.SaveChanges();
+
+                    DbGroup.Mode = group.Mode;
+                    DbGroup.Flags = group.Flags;
+                    DbGroup.NightTime = night;
+                    DbGroup.DayTime = day;
+                    DbGroup.LynchTime = vote;
+                    GameMode = mode;
+                    AdvancedRoles = advanced;
+                    SecretLynch = secret;
+                    ShowRolesOnDeath = reveal;
+                    RandomMode = false;
+                    return "Đã lưu cho ván này và các ván sau của nhóm.";
+                }
+                catch (Exception error)
+                {
+                    Console.WriteLine("Lỗi lưu cài đặt bàn: " + error.GetType().Name);
+                    return "Chưa lưu được cài đặt. Hãy bấm lại để thử.";
+                }
+            }
+        }
+
         internal string RequestStart(long user)
         {
             lock (InputGate)

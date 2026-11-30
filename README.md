@@ -1,10 +1,10 @@
-# Ma Sói trên Telegram · V19
+# Ma Sói trên Telegram · V20
 
-Đang dùng V17? Chờ hết ván, giải nén gói cập nhật V17 lên V19 rồi tải các tệp lên đúng vị trí trong repo GitHub hiện tại. Commit và chờ Railway triển khai thành công. Giữ volume và token hiện có.
+Đang dùng V17? Chờ hết ván, giải nén gói cập nhật V17 lên V20 rồi tải các tệp lên đúng vị trí trong repo GitHub hiện tại. Commit và chờ Railway triển khai thành công. Giữ volume và token hiện có.
 
 Sau mỗi lượt bỏ phiếu, nhóm nhận bảng kiểm phiếu trước phán quyết. Bảng xếp theo số phiếu hợp lệ. Nếu phiếu Trưởng làng có trọng số hai, bảng ghi thêm số người thực tế đã bầu cho ứng viên.
 
-Ai mở bàn đầu tiên bằng /choi hoặc nút Chơi ván nữa sẽ làm chủ phòng của ván đó. Khi đã có bàn, dùng /lang để tìm bàn. Chủ phòng bấm Quản lý bàn để chỉnh bộ vai, nhịp chơi, kiểu bỏ phiếu và cách lật vai trước khi bắt đầu. Các lựa chọn chỉ áp dụng cho ván đó. Chủ phòng muốn nhận vai cũng cần bấm Tham gia như mọi người.
+Ai mở bàn đầu tiên bằng /choi hoặc nút Chơi ván nữa sẽ làm chủ phòng của ván đó. Khi đã có bàn, dùng /lang để tìm bàn. Chủ phòng bấm Quản lý bàn để chỉnh bộ vai, nhịp chơi, kiểu bỏ phiếu và cách lật vai trước khi bắt đầu. Bot tự lưu bốn lựa chọn cho nhóm trong lang.db mỗi khi chủ phòng chỉnh. Ván sau dùng cấu hình gần nhất dù đổi chủ phòng hoặc bot khởi động lại. Chủ phòng muốn nhận vai cũng cần bấm Tham gia như mọi người.
 Chạy một tiến trình bot liên tục. Người chơi chỉ mở Telegram. Bot chủ động kết nối Telegram bằng long polling, không cần tên miền, webhook hoặc cổng vào công khai.
 
 ## Railway (qua trình duyệt)

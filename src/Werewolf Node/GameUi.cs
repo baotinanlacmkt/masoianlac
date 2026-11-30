@@ -175,14 +175,14 @@ namespace Werewolf_Node
             }
             else if (ManagerView == "config" && game.IsJoining)
             {
-                text += Program.Rules(game);
+                text += Program.Rules(game) + "\nMỗi thay đổi được tự lưu cho các ván sau của nhóm.";
                 var pace = (game.NightSeconds, game.DaySeconds, game.VoteSeconds) switch
                 {
                     (30, 60, 30) => "Nhanh",
                     (45, 90, 40) => "Thong thả",
                     _ => "Tùy chỉnh"
                 };
-                rows.Add(new[] { Control("Bộ vai · " + game.DeckName, "roles") });
+                rows.Add(new[] { Control("Bộ vai · " + (game.GameMode == Shared.GameMode.Chaos ? "Hỗn loạn" : game.AdvancedRoles ? "Nâng cao" : "Theo số người"), "roles") });
                 rows.Add(new[] { Control("Đổi nhịp · " + pace, "pace") });
                 rows.Add(new[] { Control("Lật vai khi bị loại · " + (game.ShowRolesOnDeath ? "Bật" : "Tắt"), "death") });
                 rows.Add(new[] { Control("Bỏ phiếu · " + (game.SecretLynch ? "Kín" : "Công khai"), "ballot") });

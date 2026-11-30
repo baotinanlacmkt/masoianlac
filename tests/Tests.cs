@@ -144,13 +144,45 @@ class Tests
             }
         Check(n==21700,"21700 deals, 5-35 seats, regular and chaos, verify pack / information / defense / pairs / attack limits");
     }
-    static async Task Main()
+    static async Task Main(string[] args)
     {
+        if (args.Length == 2)
+        {
+            Environment.SetEnvironmentVariable("MASOI_DATA_DIR",args[1]);
+            Setup();
+            const long chat=-901, host=801;
+            await Command(chat,host,"/choi");
+            var room=Games[chat];
+            if(args[0]=="save"){
+                await Click(host,host,"host|"+room.Guid+"|config",room.Ui.ManagerMessageId);
+                foreach(var action in new[]{"roles","pace","death","ballot","roles"})
+                    await Click(host,host,"host|"+room.Guid+"|"+action,room.Ui.ManagerMessageId);
+                Check(room.GameMode==Shared.GameMode.Chaos,"all settings saved");
+            } else {
+                Check(room.GameMode==Shared.GameMode.Chaos && room.NightSeconds==45 && room.DaySeconds==90 &&
+                    room.VoteSeconds==40 && !room.SecretLynch && room.ShowRolesOnDeath,"all four settings restored after process restart");
+                await Command(chat-1,host,"/choi");
+                var other=Games[chat-1];
+                Check(other.GameMode==Shared.GameMode.Normal && !other.AdvancedRoles && other.NightSeconds==30 &&
+                    other.SecretLynch && !other.ShowRolesOnDeath,"another group keeps its own defaults");
+                other.Kill();
+                await Click(host,host,"host|"+room.Guid+"|config",room.Ui.ManagerMessageId);
+                for(int i=0;i<2;i++) await Click(host,host,"host|"+room.Guid+"|roles",room.Ui.ManagerMessageId);
+                room.Kill();
+                await Wait(()=>!Games.ContainsKey(chat));
+                await Command(chat,host+1,"/choi");
+                room=Games[chat];
+                Check(room.AdvancedRoles && room.GameMode==Shared.GameMode.Normal,"new host inherits latest advanced deck after cancelled lobby");
+            }
+            room.Kill();
+            await Wait(()=>!Games.ContainsKey(chat));
+            return;
+        }
         Environment.SetEnvironmentVariable("MASOI_DATA_DIR",folder);
         try { await Run(); }
         finally { if(Directory.Exists(folder))Directory.Delete(folder,true); }
     }
-    static async Task Run()
+    static void Setup()
     {
         WWContext.Initialize();
         Program.Bot=new TelegramBotClient("123456:abcdefghijklmnopqrstuvwxyzABCDE",new HttpClient(fake));
@@ -158,6 +190,10 @@ class Tests
         foreach(var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory,"Languages"),"*.xml"))
             Program.Languages[Path.GetFileNameWithoutExtension(path)]=new LangFile(path);
         Program.English=Program.Languages["English"].Doc;
+    }
+    static async Task Run()
+    {
+        Setup();
         fake.CanDelete=false;
         Check(await ChatModeration.Readiness(-100,ChatType.Group)==null && await ChatModeration.Readiness(-100,ChatType.Supergroup)!=null,
             "basic-group admin and supergroup delete permission");
@@ -280,7 +316,7 @@ class Tests
         var originalPace=room.NightSeconds;
         await Click(host,host,"host|"+room.Guid+"|pace",room.Ui.ManagerMessageId);
         using(var saved=new WWContext()) Check(room.NightSeconds!=originalPace &&
-            saved.Groups.Single(x=>x.GroupId==chat).NightTime==originalPace,"ordinary host configures only this game");
+            saved.Groups.Single(x=>x.GroupId==chat).NightTime==room.NightSeconds,"host settings committed immediately");
         await Command(67,67,"/start join"+Program.ClientId+room.Guid);
         await Click(67,67,"leave|"+room.Guid,1);Check(room.Snapshot().Length==0,"join and leave lobby in PM");
         await Click(guest,guest,"take|"+room.Guid,1);Check(room.Ui.HostId==host,"ordinary member cannot take over");
@@ -325,7 +361,7 @@ class Tests
         var next=Games[chat];
         await Click(chat,host,"again|"+room.Guid,room.Ui.ReplayMessageId);
         Check(next==Games[chat]&&next.Ui.HostId==guest&&next.IsJoining&&next.Snapshot().Length==0 &&
-            next.NightSeconds==originalPace,"ordinary member reopens a fresh lobby and duplicate replay preserves it");
+            next.NightSeconds==45,"ordinary member reopens a fresh lobby and duplicate replay preserves it");
         await Click(91,91,"take|"+next.Guid,1);Check(next.Ui.HostId==91,"verified group admin can recover management");
         Games[chat].Kill();
         await Wait(()=>!Games.ContainsKey(chat));
