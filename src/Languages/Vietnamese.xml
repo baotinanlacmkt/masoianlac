@@ -251,7 +251,7 @@ Mở /sovai để xem tương tác và những điều cần nhớ.</value></str
 Khi không còn Tiên tri 🔮 thật còn sống và điều kiện chuyển vai được kiểm tra, bạn trở thành Tiên tri 🔮. Quản trò báo riêng và mở kỹ năng soi theo lượt tiếp theo. Bạn thắng cùng phe Dân.
 
 Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
-  <string key="RoleInfoCultist"><value>Hai đêm đầu bạn nhận thẻ Dân làng 🏡 và thuộc Người Tốt. Nếu còn sống đầu đêm thứ ba, bạn thức tỉnh thành Cương Thi 🧟 và chuyển sang Người Xấu.</value></string>
+  <string key="RoleInfoCultist"><value>Đêm đầu bạn nhận thẻ Dân làng 🏡 và thuộc Người Tốt. Khi chia vai, Quản trò bí mật chọn đêm 2 hoặc đêm 3 với cơ hội ngang nhau. Nếu còn sống vào đầu đêm đã chọn, bạn thức tỉnh thành Cương Thi 🧟 và chuyển sang Người Xấu.</value></string>
   <string key="RoleInfoCultistHunter"><value>Bạn tự động có 30% cơ hội hy sinh thay một người khác sắp bị đàn Sói cắn chết. Bạn không chọn mục tiêu.</value></string>
   <string key="LynchTime">
     <value>🗳 Đến giờ bỏ phiếu. Cả làng có {0} giây.</value></string>
@@ -2375,10 +2375,10 @@ Trong lúc còn Tiên tri 🔮 sống, bạn thu thập lời khai và bầu cù
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
 Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookCultist"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
-Hai đêm đầu bạn nhận thẻ Dân làng 🏡 và thuộc Người Tốt. Nếu còn sống đầu đêm thứ ba, bạn thức tỉnh thành Cương Thi 🧟 và chuyển sang Người Xấu.
+Đêm đầu bạn nhận thẻ Dân làng 🏡 và thuộc Người Tốt. Khi chia vai, Quản trò bí mật chọn đêm 2 hoặc đêm 3 với cơ hội ngang nhau. Nếu còn sống vào đầu đêm đã chọn, bạn thức tỉnh thành Cương Thi 🧟 và chuyển sang Người Xấu.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
-Khi thức tỉnh, chọn một Người Tốt trong tin riêng. Cả đàn chỉ cắn một lần mỗi đêm, chọn mục tiêu có nhiều phiếu nhất; hòa thì bốc thăm. Người hộ mệnh 🛡️ chặn được cả vết cắn. Nếu trúng, 75% nạn nhân chết, 25% hóa Cương Thi 🧟 và bắt đầu chọn con mồi từ đêm sau. Vai này có thể xuất hiện ở phòng Nâng cao từ 10 người.
+Khi thức tỉnh, chọn một Người Tốt trong tin riêng. Cả đàn chỉ cắn một lần mỗi đêm, chọn mục tiêu có nhiều phiếu nhất; hòa thì bốc thăm. Người hộ mệnh 🛡️ chặn được cả vết cắn. Nếu trúng, 75% nạn nhân chết, 25% hóa Cương Thi 🧟 và bắt đầu chọn con mồi từ đêm sau. Vai này có thể xuất hiện ở phòng từ 6 người.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
 Bạn được tính thắng khi phe hiện tại thắng. Trước khi thức tỉnh, bạn thuộc Người Tốt. Sau khi hóa Cương Thi 🧟, bạn thuộc Người Xấu. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookCultistHunter"><value>&lt;b&gt;Người Tốt&lt;/b&gt;

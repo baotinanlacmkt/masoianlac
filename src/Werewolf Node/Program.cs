@@ -328,7 +328,7 @@ namespace Werewolf_Node
 
                 🌙 <b>Khi các nhà tắt đèn</b>
                 Quản trò gọi người có việc trong đêm qua tin riêng. Tiên tri có thể soi một người, Người hộ mệnh chọn một người để bảo vệ. Nhận được lựa chọn thì bấm trước khi hết giờ; gõ /luot nếu cần mở lại. Dân làng thường chỉ cần chờ sáng.
-                Đàn Sói chọn con mồi. Sát nhân đơn độc và Kẻ phóng hỏa có hành động đêm riêng. Ở phòng Nâng cao từ 10 người, một Dân làng có thể thức tỉnh thành Cương Thi đầu đêm thứ ba. Cả đàn có một vết cắn mỗi đêm. Người hùng cảm tử tự có 30% cơ hội chết thay người khác sắp bị Sói cắn chết. Khi đổi vai, hãy mở /vai để xem phe hiện tại.
+                Đàn Sói chọn con mồi. Sát nhân đơn độc và Kẻ phóng hỏa có hành động đêm riêng. Ở phòng từ 6 người, một Dân làng có thể thức tỉnh thành Cương Thi đầu đêm 2 hoặc đêm 3 (mỗi mốc 50%). Cả đàn có một vết cắn mỗi đêm. Người hùng cảm tử tự có 30% cơ hội chết thay người khác sắp bị Sói cắn chết. Khi đổi vai, hãy mở /vai để xem phe hiện tại.
 
                 ☀️ <b>Khi cả làng ra đình</b>
                 Đọc bản tin sáng trong nhóm. Có người vắng mặt, cũng có thể cả làng đều về đủ. Đừng vội theo người nói to nhất. Hãy hỏi một câu có thể kiểm chứng: “Hôm qua bạn nghi người thợ rèn. Sáng nay có chuyện gì khiến bạn đổi ý?” Một người có thể nhớ sai, giấu kỹ năng hoặc đang che cho đồng đội.

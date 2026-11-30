@@ -33,7 +33,7 @@ Chờ ván đang chơi kết thúc. Với Railway, cập nhật mã nguồn từ
 Xem CAP-NHAT-UIUX.md để cập nhật bot đang chạy. Chủ phòng dùng /quantri trong tin riêng. Người chơi dùng /luot để mở lại hành động còn chờ. /lang trong nhóm giúp tìm lại bảng trạng thái. Đồng hồ trên bảng được cập nhật mỗi 10 giây.
 
 ## Bộ vai và ảnh cuối ván
-Mặc định, phòng 5–7 người dùng bộ Cơ bản. Phòng 5 người có 1 Sói, 1 Tiên tri và 3 Dân làng. Phòng 6 người thêm 1 Người hộ mệnh. Phòng 7 người thêm 1 Sói. Từ 8 người, bot dùng bộ Nâng cao. Chủ phòng có thể chọn Nâng cao cho phòng nhỏ trong /quantri → Cài đặt ván → Bộ vai. Lựa chọn áp dụng cho sảnh hiện tại.
+Mặc định, phòng 5–7 người dùng bộ Cơ bản. Phe Tốt có một Dân làng và một vai điều tra rút đều giữa Tiên tri và Thám tử. Từ 6 người, thêm một vai bảo vệ rút đều giữa Người hộ mệnh và Thợ rèn. Các ghế Tốt còn lại rút từ Dân làng, Trưởng làng, Hoàng tử, Người hòa giải và Người say. Bàn 5 người rút đều một vai Xấu giữa Ma Sói, Sát nhân và Kẻ phóng hỏa. Ở bàn 6–7 người, 25% ván có Cương Thi tiềm ẩn thay một ghế Tốt (6 người) hoặc Sói thứ hai (7 người). Từ 8 người, bot dùng bộ Nâng cao. Chủ phòng có thể chọn Nâng cao cho phòng nhỏ trong /quantri → Cài đặt ván → Bộ vai. Lựa chọn áp dụng cho sảnh hiện tại.
 
 Khi kết ván, bot gửi ảnh kết quả cùng nút Chơi ván nữa, sau đó gửi danh sách vai theo luật của nhóm. Khi cập nhật bản này, đưa cả thư mục `media/results` và tệp `MaSoi.csproj` lên host cùng mã nguồn để Docker đóng gói ảnh.
 

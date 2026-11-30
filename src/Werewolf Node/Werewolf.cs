@@ -1195,6 +1195,7 @@ namespace Werewolf_Node
                     if (p.PlayerRole == IRole.Cultist)
                     {
                         p.DormantJiangshi = true;
+                        p.JiangshiAwakeningNight = System.Security.Cryptography.RandomNumberGenerator.GetInt32(2, 4);
                         p.PlayerRole = IRole.Villager;
                         p.Team = ITeam.Village;
                     }
@@ -2608,7 +2609,7 @@ namespace Werewolf_Node
         }
 
         internal static bool ShouldAwaken(IPlayer player, int night) =>
-            player.DormantJiangshi && !player.IsDead && night >= 3;
+            player.DormantJiangshi && !player.IsDead && night >= player.JiangshiAwakeningNight;
 
         internal static bool BiteInfects(int roll) => roll < 25;
         internal static bool HeroIntervenes(int roll) => roll < 30;
@@ -2671,7 +2672,7 @@ namespace Werewolf_Node
             foreach (var sleeper in Players.Where(p => ShouldAwaken(p, GameDay)).ToList())
             {
                 sleeper.DormantJiangshi = false;
-                BecomeJiangshi(sleeper, "Đêm thứ ba. Tiếng mõ vẫn vọng ngoài đình, nhưng trong lồng ngực bạn, tiếng tim đã im.");
+                BecomeJiangshi(sleeper, "Tiếng mõ vẫn vọng ngoài đình, nhưng trong lồng ngực bạn, tiếng tim đã im.");
             }
             foreach (var p in Players)
             {
@@ -4151,7 +4152,7 @@ namespace Werewolf_Node
                 msg = tannerLynched ? "Làng đã bỏ phiếu loại Kẻ cầu án." : team switch
                 {
                     ITeam.Village => "Làng đã loại được các đối thủ còn lại.",
-                    ITeam.Wolf => "Đàn Sói đã giành thế áp đảo.",
+                    ITeam.Wolf => "Phe Người Xấu đã giành thế áp đảo.",
                     ITeam.NoOne => "Ván khép lại mà không có phe thắng.",
                     _ => ""
                 };

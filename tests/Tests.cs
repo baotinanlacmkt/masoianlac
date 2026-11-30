@@ -128,17 +128,38 @@ class Tests
     }
     static void Deals()
     {
+        foreach (int awakening in new[] { 2, 3 })
+        {
+            var sleeper = new IPlayer { DormantJiangshi = true, JiangshiAwakeningNight = awakening };
+            Check(!Werewolf.ShouldAwaken(sleeper, awakening - 1) && Werewolf.ShouldAwaken(sleeper, awakening), "assigned awakening night");
+            sleeper.IsDead = true;
+            Check(!Werewolf.ShouldAwaken(sleeper, awakening), "dead sleeper stays dormant");
+        }
+        for (int size = 5; size <= 7; size++)
+        {
+            var seen = new HashSet<IRole>();
+            for (int i = 0; i < 500; i++)
+            {
+                var deal = GameBalancing.BasicRoles(size);
+                if (deal.Count != size || !deal.Contains(IRole.Villager) ||
+                    deal.Count(r => r is IRole.Seer or IRole.Detective) != 1 ||
+                    deal.Count(r => r is IRole.GuardianAngel or IRole.Blacksmith) != (size >= 6 ? 1 : 0))
+                    throw new Exception("Invalid basic deal at " + size);
+                seen.UnionWith(deal);
+            }
+            Check(new[] { IRole.Seer, IRole.Detective, IRole.Mayor, IRole.Prince, IRole.Pacifist, IRole.Drunk }.All(seen.Contains), "basic village variety at " + size);
+        }
         int n=0;
         for(int size=5;size<=35;size++)
             for(int pass=0;pass<700;pass++)
             {
                 bool chaos=pass%5==0;
                 var roles=GameBalancing.Balance(IRole.None,size,chaos,true,out _);
-                if(roles.Count!=size || roles.Count(GameBalancing.IsBad)!=(size+1)/4 ||
-                    !roles.Any(GameBalancing.WolfRoles.Contains) || roles.Count(r=>r==IRole.Mason)==1 ||
+                if(roles.Count!=size || roles.Count(GameBalancing.IsBad)!=(size+1)/4 + (size==6 && roles.Contains(IRole.Cultist) ? 1 : 0) ||
+                    !roles.Any(r=>GameBalancing.WolfRoles.Contains(r) || (size==5 && (r is IRole.SerialKiller or IRole.Arsonist))) || roles.Count(r=>r==IRole.Mason)==1 ||
                     !roles.Any(r=>r is IRole.Seer or IRole.ApprenticeSeer or IRole.Detective) ||
                     (!chaos&&size>=6&&!roles.Any(r=>r is IRole.GuardianAngel or IRole.CultistHunter or IRole.Blacksmith or IRole.Sandman)) ||
-                    (!chaos&&size<10&&roles.Any(r=>r is IRole.SerialKiller or IRole.Arsonist or IRole.Cultist)))
+                    (size<6&&roles.Contains(IRole.Cultist)) || (!chaos&&size>5&&size<8&&roles.Any(r=>r is IRole.SerialKiller or IRole.Arsonist)))
                     throw new Exception("Invalid deal at "+size);
                 n++;
             }
@@ -161,7 +182,7 @@ class Tests
             } else {
                 Check(room.GameMode==Shared.GameMode.Chaos && room.NightSeconds==45 && room.DaySeconds==90 &&
                     room.VoteSeconds==40 && !room.SecretLynch && room.ShowRolesOnDeath,"all four settings restored after process restart");
-                await Command(chat-1,host,"/choi");
+                await Command(chat-1,host+2,"/choi");
                 var other=Games[chat-1];
                 Check(other.GameMode==Shared.GameMode.Normal && !other.AdvancedRoles && other.NightSeconds==30 &&
                     other.SecretLynch && !other.ShowRolesOnDeath,"another group keeps its own defaults");
@@ -340,12 +361,13 @@ class Tests
         await Click(chat,host,start,room.Ui.BoardMessageId);
         Check(room.KillTimer,"host locks lobby immediately from group");
         await Wait(()=>room.IsRunning && !room.IsInitializing && room.GameDay==1);
-        var wolf=room.Snapshot().Single(p=>p.PlayerRole==IRole.Wolf);
+        var wolf=room.Snapshot().Single(p=>p.Team==ITeam.Wolf);
         var victim=room.Snapshot().First(p=>p.PlayerRole==IRole.Villager);
-        await Wait(()=>wolf.CurrentQuestion?.QType==QuestionType.Kill);
+        var action = wolf.PlayerRole switch { IRole.SerialKiller => QuestionType.SerialKill, IRole.Arsonist => QuestionType.Douse, _ => QuestionType.Kill };
+        await Wait(()=>wolf.CurrentQuestion?.QType==action);
         var night=wolf.CurrentQuestion;await Click(wolf.Id,wolf.Id,night.ValidAnswers.First(x=>x.EndsWith("|"+victim.Id)),night.MessageId);
         await Wait(()=>room.Time==Werewolf.GameTime.Lynch&&room.Snapshot().Where(x=>!x.IsDead).All(p=>p.CurrentQuestion?.QType==QuestionType.Lynch),35);
-        Check(victim.PubliclyDead,"normal game publishes wolf casualty before voting");
+        Check(action==QuestionType.Douse ? victim.Doused && !victim.PubliclyDead : victim.PubliclyDead,"first night attack or dousing");
         foreach(var voter in room.Snapshot().Where(p=>!p.IsDead&&p.Id!=wolf.Id))
         {
             var ballot=voter.CurrentQuestion;
@@ -356,7 +378,7 @@ class Tests
         var events=fake.Calls.ToArray();
         var verdict=Array.FindIndex(events,c=>((string)c.Body["caption"]??"").Contains("Người Tốt chiến thắng"));
         var death=Array.FindIndex(events,c=>((string)c.Body["text"]??"").Contains("lĩnh trọn cú ngoạm"));
-        Check(death>=0 && verdict>death,"dawn narration precedes result");
+        Check(verdict>=0 && (action!=QuestionType.Kill || (death>=0 && verdict>death)),"dawn narration precedes result");
         await Click(chat,guest,"again|"+room.Guid,room.Ui.ReplayMessageId);
         var next=Games[chat];
         await Click(chat,host,"again|"+room.Guid,room.Ui.ReplayMessageId);

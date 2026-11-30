@@ -515,10 +515,10 @@ Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người 
 ## Cương Thi 🧟
 
 **Người Xấu**
-Hai đêm đầu bạn nhận thẻ Dân làng 🏡 và thuộc Người Tốt. Nếu còn sống đầu đêm thứ ba, bạn thức tỉnh thành Cương Thi 🧟 và chuyển sang Người Xấu.
+Đêm đầu bạn nhận thẻ Dân làng 🏡 và thuộc Người Tốt. Khi chia vai, Quản trò bí mật chọn đêm 2 hoặc đêm 3 với cơ hội ngang nhau. Nếu còn sống vào đầu đêm đã chọn, bạn thức tỉnh thành Cương Thi 🧟 và chuyển sang Người Xấu.
 
 **Cách chơi**
-Khi thức tỉnh, chọn một Người Tốt trong tin riêng. Cả đàn chỉ cắn một lần mỗi đêm, chọn mục tiêu có nhiều phiếu nhất; hòa thì bốc thăm. Người hộ mệnh 🛡️ chặn được cả vết cắn. Nếu trúng, 75% nạn nhân chết, 25% hóa Cương Thi 🧟 và bắt đầu chọn con mồi từ đêm sau. Vai này có thể xuất hiện ở phòng Nâng cao từ 10 người.
+Khi thức tỉnh, chọn một Người Tốt trong tin riêng. Cả đàn chỉ cắn một lần mỗi đêm, chọn mục tiêu có nhiều phiếu nhất; hòa thì bốc thăm. Người hộ mệnh 🛡️ chặn được cả vết cắn. Nếu trúng, 75% nạn nhân chết, 25% hóa Cương Thi 🧟 và bắt đầu chọn con mồi từ đêm sau. Vai này có thể xuất hiện ở phòng từ 6 người.
 
 **Điều kiện thắng**
 Bạn được tính thắng khi phe hiện tại thắng. Trước khi thức tỉnh, bạn thuộc Người Tốt. Sau khi hóa Cương Thi 🧟, bạn thuộc Người Xấu. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.

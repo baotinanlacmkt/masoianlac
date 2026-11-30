@@ -21,31 +21,47 @@ namespace Shared
         public static readonly Random R = new Random();
         public static readonly IRole[] WolfRoles = { IRole.Wolf, IRole.AlphaWolf, IRole.WolfCub, IRole.Lycan };
 
+        static readonly IRole[] FivePlayerAttackers = { IRole.Wolf, IRole.SerialKiller, IRole.Arsonist };
+
         public static List<IRole> BasicRoles(int playerCount)
         {
-            var roles = new List<IRole> { IRole.Wolf, IRole.Seer };
-            if (playerCount >= 6) roles.Add(IRole.GuardianAngel);
-            if (playerCount == 7) roles.Add(IRole.Wolf);
-            while (roles.Count < playerCount) roles.Add(IRole.Villager);
+            var attacker = playerCount == 5 ? FivePlayerAttackers[RandomNumberGenerator.GetInt32(FivePlayerAttackers.Length)] : IRole.Wolf;
+            bool hasJiangshi = playerCount is 6 or 7 && RandomNumberGenerator.GetInt32(4) == 0;
+            var roles = new List<IRole> { attacker, IRole.Villager };
+            if (hasJiangshi) roles.Add(IRole.Cultist);
+            if (playerCount == 7 && !hasJiangshi) roles.Add(IRole.Wolf);
+
+            roles.Add(RandomNumberGenerator.GetInt32(2) == 0 ? IRole.Seer : IRole.Detective);
+            if (playerCount >= 6)
+                roles.Add(RandomNumberGenerator.GetInt32(2) == 0 ? IRole.GuardianAngel : IRole.Blacksmith);
+
+            var villageRoles = new List<IRole> { IRole.Villager, IRole.Mayor, IRole.Prince, IRole.Pacifist, IRole.Drunk };
+            Shuffle(villageRoles);
+            roles.AddRange(villageRoles.Take(playerCount - roles.Count));
             return roles;
         }
 
         public static List<IRole> Balance(IRole roleflags, int playerCount, bool chaos, bool burningOverkill, out List<IRole> possibleRoles, bool validationMode = false)
         {
             var disabled = roleflags.HasFlag(IRole.VALID) || validationMode ? roleflags : IRole.None;
-            possibleRoles = RoleConfigHelper.GetRoles().Where(r => !disabled.HasFlag(r) && (r != IRole.Cultist || playerCount >= 10) &&
+            possibleRoles = RoleConfigHelper.GetRoles().Where(r => !disabled.HasFlag(r) && (r != IRole.Cultist || playerCount >= 6) &&
                 (r != IRole.Spumpkin || Enumerable.Range(28, 4).Any(day => IsDateAnywhere(day, 10)))).ToList();
             var good = possibleRoles.Where(r => !IsBad(r)).ToList();
             var bad = possibleRoles.Where(IsBad).ToList();
             Shuffle(good);
             Shuffle(bad);
             int badSeats = Math.Max(1, (playerCount + 1) / 4);
-            var pack = bad.Where(WolfRoles.Contains).ToList();
+            var pack = bad.Where(role => WolfRoles.Contains(role) || (playerCount == 5 && FivePlayerAttackers.Contains(role))).ToList();
             if (pack.Count == 0 || good.Count == 0)
-                throw new IndexOutOfRangeException("Bộ vai cần có Sói săn và Người Tốt.");
+                throw new IndexOutOfRangeException("Bộ vai cần có vai Xấu có thể tấn công và Người Tốt.");
             var result = new List<IRole> { pack[0] };
-            int extraAttacks = chaos ? badSeats : playerCount < 10 ? 0 : playerCount < 15 ? 1 : 2;
-            foreach (var role in bad.Where(role => role != pack[0]))
+            if (playerCount == 5 && !WolfRoles.Contains(pack[0])) good.Remove(IRole.Traitor);
+            int extraAttacks = chaos ? badSeats : playerCount < 8 ? 0 : playerCount < 15 ? 1 : 2;
+            // On three of four deals, try non-wolf roles first for the remaining seats.
+            var remaining = bad.Where(role => role != pack[0] && (playerCount >= 8 || role != IRole.Cultist));
+            if (RandomNumberGenerator.GetInt32(4) != 0)
+                remaining = remaining.OrderBy(role => WolfRoles.Contains(role) || role == IRole.SnowWolf);
+            foreach (var role in remaining)
             {
                 if (result.Count >= badSeats) break;
                 if (role is IRole.Arsonist or IRole.SerialKiller or IRole.Cultist)
@@ -89,6 +105,12 @@ namespace Shared
             if (result.Count < playerCount && filler == IRole.None)
                 throw new IndexOutOfRangeException("Thiếu vai Người Tốt có thể chia.");
             while (result.Count < playerCount) result.Add(filler);
+            if (playerCount is 6 or 7 && possibleRoles.Contains(IRole.Cultist) && RandomNumberGenerator.GetInt32(4) == 0)
+            {
+                // At six seats the sole hunter must stay. Protect paired Masons and reserved roles.
+                int seat = playerCount == 7 ? 1 : result.FindLastIndex(role => !IsBad(role) && role != IRole.Mason);
+                if (seat >= 0) result[seat] = IRole.Cultist;
+            }
             return result;
         }
 
