@@ -51,3 +51,5 @@ Người chơi được tính thắng nếu thuộc phe thắng khi kết ván. 
 
 ## Bản v9
 Cương Thi thay Hội viên bí mật, Người hùng cảm tử thay Thợ săn Hội kín. Cập nhật cả src và media/roles cùng các sổ vai đi kèm.
+
+Bảng điểm của mỗi làng bắt đầu tuần mới lúc 00:00 thứ Hai theo giờ Việt Nam. Ván được tính theo thời điểm kết thúc.

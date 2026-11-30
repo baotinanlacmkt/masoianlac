@@ -4189,17 +4189,24 @@ namespace Werewolf_Node
                     SendWithQueue("📣 Sau ván vừa rồi, xin xướng tên các con dân trong làng: "
                         + string.Join(", ", names) + "! Mỗi người được cộng 1 điểm vào bảng xếp hạng làng. 🎉");
                 }
+                var vietnamOffset = TimeSpan.FromHours(7);
+                var vietnamEnd = new DateTimeOffset(game.TimeEnded.Value).ToOffset(vietnamOffset);
+                int daysSinceMonday = ((int)vietnamEnd.DayOfWeek + 6) % 7;
+                var monday = new DateTimeOffset(vietnamEnd.Date.AddDays(-daysSinceMonday), vietnamOffset);
+                // Existing game timestamps use the server's local time.
+                var weekStart = monday.LocalDateTime;
+                var weekEnd = monday.AddDays(7).LocalDateTime;
                 var standings = (from gp in db.GamePlayers
                                  join g in db.Games on gp.GameId equals g.Id
                                  join p in db.Players on gp.PlayerId equals p.Id
-                                 where g.GroupId == ChatId && g.TimeEnded != null && g.Winner != "Interrupted"
+                                 where g.GroupId == ChatId && g.TimeEnded >= weekStart && g.TimeEnded < weekEnd && g.Winner != "Interrupted"
                                  group gp by new { p.Id, p.Name } into scores
                                  select new { scores.Key.Id, scores.Key.Name, Points = scores.Sum(row => row.Won ? 1 : 0) })
                                  .OrderByDescending(x => x.Points).ThenBy(x => x.Id).ToList();
                 int position = 0, rank = 0, previous = -1;
                 foreach (var batch in standings.Chunk(20))
                 {
-                    var lines = new List<string> { "🏆 <b>Sau đây là bảng xếp hạng làng!</b>" };
+                    var lines = new List<string> { $"🏆 <b>Sau đây là bảng xếp hạng làng tuần {monday:dd/MM}–{monday.AddDays(6):dd/MM}!</b>" };
                     foreach (var row in batch)
                     {
                         position++;
