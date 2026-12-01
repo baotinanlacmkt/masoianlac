@@ -220,6 +220,18 @@ class Tests
             "basic-group admin and supergroup delete permission");
         fake.CanDelete=true;
         Deals();
+        var oldDead=Player(9001,IRole.Villager);oldDead.IsDead=true;
+        var fresh=Player(9002,IRole.Villager);fresh.IsDead=true;
+        var living=Player(9003,IRole.Wolf);living.Name="A & B";
+        var dawn=Room(-9000,oldDead,fresh,living);
+        foreach (bool quiet in new[]{false,true})
+        {
+            Call(dawn,"SendDawnRoster",quiet ? new HashSet<long>{9003} : new HashSet<long>{9002,9003});
+            dawn.FlushPublic();
+            var report=(string)fake.Calls.Last(c=>(long?)c.Body["chat_id"]==-9000 && c.Method=="sendMessage").Body["text"];
+            Check(report.Contains(quiet ? "Vừa mất trong đêm (0): Không có" : "Vừa mất trong đêm (1): Lan9002")
+                && report.Contains("Đã tắt thở từ đầu ván (2): Lan9001, Lan9002") && report.Contains("Còn sống (1): A &amp; B"),"dawn roster quiet="+quiet);
+        }
 
         var h=Player(1,IRole.Hunter);h.IsDead=true;
         var hunter=Room(-101,h,Player(2,IRole.Wolf),Player(3,IRole.Villager),Player(4,IRole.Villager));

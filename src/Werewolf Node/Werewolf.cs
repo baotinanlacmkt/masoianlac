@@ -2662,6 +2662,20 @@ namespace Werewolf_Node
             return true;
         }
 
+        private void SendDawnRoster(HashSet<long> aliveAtNightfall)
+        {
+            var players = Snapshot().OrderBy(p => p.Name).ToArray();
+            string Group(string label, IEnumerable<IPlayer> members)
+            {
+                var names = members.Select(p => System.Net.WebUtility.HtmlEncode(p.Name)).ToArray();
+                return $"{label} ({names.Length}): " + (names.Length == 0 ? "Không có" : string.Join(", ", names));
+            }
+            SendWithQueue(string.Join("\n", $"🌅 <b>Điểm danh sau đêm {GameDay}</b>",
+                Group("🕯 Vừa mất trong đêm", players.Where(p => p.IsDead && aliveAtNightfall.Contains(p.Id))),
+                Group("⚰️ Đã tắt thở từ đầu ván", players.Where(p => p.IsDead)),
+                Group("💚 Còn sống", players.Where(p => !p.IsDead))));
+        }
+
         private void NightCycle()
         {
             if (!IsRunning) return;
@@ -2669,6 +2683,7 @@ namespace Werewolf_Node
             Time = GameTime.Night;
             AcceptPeace = false;
             var nightStart = DateTime.Now;
+            var aliveAtNightfall = Snapshot().Where(p => !p.IsDead).Select(p => p.Id).ToHashSet();
             foreach (var sleeper in Players.Where(p => ShouldAwaken(p, GameDay)).ToList())
             {
                 sleeper.DormantJiangshi = false;
@@ -2707,6 +2722,7 @@ namespace Werewolf_Node
                 WolfCubKilled = false; //reset double kill
                 foreach (var p in Players) p.Drunk = false; //reset drunk
                 SendWithQueue(GetLocaleString("SandmanNight"), artwork: "DawnPeace");
+                SendDawnRoster(aliveAtNightfall);
                 return;
             }
 
@@ -4020,6 +4036,7 @@ namespace Werewolf_Node
 
             #endregion
 
+                if (IsRunning) SendDawnRoster(aliveAtNightfall);
             }
             finally { resolvingNight = false; }
 
