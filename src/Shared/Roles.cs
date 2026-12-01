@@ -147,6 +147,8 @@ namespace Shared
 
         [Role("🍸")]
         Barkeep = 35184372088832,
+        [Role("🔔")] Shaman = 1L << 46,
+        [Role("🕯️")] Medium = 1L << 47,
     }
 
     public class RoleAttribute : Attribute

@@ -224,7 +224,7 @@ Ban ngày, nghe lời khai, đối chiếu diễn biến và bỏ phiếu tìm k
 
 Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
   <string key="RoleInfoTanner">
-    <value>&lt;b&gt;Kẻ cầu án 🪢 · Mục tiêu riêng&lt;/b&gt;
+    <value>&lt;b&gt;Kẻ muốn bị xử 🪢 · Mục tiêu riêng&lt;/b&gt;
 &lt;i&gt;Bạn cần cả làng tin rằng mình đáng bị xử, rồi để chính lá phiếu của họ trao chiến thắng cho bạn.&lt;/i&gt;
 
 Bạn thắng khi bị làng bỏ phiếu loại. Hãy sống tới cuộc bỏ phiếu và khiến người khác đủ nghi ngờ để chọn mình.
@@ -287,7 +287,7 @@ Mở /sovai để xem tương tác và những điều cần nhớ.</value></str
     <value>Sáng ra, cửa nhà {0} bung cả bản lề, dấu răng Sói còn nguyên trên thi thể. Tối qua tưởng đóng cửa là an toàn, ai dè tự đóng gói bữa khuya. {0} đã bị Sói cắn chết. Lá vai: Bợm rượu 🍺.</value></string>
   <string key="FoolEaten">
     
-    <value>Sáng ra, cửa nhà {0} bung cả bản lề, dấu răng Sói còn nguyên trên thi thể. Tối qua tưởng đóng cửa là an toàn, ai dè tự đóng gói bữa khuya. {0} đã bị Sói cắn chết. Lá vai: Tiên tri lạc lối 🃏.</value></string>
+    <value>Sáng ra, cửa nhà {0} bung cả bản lề, dấu răng Sói còn nguyên trên thi thể. Tối qua tưởng đóng cửa là an toàn, ai dè tự đóng gói bữa khuya. {0} đã bị Sói cắn chết. Lá vai: Thày Bói Mù 🃏.</value></string>
   <string key="DefaultEaten">
     
     
@@ -376,7 +376,7 @@ Mở /sovai để xem tương tác và những điều cần nhớ.</value></str
   <string key="VillageWins" isgif="true">
     <value>Người Tốt chiến thắng. Đêm nay làng được ngủ yên rồi!</value></string>
   <string key="TannerWins" isgif="true">
-    <value>Làng đã xử Kẻ cầu án 🪢. Người Xấu thắng ngay và Kẻ cầu án 🪢 hoàn thành nhiệm vụ!</value></string>
+    <value>Làng đã xử Kẻ muốn bị xử 🪢. Người Xấu thắng ngay và Kẻ muốn bị xử 🪢 hoàn thành nhiệm vụ!</value></string>
   <string key="RemainingPlayersEnd">
     <value>Những người chơi, đội chơi, và các vai trò còn lại:</value>
   </string>
@@ -441,9 +441,9 @@ Mở /sovai để xem tương tác và những điều cần nhớ.</value></str
   <string key="Gunner">
     <value>Xạ thủ 🔫</value></string>
   <string key="Tanner">
-    <value>Kẻ cầu án 🪢</value></string>
+    <value>Kẻ muốn bị xử 🪢</value></string>
   <string key="Fool">
-    <value>Tiên tri lạc lối 🃏</value></string>
+    <value>Thày Bói Mù 🃏</value></string>
   <string key="WildChild">
     <value>Đứa trẻ hoang 🌿</value></string>
   <string key="Beholder">
@@ -842,8 +842,7 @@ The Tanners goal is simple: Get Lynched. If the Tanner gets lynched, he wins, pe
  Tanner thắng khi bị dân làng bỏ phiếu giết nên mục đích của hắn là để mọi người bỏ phiếu giết mình.</value>
   </string>
   <string key="AboutFool">
-    <value>THE FOOL/ THẰNG NGÁO ĐÁ
-Tưởng rằng mình là Tiên Tri.... Khi Ngáo Đá soi ai, thì thay vì chức năng thât, hắn sẽ thấy một chức năng ngẫu nhiên được gán cho người đó. (Chơi đồ nên nó thế đấy các bạn ạ)</value>
+    <value>Thày lắc ống thẻ, nghe một quẻ rơi rồi tin chắc mình đã nhìn thấu người đối diện. Bạn nhận thẻ Tiên tri và mỗi đêm chọn một người để soi. Quẻ thường báo một vai ngẫu nhiên và có thể tình cờ đúng. Riêng khi soi Thày cúng, bạn thấy Tiên tri. Danh tính thật của bạn chỉ hiện khi luật lật vai cho phép.</value>
   </string>
   <string key="AboutCult">
     <value>CULTIST/Thành viên giáo phái
@@ -1055,10 +1054,10 @@ Trốn thoát viện tâm thần, kẻ giết người điên loạn lại bắt
     <value>Thời gian bỏ phiếu treo cổ là: {0} giây</value>
   </string>
   <string key="AllowFoolQ">
-    <value>Có bật chức năng The Fool không?\nCurrent: {0}</value>
+    <value>Cho phép chia vai Thày Bói Mù? Hiện tại: {0}</value>
   </string>
   <string key="AllowFoolA">
-    <value>Chức năng The Fool hiện có: {0}</value>
+    <value>Thiết lập Thày Bói Mù: {0}</value>
   </string>
   <string key="AllowTannerQ">
     <value>Có bật chức năng Tanner không?\nCurrent: {0}</value>
@@ -1401,7 +1400,7 @@ Sói con 🐾 nhỏ nhắn siêu dễ thương,gruh gruh…..Bạn là sói con 
     <value>Cho phép chức năng Kẻ Chán Đời</value>
   </string>
   <string key="AllowFool">
-    <value>Cho phép chức năng Thằng Ngáo</value>
+    <value>Cho phép chia vai Thày Bói Mù</value>
   </string>
   <string key="EnableSecretLynch">
     <value>Bật treo cổ bí mật</value>
@@ -2163,24 +2162,23 @@ Mở /sovai để xem tương tác và những điều cần nhớ.</value></str
 	<value>Bạn không nên tiết kiệm tiền mua thiết bị phòng cháy chữa cháy, bây giờ nhà bạn cháy thành tro và bạn chết ngạt bên trong…...</value>
   </string>
   <string key="Augur">
-	<value>Người giải điềm 🪶</value></string>
+	<value>Thày đồ 📜</value></string>
   
   <string key="AugurSees">
-	<value>Khi bạn nhìn lên bầu trời, bầy chim bay một cách hoảng sợ. Điều đó ám chỉ rằng {0} không xuất hiện trong ván đấu này!..</value>
+	<value>Đối chiếu sổ dân làng, bạn thấy vai {0} đang vắng mặt.</value>
 	<value>Bầy chim cho bạn biết rằng {0} không có trong làng lúc này</value>
   </string>
   <string key="AboutAugur">
-	<value>Mỗi buổi sáng  Nhà Chiêm Tinh(the Augur 🦅) quan sát các loài chim và suy luận ra một vai trò không có trong ván đấu vào lúc đó. Các loài chim cũng sẽ không bao giờ nhắc đến 1 vai trò 2 lần vậy nên hãy biết cách tận dụng thông tin đó.</value>
+	<value>Mỗi sáng, thày mở sổ dân làng. Có những điều thày nhận ra nhờ dòng tên còn khuyết trên trang giấy. Mỗi sáng có manh mối mới, bạn biết tên một vai đang vắng mặt trong làng. Mỗi vai chỉ được báo một lần. Hãy dùng sổ để đối chiếu lời nhận vai của những người còn sống.</value>
   </string>
   <string key="RoleInfoAugur">
-	<value>&lt;b&gt;Người giải điềm 🪶 · Phe Dân&lt;/b&gt;
-&lt;i&gt;Bạn đọc những khoảng trống trong vận mệnh của làng, nơi một thân phận đã vắng bóng.&lt;/i&gt;
+	<value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Mỗi sáng, thày mở sổ dân làng. Có những điều thày nhận ra nhờ dòng tên còn khuyết trên trang giấy.
 
-Ban đêm, Quản trò tự gửi một vai đang vắng mặt trong tập vai được xét của ván. Mỗi vai chỉ được báo một lần. Bạn thắng cùng phe Dân.
-
-Mở /sovai để xem tương tác và những điều cần nhớ.</value></string>
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Mỗi sáng có manh mối mới, bạn biết tên một vai đang vắng mặt trong làng. Mỗi vai chỉ được báo một lần. Hãy dùng sổ để đối chiếu lời nhận vai của những người còn sống.</value></string>
   <string key="AugurSeesNothing">
-	<value>Không có con chim nào trên trời hôm nay, bạn đã xem hết tất cả những chức năng không có trong ván đấu lần này....</value>
+	<value>Hôm nay sổ làng không cho thêm manh mối.</value>
   </string>
   
   <string key="WolvesVisitBurn">
@@ -2246,21 +2244,21 @@ Dùng lời khai và lá phiếu ban ngày để tìm Người Xấu.
 Ban đêm bạn chờ trời sáng. Ban ngày, hỏi một người vì sao họ đổi phiếu rồi đối chiếu với lời họ nói hôm trước. Khi bầu, chọn người mà bạn có lý do nghi rõ nhất.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookDrunk"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookDrunk"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Nếu bị Sói ăn, những Sói tham gia có thể say và mất lượt sau.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Khả năng tự kích hoạt khi Sói ăn bạn. Bạn vẫn được thảo luận và bỏ phiếu như Dân làng 🏡. Nếu làng đang nghi nhầm bạn, hãy lên tiếng trước khi bỏ phiếu vì bị làng xử sẽ không làm Sói say.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookHarlot"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookHarlot"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Rời nhà để ghé một người. Đến nhà kẻ nguy hiểm có thể khiến bạn bị loại.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Chọn nhà để ghé trong tin riêng. Hãy nhớ cả tên người lẫn đêm ghé để đối chiếu lời khai hôm sau. Đến nhà Sói, Sát nhân đơn độc 🗡️ hoặc nơi đang cháy có thể khiến bạn chết trong chuyến đi.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSeer"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSeer"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Khi cả làng khép cửa, bạn đi tìm sự thật sau những gương mặt quen.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2270,7 +2268,7 @@ Mỗi đêm, chọn một người trong tin riêng để soi. Quản trò gửi
 Sói đầu đàn 🐺 và Sói con 🐾 được soi thành Ma Sói 🐺. Sói ẩn mình 🌒 hiện thành Dân làng 🏡. Dân mang dấu Sói 🐺 hiện thành Ma Sói 🐺. Với Kẻ phản bội 🎭, mỗi lần soi có 50% ra Ma Sói 🐺 và 50% ra Dân làng 🏡. Bạn cũng có thể bị Sói băng ❄️ chặn lượt.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookTraitor"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookTraitor"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Bạn vẫn đứng giữa làng, nhưng một đàn Sói tàn lụi có thể gọi dậy thân phận khác trong bạn.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2283,7 +2281,7 @@ Sói băng ❄️ và người đang chờ hóa Sói có thể làm thay đổi 
 Hãy đọc đúng thông báo chuyển vai. Việc Sói cuối cùng vừa chết chưa luôn đồng nghĩa bạn được đi săn ngay trong cùng thời điểm.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookGuardianAngel"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookGuardianAngel"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Bạn chọn đứng trước cửa một nhà, mong bình minh còn gọi được tên người bên trong.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2293,14 +2291,14 @@ Mỗi đêm, chọn một người khác để bảo vệ. Lượt bảo vệ h�
 Bạn có thể rửa dầu trên người được bảo vệ. Ghé bảo vệ Sói có 50% nguy cơ chết nếu bạn không vừa cứu được họ. Ghé Sát nhân đơn độc 🗡️ có thể khiến bạn chết. Thuốc độc của Nhà hóa học ⚗️ và những nguy hiểm khi đi thăm nhà có thể vượt qua tác dụng bảo vệ.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookDetective"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookDetective"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Ban ngày điều tra vai một người. Bạn có thể bị lộ khi điều tra.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Chọn người điều tra trong lúc làng thảo luận. Quản trò báo vai của họ cho bạn; một số Sói có thể biết ai đang điều tra. Hãy cân nhắc tiết lộ kết quả lúc lá phiếu của làng còn có thể thay đổi.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookWolf"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookWolf"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;i&gt;Ban ngày bạn cùng làng tìm thủ phạm. Ban đêm bạn cùng đàn chọn nạn nhân.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2313,7 +2311,7 @@ Bảo vệ, bạc, giấc ngủ, cơn say hoặc phản công của mục tiêu 
 Giữ lời khai nhất quán và đọc thông báo riêng của đàn. Một đêm không có người chết có thể mang nhiều ý nghĩa khác nhau.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookCursed"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookCursed"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Bạn sống giữa làng như bao người, cho đến khi nanh Sói đánh thức điều đang ngủ trong máu.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2326,28 +2324,27 @@ Nếu cuộc tấn công bị chặn trước bước biến đổi, bạn chưa
 Khi nhận tin chuyển vai, hãy mở lại /vai. Mục tiêu và đồng đội của bạn đã thay đổi từ thời điểm ấy.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookGunner"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookGunner"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Có đạn để bắn một người ban ngày. Hãy cân nhắc trước khi ra tay.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Bạn bắt đầu với hai viên đạn. Ban ngày chọn bắn trong tin riêng hoặc bỏ qua để dành đạn. Trúng đồng minh cũng làm làng mất người; bắn Già làng 📜 còn có thể khiến bạn mất vai.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookTanner"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookTanner"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Bạn muốn chính làng bỏ phiếu xử mình. Ban ngày hãy đưa ra lời khai đủ đáng nghi để nhận nhiều phiếu nhất. Khi bạn thực sự bị xử trong lượt bỏ phiếu, toàn bộ Người Xấu thắng ngay. Phiếu hòa không xử ai; bị bắn, bị Sói ăn, bị thiêu hoặc chết theo người yêu đều không kích hoạt kỹ năng. Nếu đổi vai trước khi bị xử, hiệu ứng cũng không còn.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookFool"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
-Bạn nhận lá bài Tiên tri 🔮. Kết quả soi có thể sai.
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookFool"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Thày lắc ống thẻ, nghe một quẻ rơi rồi tin chắc mình đã nhìn thấu người đối diện.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
-Trong ván, ảnh, tên và lời hướng dẫn riêng của bạn giống Tiên tri 🔮. Bạn chọn một người mỗi đêm, nhưng kết quả có thể sai. Khi một lần soi mâu thuẫn với diễn biến, hãy kiểm tra lại lời khai thay vì lập tức buộc tội.
+Bạn nhận thẻ Tiên tri và mỗi đêm chọn một người để soi. Quẻ thường báo một vai ngẫu nhiên và có thể tình cờ đúng. Riêng khi soi Thày cúng, bạn thấy Tiên tri. Danh tính thật của bạn chỉ hiện khi luật lật vai cho phép.</value></string><string key="RoleInfoFool"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Thày lắc ống thẻ, nghe một quẻ rơi rồi tin chắc mình đã nhìn thấu người đối diện.
 
-&lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="RoleInfoFool"><value>&lt;b&gt;Tiên tri lạc lối 🃏&lt;/b&gt;
-Bạn nhận thẻ Tiên tri 🔮 và có lượt soi mỗi đêm như Tiên tri 🔮. Kết quả được chọn ngẫu nhiên từ những vai phù hợp trong nhóm người còn sống, nên có thể tình cờ đúng. Bạn thắng cùng phe Dân.
-Danh tính thật này được giải thích trong Sổ vai và khi lật vai. Tin riêng lúc chia bài vẫn giới thiệu bạn là Tiên tri 🔮. Một kết quả đúng không chứng minh mọi kết quả sau đều đáng tin.</value></string><string key="BookWildChild"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Bạn nhận thẻ Tiên tri và mỗi đêm chọn một người để soi. Quẻ thường báo một vai ngẫu nhiên và có thể tình cờ đúng. Riêng khi soi Thày cúng, bạn thấy Tiên tri. Danh tính thật của bạn chỉ hiện khi luật lật vai cho phép.</value></string><string key="BookWildChild"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Bạn chọn một người để tin vào. Khi người ấy mất đi, phần hoang dã trong bạn thức giấc.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2360,21 +2357,21 @@ Nếu bỏ lỡ lựa chọn ban đầu, Quản trò có thể chọn hình mẫ
 Chọn người có khả năng sống lâu hay dễ bị nhắm tới sẽ đưa bạn vào những hành trình rất khác nhau.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookBeholder"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookBeholder"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Biết danh tính Tiên tri 🔮 nếu trong làng có người giữ vai đó.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Đọc kỹ tin nhận vai để biết có Tiên tri 🔮 nào được giới thiệu cho bạn. Bạn biết người soi, còn kết quả mỗi đêm nằm trong tay họ. Khi có hai người cùng nhận là Tiên tri 🔮, manh mối của bạn có thể xoay chuyển cuộc bỏ phiếu.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookApprenticeSeer"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookApprenticeSeer"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Kế nhiệm Tiên tri 🔮 khi trong làng không còn Tiên tri 🔮 sống.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Trong lúc còn Tiên tri 🔮 sống, bạn thu thập lời khai và bầu cùng làng. Khi được kế nhiệm, Quản trò gửi lại thẻ. Từ lượt soi tiếp theo, chọn mục tiêu trong tin riêng và ghi lại kết quả của chính bạn.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookCultist"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookCultist"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 Đêm đầu bạn nhận thẻ Dân làng 🏡 và thuộc Người Tốt. Khi chia vai, Quản trò bí mật chọn đêm 2 hoặc đêm 3 với cơ hội ngang nhau. Nếu còn sống vào đầu đêm đã chọn, bạn thức tỉnh thành Cương Thi 🧟 và chuyển sang Người Xấu.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2395,7 +2392,7 @@ Nhận biết những Thợ xây 🧱 khác trong làng.
 Trong bộ nâng cao, Quản trò chia Thợ xây 🧱 thành cặp. Đọc danh sách đồng nghiệp trong tin riêng. Nếu chỉ có mình bạn, hãy chơi bằng suy luận và lá phiếu như Dân làng 🏡. Nếu có đồng minh, đối chiếu nhận định của họ trước khi quyết định công khai danh tính.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookDoppelgänger"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookDoppelgänger"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Bạn chờ một số phận khép lại, để bước vào chính thân phận người ấy bỏ lại.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2408,26 +2405,26 @@ Nếu hình mẫu đã đổi vai, bạn nhận vai sau biến đổi. Mã hiệ
 Theo dõi những lần hình mẫu đổi vai. Khi hóa thân, đọc ngay thẻ mới vì kỹ năng nhận được có thể khác điều bạn dự tính từ đầu.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookCupid"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookCupid"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Ghép hai người đêm đầu. Khi một người chết, người kia có thể chết theo. Mỗi người được tính thắng nếu thuộc phe thắng khi kết ván.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Đêm đầu chọn lần lượt hai người, rồi kiểm tra lựa chọn thứ hai. Liên kết khiến cái chết của một người có thể kéo người kia đi cùng. Hai người khác phe vẫn có thể có kết quả thắng thua khác nhau.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookHunter"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookHunter"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Khi bị loại, bạn có thể nhận lượt bắn cuối tùy nguyên nhân.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Khi Quản trò mở lượt bắn cuối, bạn có 30 giây để chọn người còn sống trong tin riêng hoặc bỏ qua. Bạn vẫn được tính là đã chết, và chỉ có lượt bắn này. Gõ /luot nếu cần mở lại. Chuẩn bị sẵn người đáng nghi từ ban ngày, vì sau khi bị loại bạn có rất ít thời gian để cân nhắc.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSerialKiller"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSerialKiller"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Mỗi đêm chọn một người để ám sát, độc lập với mục tiêu của đàn Sói. Người hộ mệnh 🛡️ có thể chặn đòn. Nhiều người đến nhà bạn có thể bị giết. Xem danh sách đồng đội để tránh hạ nhầm Người Xấu.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSorcerer"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSorcerer"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;i&gt;Bạn lần tìm ngọn đèn tiên tri để trao hướng đi cho bóng tối.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2440,7 +2437,7 @@ Bạn không có lượt săn chung như Ma Sói 🐺. Sói ẩn mình 🌒 khô
 Hãy dùng thông tin để dẫn cuộc thảo luận có lợi cho đàn. Việc tự nhận quá sớm có thể khiến làng loại bạn trước khi thông tin phát huy tác dụng.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookAlphaWolf"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookAlphaWolf"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;i&gt;Đàn của bạn có thể lớn lên từ chính người mà cả làng vừa nghĩ là nạn nhân.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2453,7 +2450,7 @@ Người còn sống sau khi bị cắn sẽ hóa Sói ở đầu đêm sau. Qu�
 Hãy theo dõi cả người sắp gia nhập đàn. Vội tố hoặc giết nhầm họ có thể làm mất lợi thế mà bạn vừa tạo ra.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookWolfCub"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookWolfCub"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;i&gt;Bạn còn nhỏ, nhưng cái chết của bạn có thể khiến cả đàn nổi giận.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2466,35 +2463,35 @@ Hai mục tiêu vẫn chịu các quy tắc bảo vệ, phản công và biến 
 Đừng coi việc hi sinh là luôn có lợi. Lượt săn thêm chỉ đáng giá khi đàn còn đủ khả năng tận dụng.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookBlacksmith"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookBlacksmith"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Một lần rải bạc để chặn lượt săn của Sói.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Ban ngày, chọn rải bạc nếu muốn chặn lượt săn của Sói trong đêm tới. Bạn chỉ dùng được một lần. Sát nhân đơn độc 🗡️ và đòn châm lửa là những nguy cơ riêng, nên đừng hứa với làng rằng mọi người chắc chắn an toàn.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookClumsyGuy"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookClumsyGuy"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Khi bầu xử, bạn có thể vô tình chọn nhầm người.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Bạn vẫn chọn người muốn xử trong tin riêng. Có 50% khả năng Quản trò chọn lại mục tiêu ngẫu nhiên cho phiếu ấy. Hãy nói rõ người mình định bầu và lý do trước khi hết giờ để làng hiểu ý định của bạn.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookMayor"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookMayor"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Công khai thân phận để phiếu xử của bạn có trọng số hai.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Khi muốn lộ diện, mở /vai trong tin riêng và xác nhận công khai thân phận. Từ đó phiếu xử của bạn được tính hai. Chờ tới khi có căn cứ rõ nếu lá phiếu của bạn có thể phá thế hòa.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookPrince"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookPrince"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Thoát lần đầu bị làng bỏ phiếu xử.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Lần đầu làng bỏ phiếu xử bạn, khả năng thoát án tự kích hoạt. Bạn vẫn có thể chết do tấn công ban đêm. Sau khi thoát án, hãy dùng cơ hội lên tiếng để kéo lá phiếu khỏi một đồng minh khác.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookLycan"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookLycan"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;i&gt;Bạn có nanh Sói, nhưng dưới ánh nhìn tiên tri lại mang gương mặt của một người dân.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2507,14 +2504,14 @@ Lớp ngụy trang chỉ áp dụng cho phép soi liên quan. Thám tử 🕵️
 Một kết quả soi thuận lợi là cơ hội giữ uy tín. Hãy nhớ rằng những lời khai về sau vẫn phải khớp với diễn biến.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookPacifist"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookPacifist"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Một lần tuyên bố hòa giải để ngăn làng xử người trong ngày.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Trong ngày hoặc lúc đang bầu, mở /vai để xác nhận hòa giải trước khi chốt phiếu. Bạn có một lần hủy tất cả lượt xử còn lại trong ngày, kể cả lượt bổ sung của Kẻ khuấy động 🥁. Nếu làng đã xử một người, kết quả đó vẫn tính.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookWiseElder"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookWiseElder"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Bạn đã sống qua nhiều mùa trăng dữ, và vẫn còn một lần đứng vững trước nanh Sói.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2524,28 +2521,28 @@ Bạn chịu được lần đầu bị Sói ăn theo cơ chế chống chịu c
 Nếu Xạ thủ 🔫 hoặc Thợ săn 🏹 giết bạn bằng kỹ năng, người đó bị chuyển thành Dân làng 🏡. Khả năng chống chịu không bảo đảm sống sót trước các nguồn chết khác. Vết cắn chuyển hóa của Sói đầu đàn 🐺 cũng được xử riêng.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookOracle"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookOracle"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Chọn một người để biết một vai mà họ không mang.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Chọn một người trong đêm. Quản trò có thể cho bạn biết một vai mà người ấy chắc chắn không mang. Ghi lại các vai đã loại trừ; nếu họ nhận đúng một vai đã bị loại trừ, bạn có căn cứ để chất vấn.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSandman"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSandman"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Một lần khiến cả làng bỏ qua một đêm.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Trong phần thảo luận ban ngày, chọn dùng quyền ru ngủ nếu làng cần vượt qua đêm kế tiếp an toàn. Đêm đó bị bỏ qua, kể cả lượt soi của đồng minh. Cân nhắc cái giá này trước khi dùng lần duy nhất.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookWolfMan"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookWolfMan"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Tiên tri 🔮 soi bạn thành Ma Sói 🐺. Bạn thắng cùng Người Tốt.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Bạn thuộc Người Tốt nhưng hiện thành Ma Sói 🐺 dưới mắt Tiên tri 🔮 ngay từ đầu ván. Nếu bị tố, nêu rõ lời khai, phiếu bầu và người có thể đối chứng. Người soi bạn vẫn có thể đang nói thật.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookThief"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookThief"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Bạn không chỉ lấy đi một món đồ. Bạn có thể lấy cả cuộc đời mà người khác đang đóng.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2555,21 +2552,21 @@ Trong chế độ thường, đêm đầu bạn chọn một người để lấ
 Chế độ trộm mở rộng cho thử mỗi đêm với 50% khả năng, và người bị lấy trở thành Kẻ trộm mới. Ở chế độ này, bạn không lấy được vai Sói hoặc Cương Thi 🧟. Ghé Sát nhân đơn độc 🗡️ hay nơi nguy hiểm có thể khiến bạn chết trước khi trộm. Đóng băng ảnh hưởng chế độ mở rộng, còn lượt trộm thường đêm đầu được xử riêng.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookTroublemaker"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookTroublemaker"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Một lần khiến làng có thêm một lượt bỏ phiếu.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Trong ngày, chọn dùng kỹ năng để mở thêm một lượt xử. Cả làng sẽ bỏ phiếu lần nữa nếu ván còn tiếp diễn. Hòa giải hủy các lượt xử còn lại. Nếu bạn bấm sau khi làng đã hòa giải, bạn vẫn giữ kỹ năng. Dùng khi có căn cứ về hai nghi phạm; hai lần đoán sai có thể khiến làng mất hai người.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookChemist"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookChemist"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Sau khi pha thuốc, mời một người uống cùng. Một trong hai người có thể chết.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Chờ lượt pha thuốc, rồi chọn người để mời uống khi Quản trò mở lựa chọn. Kết quả có thể khiến bạn hoặc người được mời chết. Hãy để dành quyết định cho nghi phạm có bằng chứng vì bạn cũng đang đặt mạng mình vào cuộc.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSnowWolf"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookSnowWolf"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;i&gt;Bạn khóa một cánh cửa trong đêm, khiến người bên trong mất lượt ra tay.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
@@ -2582,33 +2579,30 @@ Bạn giữ vai trò khống chế thay cho lượt săn thông thường. Bạc
 Ưu tiên người mà việc mất một lượt sẽ giúp đàn rõ rệt. Đừng quên đổi mục tiêu ở đêm kế tiếp.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookGraveDigger"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookGraveDigger"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Đào huyệt sau khi làng có người chết. Khách đến nhà có thể rơi xuống huyệt.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Ban đêm Quản trò cho biết số huyệt phải đào theo những cái chết gần đây. Việc đào diễn ra tự động. Khách tới nhà có thể gặp nạn, nên cẩn trọng khi kêu gọi Người hộ mệnh 🛡️ ghé bảo vệ bạn.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookAugur"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
-Nhận manh mối về vai vắng mặt trong ván.
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookAugur"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Mỗi sáng, thày mở sổ dân làng. Có những điều thày nhận ra nhờ dòng tên còn khuyết trên trang giấy.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
-Chờ lời báo riêng trong đêm. Mỗi điềm cho biết thêm một vai đang vắng mặt theo danh sách Quản trò xét. Ghi cả đêm nhận điềm; nếu ai nhận vai ấy, hỏi họ đã mang vai từ đầu hay vừa kế thừa.
-
-&lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="BookArsonist"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Mỗi sáng có manh mối mới, bạn biết tên một vai đang vắng mặt trong làng. Mỗi vai chỉ được báo một lần. Hãy dùng sổ để đối chiếu lời nhận vai của những người còn sống.</value></string><string key="BookArsonist"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Mỗi đêm chọn tẩm dầu một người hoặc châm lửa những nơi đã tẩm. Có thể chuẩn bị nhiều đêm rồi mới đốt. Người hộ mệnh 🛡️ có thể gột dầu hoặc bảo vệ mục tiêu. Lượt của bạn diễn ra riêng với cuộc săn của Sói.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="Spumpkin"><value>Bí ngô nổ 🎃</value></string><string key="BookSpumpkin"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="Spumpkin"><value>Bí ngô nổ 🎃</value></string><string key="BookSpumpkin"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 Có thể kích nổ để tấn công mục tiêu. Xuất hiện trong dịp cuối tháng 10.
 
 &lt;b&gt;Cách chơi&lt;/b&gt;
 Ban ngày chọn người muốn kích nổ trong tin riêng. Khi vụ nổ thành công, cả bạn và mục tiêu đều bị loại. Đây là quyết định đánh đổi mạng mình; hãy cân nhắc số người hai phe còn sống trước khi chọn.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="RoleInfoSpumpkin"><value>&lt;b&gt;Bí ngô nổ 🎃 · Phe Dân&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="RoleInfoSpumpkin"><value>&lt;b&gt;Bí ngô nổ 🎃 · Phe Dân&lt;/b&gt;
 &lt;i&gt;Bên trong vẻ ngoài ngộ nghĩnh là một tiếng nổ có thể làm sân đình im bặt.&lt;/i&gt;
 
 Ban ngày, chọn một người để thử kích nổ. Có 40% khả năng thành công, khi ấy cả bạn và mục tiêu bị loại. Nếu thất bại, Quản trò báo riêng. Bạn thắng cùng phe Dân.
@@ -2620,7 +2614,7 @@ Chọn nhà để theo dõi và nhận tin về hoạt động cùng số khách
 Ban ngày chọn nhà để rải gạo. Sau đêm, đọc dấu vết về việc chủ nhà có ra ngoài và lượng khách ghé. So sánh với người vừa khai rằng họ ở nhà cả đêm; một dấu chân cũng có thể thuộc về đồng minh.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="RoleInfoChef"><value>&lt;b&gt;Đầu bếp 🍚 · Phe Dân&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="RoleInfoChef"><value>&lt;b&gt;Đầu bếp 🍚 · Phe Dân&lt;/b&gt;
 &lt;i&gt;Một nắm gạo rắc trước cửa có thể kể lại cả đêm mà chủ nhà muốn giấu.&lt;/i&gt;
 
 Ban ngày, chọn một nhà để rắc gạo. Sau đêm đó, Quản trò cho bạn biết chủ nhà có ra ngoài và có bao nhiêu lượt ghé thăm được ghi nhận. Bạn thắng cùng phe Dân.
@@ -2632,7 +2626,7 @@ Mở /sovai để xem tương tác và những điều cần nhớ.</value></str
 Quán đón khách tự động vào ban đêm. Một Dân làng 🏡 ghé thành công ba lần sẽ trở thành Bợm rượu 🍺 và vẫn ở phe Người Tốt. Bạn có thể dùng những gì thực sự biết về lượt ghé để đối chiếu lời khai buổi sáng.
 
 &lt;b&gt;Điều kiện thắng&lt;/b&gt;
-Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ cầu án 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="RoleInfoBarkeep"><value>&lt;b&gt;Chủ quán rượu 🍶 · Phe Dân&lt;/b&gt;
+Bạn được tính thắng nếu thuộc phe thắng khi kết ván. Người Tốt thắng khi loại hết Người Xấu. Người Xấu thắng khi đạt ngang số hoặc đông hơn Người Tốt còn sống, hoặc khi làng xử Kẻ muốn bị xử 🪢. Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.</value></string><string key="RoleInfoBarkeep"><value>&lt;b&gt;Chủ quán rượu 🍶 · Phe Dân&lt;/b&gt;
 &lt;i&gt;Quán nhỏ vẫn sáng đèn. Có người ghé tìm chén rượu, có người vô tình để lại cả thân phận.&lt;/i&gt;
 
 Bạn mở quán ban đêm. Những người đang mang vai Dân làng 🏡 có thể được Quản trò chọn ngẫu nhiên để ghé. Sau ba lượt ghé thành công, một khách trở thành Bợm rượu 🍺. Bạn thắng cùng phe Dân.
@@ -2664,4 +2658,28 @@ Mở /sovai để xem tương tác và những điều cần nhớ.</value></str
   <string key="BlackDeathWinner"><value>{0} là người duy nhất sống sót qua {1}. Chúc mừng ngày Cá tháng Tư!</value></string>
   <string key="BlackDeathKilledAll"><value>Không ai trong làng sống sót qua {0}. Chúc mừng ngày Cá tháng Tư!</value></string>
   <string key="BlackDeathLovers"><value>{0} và {1} đã cùng sống sót qua {2}. Chúc mừng ngày Cá tháng Tư!</value></string>
-<string key="JiangshiDeathPublic"><value>{0} được tìm thấy lạnh ngắt với dấu răng Cương Thi 🧟. Tưởng được cắn là đổi phe? Đời đâu chiều thế. {0} đã chết vì vết cắn, không chuyển hóa.\nLá vai: {1}.</value></string><string key="HeroDeathPublic"><value>Người hùng cảm tử 🦸 {0} lao ra đỡ cú cắn của Sói thay người khác. Người được cứu còn thở, người cứu hết lượt phát biểu. {0} đã hy sinh thành công.\nLá vai: {1}.</value></string></strings>
+<string key="JiangshiDeathPublic"><value>{0} được tìm thấy lạnh ngắt với dấu răng Cương Thi 🧟. Tưởng được cắn là đổi phe? Đời đâu chiều thế. {0} đã chết vì vết cắn, không chuyển hóa.\nLá vai: {1}.</value></string><string key="HeroDeathPublic"><value>Người hùng cảm tử 🦸 {0} lao ra đỡ cú cắn của Sói thay người khác. Người được cứu còn thở, người cứu hết lượt phát biểu. {0} đã hy sinh thành công.\nLá vai: {1}.</value></string><string key="Shaman"><value>Thày cúng 🔔</value></string>
+<string key="RoleInfoShaman"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Tiếng chuông vừa dứt, người soi quẻ đã nhìn thấy bóng một Tiên tri. Trong tay thày, chiếc lốt Sói lại tìm được chủ mới.
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Ai soi bạn cũng thấy Tiên tri. Từ đêm thứ hai, bạn biết những Sói còn sống. Mỗi đêm, bạn có thể chọn một Sói rồi chọn một Người Tốt. Nếu cả ba còn sống khi nghi lễ hoàn tất, hai người được chọn trao đổi cả vai lẫn phe.</value></string>
+<string key="AboutShaman"><value>Tiếng chuông vừa dứt, người soi quẻ đã nhìn thấy bóng một Tiên tri. Trong tay thày, chiếc lốt Sói lại tìm được chủ mới. Ai soi bạn cũng thấy Tiên tri. Từ đêm thứ hai, bạn biết những Sói còn sống. Mỗi đêm, bạn có thể chọn một Sói rồi chọn một Người Tốt. Nếu cả ba còn sống khi nghi lễ hoàn tất, hai người được chọn trao đổi cả vai lẫn phe.</value></string>
+<string key="BookShaman"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Tiếng chuông vừa dứt, người soi quẻ đã nhìn thấy bóng một Tiên tri. Trong tay thày, chiếc lốt Sói lại tìm được chủ mới.
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Ai soi bạn cũng thấy Tiên tri. Từ đêm thứ hai, bạn biết những Sói còn sống. Mỗi đêm, bạn có thể chọn một Sói rồi chọn một Người Tốt. Nếu cả ba còn sống khi nghi lễ hoàn tất, hai người được chọn trao đổi cả vai lẫn phe.</value></string>
+<string key="Medium"><value>Kẻ Cầu Cơ 🕯️</value></string>
+<string key="RoleInfoMedium"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Giữa vòng nến, con cơ dừng trước tên một người trong làng. Đến sáng, người ấy mở mắt với một thân phận khác.
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Từ đêm thứ ba, mỗi đêm bạn có thể chọn một Người Tốt để gọi hồn nhập vào. Cuối đêm, nếu bạn còn sống và người ấy vẫn còn sống, còn thuộc phe Tốt, họ nhận ngẫu nhiên một vai Xấu đang bật và chuyển sang phe Xấu.</value></string>
+<string key="AboutMedium"><value>Giữa vòng nến, con cơ dừng trước tên một người trong làng. Đến sáng, người ấy mở mắt với một thân phận khác. Từ đêm thứ ba, mỗi đêm bạn có thể chọn một Người Tốt để gọi hồn nhập vào. Cuối đêm, nếu bạn còn sống và người ấy vẫn còn sống, còn thuộc phe Tốt, họ nhận ngẫu nhiên một vai Xấu đang bật và chuyển sang phe Xấu.</value></string>
+<string key="BookMedium"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+Giữa vòng nến, con cơ dừng trước tên một người trong làng. Đến sáng, người ấy mở mắt với một thân phận khác.
+
+&lt;b&gt;Cách chơi&lt;/b&gt;
+Từ đêm thứ ba, mỗi đêm bạn có thể chọn một Người Tốt để gọi hồn nhập vào. Cuối đêm, nếu bạn còn sống và người ấy vẫn còn sống, còn thuộc phe Tốt, họ nhận ngẫu nhiên một vai Xấu đang bật và chuyển sang phe Xấu.</value></string>
+</strings>

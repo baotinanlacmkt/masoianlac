@@ -36,7 +36,7 @@ namespace Werewolf_Node
         static readonly SemaphoreSlim buttonCleanup = new SemaphoreSlim(1, 1);
         static readonly string root = AppDomain.CurrentDomain.BaseDirectory;
         static readonly string[] commands = {"choi","lang","vai","luot","sovai","luat","quantri"};
-        static readonly string[] hints = {"Mở hoặc tìm ván của nhóm","Xem bảng trạng thái ván","Xem riêng lá bài của bạn","Mở lượt hành động của bạn","Tra cứu 45 vai","Học cách chơi và xem luật ván","Quản lý ván trong tin riêng"};
+        static readonly string[] hints = {"Mở hoặc tìm ván của nhóm","Xem bảng trạng thái ván","Xem riêng lá bài của bạn","Mở lượt hành động của bạn","Tra cứu 47 vai","Học cách chơi và xem luật ván","Quản lý ván trong tin riêng"};
         static void Main()
         {
             using var instance = new Mutex(true, "MaSoiHoiBan_DangChay", out var first);
@@ -335,10 +335,10 @@ namespace Werewolf_Node
                 Đến giờ xử, bấm <b>Đi bỏ phiếu</b> và chọn người trong tin riêng. Thông thường, người nhiều phiếu nhất bị loại; nếu hòa ở vị trí đầu, làng không xử ai. Lỡ hai lần bầu chính liên tiếp sau khi nhận được phiếu sẽ khiến bạn bị loại vì vắng mặt. Hòa giải hủy các lượt xử còn lại hôm đó.
 
                 🏮 <b>Ai được nghe hồi mõ cuối?</b>
-                <b>Người Tốt</b> thắng khi loại hết Người Xấu. <b>Người Xấu</b> thắng khi số Người Xấu còn sống bằng hoặc vượt số Người Tốt. Nếu cả làng cùng bị loại, ván hòa. Nếu làng bỏ phiếu xử Kẻ cầu án, Người Xấu thắng ngay, kể cả khi Kẻ cầu án là người xấu cuối cùng. Chết bởi Sói, lửa, súng hoặc liên kết tình nhân không kích hoạt chiến thắng này.
+                <b>Người Tốt</b> thắng khi loại hết Người Xấu. <b>Người Xấu</b> thắng khi số Người Xấu còn sống bằng hoặc vượt số Người Tốt. Nếu cả làng cùng bị loại, ván hòa. Nếu làng bỏ phiếu xử Kẻ muốn bị xử, Người Xấu thắng ngay, kể cả khi Kẻ muốn bị xử là người xấu cuối cùng. Chết bởi Sói, lửa, súng hoặc liên kết tình nhân không kích hoạt chiến thắng này.
                 <b>Kết quả cá nhân</b> tính theo phe lúc kết ván. Mỗi thành viên phe thắng được 1 điểm cho bảng xếp hạng của làng, kể cả người đã bị loại. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Từ khi công bố người chết, Quản trò sẽ xóa tin nhóm của họ đến hết ván. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
 
-                /lang tìm bảng ván · /vai đọc lại lá bài riêng · /luot mở lượt đang chờ · /sovai tra cứu đủ 45 vai.
+                /lang tìm bảng ván · /vai đọc lại lá bài riêng · /luot mở lượt đang chờ · /sovai tra cứu đủ 47 vai.
                 """;
             var settings = room == null
                 ? "Mặc định, phòng 5–7 người dùng bộ Cơ bản. Từ 8 người dùng bộ Nâng cao. Chủ phòng có thể chọn Nâng cao cho phòng nhỏ."
@@ -544,7 +544,7 @@ namespace Werewolf_Node
                 ITeam.Wolf => "Người Xấu chiến thắng",
                 ITeam.Cult => "Hội kín chiến thắng",
                 ITeam.Lovers => "Cặp tình nhân chiến thắng",
-                ITeam.Tanner => "Kẻ cầu án chiến thắng",
+                ITeam.Tanner => "Kẻ muốn bị xử chiến thắng",
                 ITeam.SerialKiller => "Sát nhân đơn độc chiến thắng",
                 ITeam.Arsonist => "Kẻ phóng hỏa chiến thắng",
                 _ => "Ván kết thúc không có người thắng"

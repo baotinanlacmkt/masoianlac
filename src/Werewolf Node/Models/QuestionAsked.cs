@@ -37,5 +37,8 @@
         Freeze,
         Douse,
         ScatterRice,
+        SelectWolf,
+        ReceiveWolf,
+        Possess,
     }
 }

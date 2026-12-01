@@ -117,7 +117,7 @@ namespace Shared
         }
 
         public static bool IsBad(IRole role) => role is IRole.Wolf or IRole.AlphaWolf or IRole.WolfCub or IRole.Lycan
-            or IRole.SnowWolf or IRole.Sorcerer or IRole.Cultist or IRole.Tanner or IRole.SerialKiller or IRole.Arsonist;
+            or IRole.Shaman or IRole.Medium or IRole.SnowWolf or IRole.Sorcerer or IRole.Cultist or IRole.Tanner or IRole.SerialKiller or IRole.Arsonist;
 
         public static bool TryBalance(IRole disabledRoles, int maxPlayers)
         {
@@ -209,6 +209,8 @@ namespace Shared
             IRole[] nonConvertibleRoles = { IRole.Seer, IRole.GuardianAngel, IRole.Detective, IRole.Cursed, IRole.Harlot, IRole.Hunter, IRole.Doppelgänger, IRole.Wolf, IRole.AlphaWolf, IRole.WolfCub, IRole.SerialKiller, IRole.Lycan, IRole.Thief, IRole.SnowWolf };
             switch (role)
             {
+                case IRole.Shaman: return 5;
+                case IRole.Medium: return 9;
                 case IRole.Villager:
                     return 1;
                 case IRole.Drunk:

@@ -2354,4 +2354,12 @@
   <!-- {1} - (player) was (role) -->
     <value>{0}'s idea of visiting the bar tonight was not a great one... It was set on fire! Everyone inside the bar burned down with it. {1}</value>
   </string>
+<string key="Shaman"><value>Thày cúng 🔔</value></string>
+<string key="RoleInfoShaman"><value>Người Xấu. Khi bị soi, bạn hiện là Tiên tri. Từ đêm 2, bạn biết danh sách Sói. Mỗi đêm từ lúc đó, chọn một Sói và một Người Tốt còn sống để hai người đổi vai và phe vào cuối đêm.</value></string>
+<string key="AboutShaman"><value>Khi bị soi, bạn hiện là Tiên tri. Từ đêm 2, bạn biết danh sách Sói. Mỗi đêm từ lúc đó, chọn một Sói và một Người Tốt còn sống để hai người đổi vai và phe vào cuối đêm.</value></string>
+<string key="BookShaman"><value>Người Xấu. Khi bị soi, bạn hiện là Tiên tri. Từ đêm 2, bạn biết danh sách Sói. Mỗi đêm từ lúc đó, chọn một Sói và một Người Tốt còn sống để hai người đổi vai và phe vào cuối đêm.</value></string>
+<string key="Medium"><value>Kẻ Cầu Cơ 🕯️</value></string>
+<string key="RoleInfoMedium"><value>Người Xấu. Mỗi đêm từ đêm 3, chọn một Người Tốt còn sống. Cuối đêm họ nhận ngẫu nhiên một vai Xấu đang bật và thắng cùng phe Xấu.</value></string>
+<string key="AboutMedium"><value>Mỗi đêm từ đêm 3, chọn một Người Tốt còn sống. Cuối đêm họ nhận ngẫu nhiên một vai Xấu đang bật và thắng cùng phe Xấu.</value></string>
+<string key="BookMedium"><value>Người Xấu. Mỗi đêm từ đêm 3, chọn một Người Tốt còn sống. Cuối đêm họ nhận ngẫu nhiên một vai Xấu đang bật và thắng cùng phe Xấu.</value></string>
 </strings>

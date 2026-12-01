@@ -924,6 +924,17 @@ namespace Werewolf_Node
                 else if (qtype == player.CurrentQuestion.QType)
                     player.Choice = long.Parse(choice);
 
+                if (qtype == QuestionType.SelectWolf && player.CurrentQuestion.QType == qtype)
+                {
+                    player.Choice2 = player.Choice;
+                    player.Choice = 0;
+                    ReplyToCallback(query, GetLocaleString("ChoiceAccepted"));
+                    var options = Players.Where(p => !p.IsDead && p.Team == ITeam.Village)
+                        .Select(p => new[] { InlineKeyboardButton.WithCallbackData(p.Name, $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.ReceiveWolf}|{p.Id}") }).ToList();
+                    options.Add(new[] { InlineKeyboardButton.WithCallbackData(GetLocaleString("Skip"), $"vote|{Program.ClientId}|{Guid}|{(int)QuestionType.ReceiveWolf}|-1") });
+                    SendMenu(options, player, "Chọn Người Tốt để đổi vai với Sói.", QuestionType.ReceiveWolf);
+                    return;
+                }
                 if (qtype == QuestionType.Lynch && player.PlayerRole == IRole.ClumsyGuy && player.CurrentQuestion.QType == QuestionType.Lynch)
                 {
                     if (Program.R.Next(100) < 50)
@@ -1566,7 +1577,7 @@ namespace Werewolf_Node
                         return;
                 }
             }
-            if (toRole == IRole.Thief && !ThiefFull) toRole = IRole.Villager;
+            if (toRole == IRole.Thief && !ThiefFull && method != TransformationMethod.Ritual) toRole = IRole.Villager;
             // increase change roles count
             p.ChangedRolesCount++;
 
@@ -1910,6 +1921,7 @@ namespace Werewolf_Node
 
         private enum TransformationMethod
         {
+            Ritual,
             Jiangshi,
             BiteCursed,
             Traitor,
@@ -2570,7 +2582,7 @@ namespace Werewolf_Node
                 var check = Players.FirstOrDefault(x => x.Id == detect.Choice);
                 if (check != null)
                 {
-                    _ = Program.SendEvent(detect.Id, GetLocaleString("DetectiveSnoop", check.GetName(), GetDescription(check.PlayerRole)), "Skill");
+                    _ = Program.SendEvent(detect.Id, GetLocaleString("DetectiveSnoop", check.GetName(), GetDescription(check.PlayerRole == IRole.Shaman ? IRole.Seer : check.PlayerRole)), "Skill");
 
                     //if snooped non-bad-roles:
                     if (!new[] { IRole.Wolf, IRole.AlphaWolf, IRole.WolfCub, IRole.Lycan, IRole.Cultist, IRole.SerialKiller, IRole.SnowWolf, IRole.Arsonist }.Contains(check.PlayerRole))
@@ -3448,7 +3460,7 @@ namespace Werewolf_Node
                     var target = Players.FirstOrDefault(x => x.Id == seer.Choice);
                     if (target != null)
                     {
-                        var role = target.PlayerRole;
+                        var role = target.PlayerRole == IRole.Shaman ? IRole.Seer : target.PlayerRole;
                         switch (role)
                         {
                             case IRole.Beholder:
@@ -3479,7 +3491,7 @@ namespace Werewolf_Node
                 var target = Players.FirstOrDefault(x => x.Id == sorcerer.Choice);
                 if (target != null)
                 {
-                    var role = target.PlayerRole;
+                    var role = target.PlayerRole == IRole.Shaman ? IRole.Seer : target.PlayerRole;
                     switch (role)
                     {
                         case IRole.AlphaWolf:
@@ -3504,7 +3516,9 @@ namespace Werewolf_Node
             if (fool != null && !fool.Frozen)
             {
                 var target = Players.FirstOrDefault(x => x.Id == fool.Choice);
-                if (target != null)
+                if (target?.PlayerRole == IRole.Shaman)
+                    _ = Program.SendEvent(fool.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Seer)), "Skill");
+                else if (target != null)
                 {
                     var possibleRoles = Players.Where(x => !x.IsDead && x.Id != fool.Id && x.PlayerRole != IRole.Seer).Select(x => x.PlayerRole).ToList();
                     possibleRoles.Shuffle();
@@ -3540,7 +3554,9 @@ namespace Werewolf_Node
             if (oracle != null && !oracle.Frozen)
             {
                 var target = Players.FirstOrDefault(x => x.Id == oracle.Choice);
-                if (target != null)
+                if (target?.PlayerRole == IRole.Shaman)
+                    _ = Program.SendEvent(oracle.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Seer)), "Skill");
+                else if (target != null)
                 {
                     var possibleRoles = Players.Where(x => !x.IsDead && x.Id != oracle.Id && x.PlayerRole != target.PlayerRole).Select(x => x.PlayerRole).ToList();
                     possibleRoles.Shuffle();
@@ -3763,6 +3779,8 @@ namespace Werewolf_Node
 
             }
             #endregion
+
+            ResolveRituals();
 
             #region Night Death Notifications to Group
             Dictionary<IPlayer, KillMthd> hunterFinalShot = new Dictionary<IPlayer, KillMthd>();
@@ -4151,7 +4169,7 @@ namespace Werewolf_Node
                     GetDBGamePlayer(player, db).Won = player.Won;
                 }
                 game.Winner = team.ToString();
-                msg = tannerLynched ? "Làng đã bỏ phiếu loại Kẻ cầu án." : team switch
+                msg = tannerLynched ? "Làng đã bỏ phiếu loại Kẻ muốn bị xử." : team switch
                 {
                     ITeam.Village => "Làng đã loại được các đối thủ còn lại.",
                     ITeam.Wolf => "Phe Người Xấu đã giành thế áp đảo.",
@@ -4463,6 +4481,44 @@ namespace Werewolf_Node
             }
         }
 
+        private bool RitualWolf(IPlayer p) => WolfRoles.Contains(p.PlayerRole) || p.PlayerRole == IRole.SnowWolf;
+
+        private void ResolveRituals()
+        {
+            var actors = Players.Where(p => p.PlayerRole is IRole.Shaman or IRole.Medium)
+                .Select(p => (Actor: p, Role: p.PlayerRole)).ToList();
+            foreach (var (actor, role) in actors)
+            {
+                if (actor.PlayerRole != role || actor.IsDead || actor.Frozen || actor.Drunk) continue;
+                var target = Players.FirstOrDefault(p => p.Id == actor.Choice && !p.IsDead && p.Team == ITeam.Village);
+                if (target == null) continue;
+                if (role == IRole.Shaman && GameDay >= 2)
+                {
+                    var wolf = Players.FirstOrDefault(p => p.Id == actor.Choice2 && !p.IsDead && RitualWolf(p));
+                    if (wolf == null) continue;
+                    var oldRole = target.PlayerRole;
+                    var model = target.RoleModel;
+                    var bullets = target.Bullet;
+                    var used = target.HasUsedAbility;
+                    target.DormantJiangshi = false;
+                    target.Bitten = false;
+                    Transform(target, wolf.PlayerRole, TransformationMethod.Ritual, wolf.RoleModel, bullet: wolf.Bullet, hasUsedAbility: wolf.HasUsedAbility);
+                    Transform(wolf, oldRole, TransformationMethod.Ritual, model, bullet: bullets, hasUsedAbility: used);
+                }
+                else if (role == IRole.Medium && GameDay >= 3)
+                {
+                    var pool = RoleConfigHelper.GetRoles().Where(r => GameBalancing.IsBad(r) &&
+                        !((IRole)(DbGroup.RoleFlags ?? 0)).HasFlag(r)).ToList();
+                    if (pool.Count == 0) continue;
+                    target.DormantJiangshi = false;
+                    target.Bitten = false;
+                    Transform(target, pool[Program.R.Next(pool.Count)], TransformationMethod.Ritual, hasUsedAbility: false);
+                }
+                else continue;
+                Send("Nghi lễ đã thành công.", actor.Id);
+            }
+        }
+
         private void SendNightActions()
         {
             if (Players == null) return;
@@ -4480,6 +4536,21 @@ namespace Werewolf_Node
                 QuestionType qtype = QuestionType.Lynch;
                 switch (player.PlayerRole)
                 {
+                    case IRole.Shaman:
+                        if (GameDay < 2) continue;
+                        targets = targetBase.Where(RitualWolf).ToList();
+                        Send("Sói còn sống: " + string.Join(", ", targets.Select(p => p.GetName()).DefaultIfEmpty("không có")), player.Id);
+                        if (targets.Count == 0) continue;
+                        player.Choice2 = 0;
+                        msg = "Chọn Sói để hoán đổi vai.";
+                        qtype = QuestionType.SelectWolf;
+                        break;
+                    case IRole.Medium:
+                        if (GameDay < 3) continue;
+                        targets = targetBase.Where(p => p.Team == ITeam.Village).ToList();
+                        msg = "Chọn một Người Tốt để gọi hồn nhập vai.";
+                        qtype = QuestionType.Possess;
+                        break;
                     case IRole.SerialKiller:
                         targets = targetBase.ToList();
                         msg = GetLocaleString("AskKill");
