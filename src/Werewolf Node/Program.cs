@@ -535,7 +535,7 @@ namespace Werewolf_Node
             else if(copy.QType == QuestionType.Lynch) player.BallotDelivered = true;
         }
 
-        internal static void PublishResult(Werewolf game, ITeam team, string caption)
+        internal static void PublishResult(Werewolf game, ITeam team, string caption, bool tannerLynched = false)
         {
 
             var title = team switch
@@ -553,7 +553,7 @@ namespace Werewolf_Node
             Message result;
             try
             {
-                var filename = team + ".jpg";
+                var filename = (tannerLynched ? "Tanner" : team.ToString()) + ".jpg";
                 result = SendArtwork(game.ChatId, "results", filename, caption).GetAwaiter().GetResult();
             }
             catch (Exception error)

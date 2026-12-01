@@ -839,7 +839,7 @@ namespace Werewolf_Node
                     if (player.CurrentQuestion?.QType == QuestionType.Pacifist) player.CurrentQuestion = null;
                     Program.CloseAbility(player.Id, Guid);
                     _doubleLynch = false; // peace overrides trouble
-                    SendWithQueue(GetLocaleString("PacifistNoLynch", player.GetName()), artwork: "Verdict");
+                    SendWithQueue(GetLocaleString("PacifistNoLynch", player.GetName()), artwork: "PeaceVote");
 
                     ReplyToCallback(query,
                         GetLocaleString("ChoiceAccepted"));
@@ -861,7 +861,7 @@ namespace Werewolf_Node
                     {
                         player.HasUsedAbility = true;
                         _silverSpread = true;
-                        SendWithQueue(GetLocaleString("BlacksmithSpreadSilver", player.GetName()), artwork: "Skill");
+                        SendWithQueue(GetLocaleString("BlacksmithSpreadSilver", player.GetName()), artwork: "Silver");
                     }
 
                     ReplyToCallback(query,
@@ -876,7 +876,7 @@ namespace Werewolf_Node
                     {
                         player.HasUsedAbility = true;
                         _sandmanSleep = true;
-                        SendWithQueue(GetLocaleString("SandmanSleepAll", player.GetName()), artwork: "Skill");
+                        SendWithQueue(GetLocaleString("SandmanSleepAll", player.GetName()), artwork: "Sleep");
                     }
 
                     ReplyToCallback(query,
@@ -2582,7 +2582,7 @@ namespace Werewolf_Node
                 var check = Players.FirstOrDefault(x => x.Id == detect.Choice);
                 if (check != null)
                 {
-                    _ = Program.SendEvent(detect.Id, GetLocaleString("DetectiveSnoop", check.GetName(), GetDescription(check.PlayerRole == IRole.Shaman ? IRole.Seer : check.PlayerRole)), "Skill");
+                    _ = Program.SendEvent(detect.Id, GetLocaleString("DetectiveSnoop", check.GetName(), GetDescription(check.PlayerRole == IRole.Shaman ? IRole.Seer : check.PlayerRole)), "Sight");
 
                     //if snooped non-bad-roles:
                     if (!new[] { IRole.Wolf, IRole.AlphaWolf, IRole.WolfCub, IRole.Lycan, IRole.Cultist, IRole.SerialKiller, IRole.SnowWolf, IRole.Arsonist }.Contains(check.PlayerRole))
@@ -2718,7 +2718,7 @@ namespace Werewolf_Node
                 _silverSpread = false; //reset blacksmith
                 WolfCubKilled = false; //reset double kill
                 foreach (var p in Players) p.Drunk = false; //reset drunk
-                SendWithQueue(GetLocaleString("SandmanNight"), artwork: "DawnPeace");
+                SendWithQueue(GetLocaleString("SandmanNight"), artwork: "Sleep");
                 SendDawnRoster(aliveAtNightfall);
                 return;
             }
@@ -2730,7 +2730,7 @@ namespace Werewolf_Node
                     AddAchievement(w, AchievementsReworked.ThanksJunior);
             }
 
-            SendWithQueue(GetLocaleString("NightTime", nightTime.ToBold()));
+            SendWithQueue(GetLocaleString("NightTime", nightTime.ToBold()), artwork: "Night");
             SendPlayerList();
             var eligibleAtNightfall = Players.Where(p => !p.IsDead && !p.Drunk).ToArray();
             SendNightActions();
@@ -2794,8 +2794,8 @@ namespace Werewolf_Node
                         if (target.PlayerRole == IRole.SerialKiller)
                         {
                             target.Frozen = true;
-                            _ = Program.SendEvent(target.Id, GetLocaleString("SKFrozen"), "Skill");
-                            _ = Program.SendEvent(snowwolf.Id, GetLocaleString("SuccessfulFreeze", target.GetName()), "Skill");
+                            _ = Program.SendEvent(target.Id, GetLocaleString("SKFrozen"), "Freeze");
+                            _ = Program.SendEvent(snowwolf.Id, GetLocaleString("SuccessfulFreeze", target.GetName()), "Freeze");
                         }
                         else if (ga != null && ga.Choice == target.Id) // GA protects from being frozen
                         {
@@ -2807,8 +2807,8 @@ namespace Werewolf_Node
                             if (Program.R.Next(100) < 50)
                             {
                                 target.Frozen = true;
-                                _ = Program.SendEvent(target.Id, GetLocaleString("DefaultFrozen"), "Skill");
-                                _ = Program.SendEvent(snowwolf.Id, GetLocaleString("SuccessfulFreeze", target.GetName()), "Skill");
+                                _ = Program.SendEvent(target.Id, GetLocaleString("DefaultFrozen"), "Freeze");
+                                _ = Program.SendEvent(snowwolf.Id, GetLocaleString("SuccessfulFreeze", target.GetName()), "Freeze");
                             }
                             else
                             {
@@ -2822,60 +2822,60 @@ namespace Werewolf_Node
                             {
                                 case IRole.Harlot:
                                     snowwolf.FrozeHarlot = true;
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("HarlotFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("HarlotFrozen"), "Freeze");
                                     break;
                                 case IRole.Chemist:
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("ChemistFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("ChemistFrozen"), "Freeze");
                                     break;
                                 case IRole.Cultist:
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("CultistFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("CultistFrozen"), "Freeze");
                                     break;
                                 case IRole.CultistHunter:
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("CHFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("CHFrozen"), "Freeze");
                                     break;
                                 case IRole.Fool:
                                 case IRole.Seer:
                                 case IRole.Sorcerer:
                                 case IRole.Oracle:
                                 case IRole.Augur:
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("SeeingFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("SeeingFrozen"), "Freeze");
                                     break;
                                 case IRole.GuardianAngel:
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("GAFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("GAFrozen"), "Freeze");
                                     ga = null;
                                     break;
                                 case IRole.Thief:
                                     if (ThiefFull)
-                                        _ = Program.SendEvent(target.Id, GetLocaleString("ThiefFrozen"), "Skill");
+                                        _ = Program.SendEvent(target.Id, GetLocaleString("ThiefFrozen"), "Freeze");
                                     else
-                                        _ = Program.SendEvent(target.Id, GetLocaleString("DefaultFrozen"), "Skill");
+                                        _ = Program.SendEvent(target.Id, GetLocaleString("DefaultFrozen"), "Freeze");
                                     break;
                                 case IRole.GraveDigger:
                                     if (target.DugGravesLastNight < 1)
-                                        _ = Program.SendEvent(target.Id, GetLocaleString("DefaultFrozen"), "Skill");
+                                        _ = Program.SendEvent(target.Id, GetLocaleString("DefaultFrozen"), "Freeze");
                                     else
                                     {
                                         lastGrave = secondLastGrave; // tonight's graves have never been dug
-                                        _ = Program.SendEvent(target.Id, GetLocaleString("GraveDiggerFrozen"), "Skill");
+                                        _ = Program.SendEvent(target.Id, GetLocaleString("GraveDiggerFrozen"), "Freeze");
                                         target.DugGravesLastNight = 0;
                                     }
                                     break;
                                 case IRole.Chef:
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("ChefFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("ChefFrozen"), "Freeze");
                                     break;
                                 case IRole.Barkeep:
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("BarkeepFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("BarkeepFrozen"), "Freeze");
                                     break;
                                 case IRole.Arsonist:
                                     // Arsonist can act despite being frozen.
                                     // target.Frozen is still true, so the snow wolf cannot freeze them a second time in a row.
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("ArsonistNotFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("ArsonistNotFrozen"), "Freeze");
                                     break;
                                 default:
-                                    _ = Program.SendEvent(target.Id, GetLocaleString("DefaultFrozen"), "Skill");
+                                    _ = Program.SendEvent(target.Id, GetLocaleString("DefaultFrozen"), "Freeze");
                                     break;
                             }
-                            _ = Program.SendEvent(snowwolf.Id, GetLocaleString("SuccessfulFreeze", target.GetName()), "Skill");
+                            _ = Program.SendEvent(snowwolf.Id, GetLocaleString("SuccessfulFreeze", target.GetName()), "Freeze");
                         }
                         break;
                 }
@@ -2920,7 +2920,7 @@ namespace Werewolf_Node
                         if (VisitPlayer(arsonist, doused) == VisitResult.Success)
                         {
                             doused.Doused = true;
-                            _ = Program.SendEvent(arsonist.Id, GetLocaleString("Doused", doused.GetName()), "Fire");
+                            _ = Program.SendEvent(arsonist.Id, GetLocaleString("Doused", doused.GetName()), "Douse");
                         }
                     }
                 }
@@ -3269,8 +3269,8 @@ namespace Werewolf_Node
                             KillPlayer(target, KillMthd.Chemistry, killer: chemist);
                             if (target.PlayerRole == IRole.WiseElder && !chemist.IsDead)
                                 Transform(chemist, IRole.Villager, TransformationMethod.KillElder);
-                            _ = Program.SendEvent(target.Id, GetLocaleString("ChemistVisitYouSuccess"), "Skill");
-                            _ = Program.SendEvent(chemist.Id, GetLocaleString("ChemistSuccess", target.GetName()), "Skill");
+                            _ = Program.SendEvent(target.Id, GetLocaleString("ChemistVisitYouSuccess"), "Chemistry");
+                            _ = Program.SendEvent(chemist.Id, GetLocaleString("ChemistSuccess", target.GetName()), "Chemistry");
                             if (++chemist.ChemistVisitSurviveCount == 3)
                                 AddAchievement(chemist, AchievementsReworked.GoodChoiceForYou);
                             if (target.WasSavedLastNight && ga != null)
@@ -3281,8 +3281,8 @@ namespace Werewolf_Node
                             chemist.HasUsedAbility = false;
                             KillPlayer(chemist, KillMthd.Chemistry, killer: chemist);
                             chemist.ChemistFailed = true;
-                            _ = Program.SendEvent(target.Id, GetLocaleString("ChemistVisitYouFail", chemist.GetName()), "Skill");
-                            _ = Program.SendEvent(chemist.Id, GetLocaleString("ChemistFail", target.GetName()), "Skill");
+                            _ = Program.SendEvent(target.Id, GetLocaleString("ChemistVisitYouFail", chemist.GetName()), "Chemistry");
+                            _ = Program.SendEvent(chemist.Id, GetLocaleString("ChemistFail", target.GetName()), "Chemistry");
                         }
                         break;
                     case VisitResult.AlreadyDead:
@@ -3481,7 +3481,7 @@ namespace Werewolf_Node
                                 role = IRole.Villager;
                                 break;
                         }
-                        _ = Program.SendEvent(seer.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(role)), "Skill");
+                        _ = Program.SendEvent(seer.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(role)), "Sight");
                     }
                 }
             }
@@ -3497,13 +3497,13 @@ namespace Werewolf_Node
                         case IRole.AlphaWolf:
                         case IRole.Wolf:
                         case IRole.WolfCub:
-                            _ = Program.SendEvent(sorcerer.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Wolf)), "Skill");
+                            _ = Program.SendEvent(sorcerer.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Wolf)), "Sight");
                             break;
                         case IRole.Seer:
-                            _ = Program.SendEvent(sorcerer.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Seer)), "Skill");
+                            _ = Program.SendEvent(sorcerer.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Seer)), "Sight");
                             break;
                         case IRole.SnowWolf:
-                            _ = Program.SendEvent(sorcerer.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.SnowWolf)), "Skill");
+                            _ = Program.SendEvent(sorcerer.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.SnowWolf)), "Sight");
                             break;
                         default:
                             Send(GetLocaleString("SorcererOther", target.GetName()), sorcerer.Id);
@@ -3517,7 +3517,7 @@ namespace Werewolf_Node
             {
                 var target = Players.FirstOrDefault(x => x.Id == fool.Choice);
                 if (target?.PlayerRole == IRole.Shaman)
-                    _ = Program.SendEvent(fool.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Seer)), "Skill");
+                    _ = Program.SendEvent(fool.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Seer)), "Sight");
                 else if (target != null)
                 {
                     var possibleRoles = Players.Where(x => !x.IsDead && x.Id != fool.Id && x.PlayerRole != IRole.Seer).Select(x => x.PlayerRole).ToList();
@@ -3545,7 +3545,7 @@ namespace Werewolf_Node
                             // ignored
                         }
 
-                        _ = Program.SendEvent(fool.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(possibleRoles[0])), "Skill");
+                        _ = Program.SendEvent(fool.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(possibleRoles[0])), "Sight");
                     }
                 }
             }
@@ -3555,7 +3555,7 @@ namespace Werewolf_Node
             {
                 var target = Players.FirstOrDefault(x => x.Id == oracle.Choice);
                 if (target?.PlayerRole == IRole.Shaman)
-                    _ = Program.SendEvent(oracle.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Seer)), "Skill");
+                    _ = Program.SendEvent(oracle.Id, GetLocaleString("SeerSees", target.GetName(), GetDescription(IRole.Seer)), "Sight");
                 else if (target != null)
                 {
                     var possibleRoles = Players.Where(x => !x.IsDead && x.Id != oracle.Id && x.PlayerRole != target.PlayerRole).Select(x => x.PlayerRole).ToList();
@@ -3563,7 +3563,7 @@ namespace Werewolf_Node
                     possibleRoles.Shuffle();
                     if (possibleRoles.Any())
                     {
-                        _ = Program.SendEvent(oracle.Id, GetLocaleString("NegSeerSees", target.GetName(), GetDescription(possibleRoles[0])), "Skill");
+                        _ = Program.SendEvent(oracle.Id, GetLocaleString("NegSeerSees", target.GetName(), GetDescription(possibleRoles[0])), "Sight");
                     }
                     else
                     {
@@ -3585,12 +3585,12 @@ namespace Werewolf_Node
                 {
                     var roleToSee = PossibleRoles.FirstOrDefault(isNotInGame);
                     if (roleToSee == IRole.Seer && Players.Any(x => !x.IsDead && x.PlayerRole == IRole.ApprenticeSeer) && !Players.Any(x => x.PlayerRole == IRole.Seer && !x.IsDead)) roleToSee = IRole.ApprenticeSeer;  //replace Seer by AppSeer if they are about to transform
-                    _ = Program.SendEvent(augur.Id, GetLocaleString("AugurSees", GetDescription(roleToSee)), "Skill");
+                    _ = Program.SendEvent(augur.Id, GetLocaleString("AugurSees", GetDescription(roleToSee)), "Register");
                     augur.SawRoles.Add(roleToSee);
                 }
                 else
                 {
-                    _ = Program.SendEvent(augur.Id, GetLocaleString("AugurSeesNothing"), "Skill");
+                    _ = Program.SendEvent(augur.Id, GetLocaleString("AugurSeesNothing"), "Register");
                 }
             }
             #endregion
@@ -3610,19 +3610,19 @@ namespace Werewolf_Node
                         {
                             if (save.Doused && arsonist?.Choice == -2) // they were saved from burning
                             {
-                                _ = Program.SendEvent(ga.Id, GetLocaleString("GuardSavedFromFire", save.GetName()), "Fire");
-                                _ = Program.SendEvent(save.Id, GetLocaleString("GuardSavedYouFromFire"), "Fire");
+                                _ = Program.SendEvent(ga.Id, GetLocaleString("GuardSavedFromFire", save.GetName()), "Guard");
+                                _ = Program.SendEvent(save.Id, GetLocaleString("GuardSavedYouFromFire"), "Guard");
                                 save.Doused = false;
                             }
                             else
                             {
-                                _ = Program.SendEvent(ga.Id, GetLocaleString("GuardSaved", save.GetName()), "Skill");
-                                _ = Program.SendEvent(save.Id, GetLocaleString("GuardSavedYou"), "Skill");
+                                _ = Program.SendEvent(ga.Id, GetLocaleString("GuardSaved", save.GetName()), "Guard");
+                                _ = Program.SendEvent(save.Id, GetLocaleString("GuardSavedYou"), "Guard");
                             }
                         }
                         else if (save.Doused)
                         {
-                            _ = Program.SendEvent(ga.Id, GetLocaleString("CleanDoused", save.GetName()), "Skill");
+                            _ = Program.SendEvent(ga.Id, GetLocaleString("CleanDoused", save.GetName()), "Guard");
                             save.Doused = false;
                             cleanedDoused = true;
                             ga.HasCleanedDoused++;
@@ -4197,7 +4197,7 @@ namespace Werewolf_Node
                     msg += "\n" + GetLocaleString("EndTime", _timePlayed.Value.ToString(@"hh\:mm\:ss"));
                 }
                 FlushPublic();
-                Program.PublishResult(this, team, resultCaption);
+                Program.PublishResult(this, team, resultCaption, tannerLynched);
                 PublishingResult = false;
                 SendWithQueue(msg);
                 var winners = Players.Where(p => p.Won).ToArray();
@@ -4515,7 +4515,7 @@ namespace Werewolf_Node
                     Transform(target, pool[Program.R.Next(pool.Count)], TransformationMethod.Ritual, hasUsedAbility: false);
                 }
                 else continue;
-                Send("Nghi lễ đã thành công.", actor.Id);
+                _ = Program.SendEvent(actor.Id, "Nghi lễ đã thành công.", role == IRole.Shaman ? "ShamanRite" : "Possession");
             }
         }
 
