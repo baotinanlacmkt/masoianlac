@@ -102,10 +102,11 @@ namespace Werewolf_Node
                     text = "🏮 Làng đang chờ người\n"
                         + $"Đã có {players.Length} người · "
                         + (missing > 0 ? $"Cần thêm {missing} người." : "Chủ phòng có thể bấm Bắt đầu ngay.")
-                        + $"\nSảnh tự chốt sau khoảng {seconds} giây."
+                        + $"\nSảnh tự chốt sau khoảng {game.LobbySeconds} giây."
                         + $"\nBộ vai · {game.DeckName}"
                         + "\nChủ phòng · " + HostName
                         + "\n" + string.Join(", ", players.Select(p => Name(p.Name)));
+                    rows.Add(new[] { InlineKeyboardButton.WithCallbackData("⏳ Gia hạn +60 giây", "extend|" + game.Guid) });
                     if (missing == 0)
                         rows.Add(new[] { InlineKeyboardButton.WithCallbackData("▶️ Bắt đầu ngay", "begin|" + game.Guid) });
                     rows.Add(new[] { Open("Tham gia ván mới", "join" + Program.ClientId + game.Guid) });
@@ -197,6 +198,7 @@ namespace Werewolf_Node
                     if (count >= Settings.MinPlayers && !game.KillTimer)
                         rows.Add(new[] { Control("Bắt đầu ván", "begin") });
                     else text += game.KillTimer ? "\nĐang đóng sảnh." : $"\nCần thêm {Settings.MinPlayers - count} người.";
+                    if (!game.KillTimer) rows.Add(new[] { Control("⏳ Gia hạn +60 giây", "extend") });
                     rows.Add(new[] { Control("Cài đặt ván", "config") });
                 }
                 else if (game.IsInitializing) text += "\nĐang chia vai.";

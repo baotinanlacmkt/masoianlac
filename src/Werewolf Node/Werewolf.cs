@@ -25,7 +25,7 @@ namespace Werewolf_Node
     {
         public long ChatId;
         public int GameDay, GameId;
-        private int _secondsToAdd = 0;
+        internal volatile int LobbySeconds = Settings.GameJoinTime;
         public List<IPlayer> Players = new List<IPlayer>();
         public bool IsRunning,
             IsJoining = true,
@@ -50,7 +50,6 @@ namespace Werewolf_Node
         private DateTime _timeStarted;
         private TimeSpan? _timePlayed = null;
         public readonly IRole[] WolfRoles = { IRole.Wolf, IRole.AlphaWolf, IRole.WolfCub, IRole.Lycan };
-        public List<long> HaveExtended = new List<long>();
 
         internal GameUi Ui;
 
@@ -400,36 +399,27 @@ namespace Werewolf_Node
                 //start with the joining time
                 var count = Players.Count;
 
-                for (var i = 0; i < Settings.GameJoinTime; i++)
+                while (true)
                 {
-                    if (!IsJoining || Players == null) //killed extra game
-                        return;
-
-                    if (KillTimer) //forcestart
-                        break;
-
-
-
-                    if (count != Players.Count) //if a player joined, add time
+                    lock (InputGate)
                     {
-                        i = Math.Min(i, Math.Max(120, i - 30));
-                        count = Players.Count;
+                        if (!IsJoining || Players == null) return;
+                        if (KillTimer || LobbySeconds <= 0)
+                        {
+                            IsJoining = false;
+                            IsInitializing = true;
+                            break;
+                        }
+                        if (count != Players.Count)
+                        {
+                            if (LobbySeconds < Settings.GameJoinTime - 120)
+                                LobbySeconds = Math.Min(Settings.GameJoinTime - 120, LobbySeconds + 30);
+                            count = Players.Count;
+                        }
                     }
-
-                    if (_secondsToAdd != 0)
-                    {
-                        i = Math.Max(i - _secondsToAdd, Settings.GameJoinTime - Settings.MaxJoinTime);
-                        _secondsToAdd = 0;
-                    }
-                    Ui?.SetSeconds(Settings.GameJoinTime - i);
+                    Ui?.SetSeconds(LobbySeconds);
                     Thread.Sleep(1000);
-                }
-
-                lock (InputGate)
-                {
-                    if (!IsJoining) return;
-                    IsJoining = false;
-                    IsInitializing = true;
+                    lock (InputGate) LobbySeconds--;
                 }
                 Ui?.Refresh();
 
@@ -2196,22 +2186,17 @@ namespace Werewolf_Node
                 return "Đã chốt sảnh. Chuẩn bị nhận vai!";
             }
         }
-        public void ExtendTime(long id, bool admin, int seconds)
+        internal string ExtendLobby(long user)
         {
-            if (!IsJoining) return;
-            var p = Players.FirstOrDefault(x => x.TeleUser.Id == id);
-            if (p != null)
+            lock (InputGate)
             {
-                if (HaveExtended.Contains(p.TeleUser.Id) && !admin)
-                {
-                    SendWithQueue(GetLocaleString("CantExtend"));
-                    return;
-                }
-                _secondsToAdd = seconds;
-                HaveExtended.Add(p.TeleUser.Id);
+                if (user != Ui.HostId) return "Chỉ chủ phòng mới có thể gia hạn.";
+                if (!IsJoining || KillTimer || LobbySeconds <= 0) return "Sảnh đã chốt.";
+                LobbySeconds += 60;
+                return $"Đã gia hạn 60 giây. Sảnh còn {LobbySeconds} giây.";
             }
-            return;
         }
+
         private void LynchCycle()
         {
             if (!IsRunning) return;

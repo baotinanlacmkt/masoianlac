@@ -740,10 +740,11 @@ namespace Werewolf_Node
                 await BookCard(id, index);
                 return;
             }
-            if(a.Length==2 && a[0]=="begin"){
+            if(a.Length==2 && (a[0]=="begin" || a[0]=="extend")){
                 string reply = games.TryGetValue(id,out var lobby) && lobby.Guid==a[1] && lobby.Ui.BoardMessageId==q.Message.MessageId
-                    ? lobby.RequestStart(uid) : "Bảng sảnh này đã hết hiệu lực.";
+                    ? (a[0]=="extend" ? lobby.ExtendLobby(uid) : lobby.RequestStart(uid)) : "Bảng sảnh này đã hết hiệu lực.";
                 await Bot.AnswerCallbackQueryAsync(q.Id,reply);
+                if (a[0]=="extend" && lobby?.Guid==a[1] && lobby.Ui.HostId==uid) await lobby.Ui.RefreshAsync();
                 return;
             }
             if(a.Length==3 && a[0]=="host"){
@@ -752,6 +753,11 @@ namespace Werewolf_Node
                     await Bot.AnswerCallbackQueryAsync(q.Id,"Bảng quản lý này không còn khả dụng cho bạn.");return;
                 }
                 var action=a[2];
+                if(action=="extend"){
+                    await Bot.AnswerCallbackQueryAsync(q.Id,room.ExtendLobby(uid));
+                    await room.Ui.RefreshAsync(openManager:true);
+                    return;
+                }
                 if(action=="begin"){
                     await Bot.AnswerCallbackQueryAsync(q.Id,room.RequestStart(uid));
                     return;

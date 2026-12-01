@@ -156,8 +156,8 @@ class Tests
                 bool chaos=pass%5==0;
                 var roles=GameBalancing.Balance(IRole.None,size,chaos,true,out _);
                 if(roles.Count!=size || roles.Count(GameBalancing.IsBad)!=(size+1)/4 + (size==6 && roles.Contains(IRole.Cultist) ? 1 : 0) ||
-                    !roles.Any(r=>GameBalancing.WolfRoles.Contains(r) || (size==5 && (r is IRole.SerialKiller or IRole.Arsonist))) || roles.Count(r=>r==IRole.Mason)==1 ||
-                    !roles.Any(r=>r is IRole.Seer or IRole.ApprenticeSeer or IRole.Detective) ||
+                    !roles.Any(r=>GameBalancing.WolfRoles.Contains(r) || ((chaos || size==5) && (r is IRole.SerialKiller or IRole.Arsonist))) || roles.Count(r=>r==IRole.Mason)==1 ||
+                    (!chaos && !roles.Any(r=>r is IRole.Seer or IRole.ApprenticeSeer or IRole.Detective)) ||
                     (!chaos&&size>=6&&!roles.Any(r=>r is IRole.GuardianAngel or IRole.CultistHunter or IRole.Blacksmith or IRole.Sandman)) ||
                     (size<6&&roles.Contains(IRole.Cultist)) || (!chaos&&size>5&&size<8&&roles.Any(r=>r is IRole.SerialKiller or IRole.Arsonist)))
                     throw new Exception("Invalid deal at "+size);
@@ -350,6 +350,12 @@ class Tests
         await Click(host,host,"host|"+room.Guid+"|pace",room.Ui.ManagerMessageId);
         using(var saved=new WWContext()) Check(room.NightSeconds!=originalPace &&
             saved.Groups.Single(x=>x.GroupId==chat).NightTime==room.NightSeconds,"host settings committed immediately");
+        var beforeExtension=room.LobbySeconds;
+        await Click(chat,guest,"extend|"+room.Guid,room.Ui.BoardMessageId);
+        Check(room.LobbySeconds<=beforeExtension,"guest cannot extend");
+        await Click(chat,host,"extend|"+room.Guid,room.Ui.BoardMessageId);
+        await Click(host,host,"host|"+room.Guid+"|extend",room.Ui.ManagerMessageId);
+        Check(room.LobbySeconds>=beforeExtension+117,"two host extensions add two minutes");
         Check(room.Snapshot().Single().Id==host,"host automatically joins");
         await Click(host,host,"leave|"+room.Guid,1);Check(room.Snapshot().Length==0,"join and leave lobby in PM");
         await Click(guest,guest,"take|"+room.Guid,1);Check(room.Ui.HostId==host,"ordinary member cannot take over");

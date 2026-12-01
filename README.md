@@ -53,3 +53,7 @@ Người chơi được tính thắng nếu thuộc phe thắng khi kết ván. 
 Cương Thi thay Hội viên bí mật, Người hùng cảm tử thay Thợ săn Hội kín. Cập nhật cả src và media/roles cùng các sổ vai đi kèm.
 
 Bảng điểm của mỗi làng bắt đầu tuần mới lúc 00:00 thứ Hai theo giờ Việt Nam. Ván được tính theo thời điểm kết thúc.
+
+Khi sảnh đang mở, chủ phòng bấm **⏳ Gia hạn +60 giây** trên bảng nhóm hoặc trong Quản lý bàn. Mỗi lần bấm cộng thêm một phút vào thời gian còn lại. Chủ phòng có thể bấm nhiều lần và vẫn có thể bắt đầu sớm khi đủ người.
+
+Hỗn loạn trộn riêng các vai Tốt và Xấu đang bật. Ví dụ bàn 8 người chia 2 suất Xấu, bàn 12 người chia 3. Bot giữ ít nhất một vai có thể tấn công chủ động (Sói săn, Sát nhân hoặc Kẻ phóng hỏa), còn vai điều tra và bảo vệ có thể vắng mặt. Bàn 6 người vẫn có cơ hội nhận thêm một Cương Thi tiềm ẩn, khởi đầu thuộc phe Tốt.
