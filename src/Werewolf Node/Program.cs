@@ -385,6 +385,17 @@ namespace Werewolf_Node
                 }
                 if (lastFinished.TryRemove(id, out var oldBoard)) await oldBoard.CloseReplay();
                 await room.Ui.RefreshAsync(openManager:true);
+                // Trưởng phòng tự vào làng khi mở bàn. Gửi được bảng quản lý vào tin riêng
+                // nghĩa là Quản trò nhắn riêng được cho họ, nên đánh dấu Sẵn sàng luôn.
+                if (room.Ui.ManagerMessageId != 0)
+                {
+                    var owner = room.Snapshot().FirstOrDefault(p => p.Id == host.Id);
+                    if (owner != null && !owner.HasPM)
+                    {
+                        owner.HasPM = true;
+                        await room.Ui.RefreshAsync();
+                    }
+                }
                 return null;
             }
             finally { gate.Release(); }
@@ -407,7 +418,16 @@ namespace Werewolf_Node
                     var target=games.Values.FirstOrDefault(g=>g.Guid==arg.Substring(4+ClientId.Length));
                     if(target==null || !target.IsJoining){await Say(id,"Sảnh đã đóng. Gõ /lang trong nhóm để xem ván.");return;}
                     var already=Mine(uid);
-                    if(already!=null){await Say(id,already==target?"Bạn đã vào làng.":"Bạn đang ở một ván khác.");return;}
+                    if(already!=null){
+                        if(already==target){
+                            // Người đã ngồi sẵn (vd: trưởng phòng) bấm Tham gia: đã mở tin riêng nên đánh dấu Sẵn sàng.
+                            var me=target.Snapshot().FirstOrDefault(p=>p.Id==uid);
+                            if(me!=null && !me.HasPM){me.HasPM=true;await target.Ui.RefreshAsync(uid==target.Ui.HostId);}
+                            await Say(id,"Bạn đã vào làng và sẵn sàng.");
+                        }
+                        else await Say(id,"Bạn đang ở một ván khác.");
+                        return;
+                    }
                     var member=await ChatModeration.Member(target.ChatId,uid);
                     if((string)member["status"] is "left" or "kicked" || ((string)member["status"] == "restricted" && (bool?)member["is_member"] == false)){await Say(id,"Bạn cần vào nhóm đang mở ván.");return;}
                     lock (membership)
