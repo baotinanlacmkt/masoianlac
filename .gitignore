@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+.vs/
+.idea/
+*.user
+
+# Secrets and runtime data
+.env
+*.db
+*.db-shm
+*.db-wal
+lang.db
+
+# OS noise
+.DS_Store
+Thumbs.db

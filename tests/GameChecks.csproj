@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><StartupObject>Tests</StartupObject>
+    <LangVersion>latest</LangVersion><DefineConstants>$(DefineConstants);RELEASE</DefineConstants>
+    <EnableDefaultItems>false</EnableDefaultItems><AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/**/*.cs" Exclude="**/Properties/AssemblyInfo.cs;**/obj/**;**/bin/**;../src/Werewolf Node/Helpers/ImageHelper.cs"/>
+
+    <Content Include="../src/Languages/*.xml" Link="Languages/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="../media/**/*" Link="media/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11"/>
+    <PackageReference Include="Telegram.Bot" Version="19.0.0-preview.1"/>
+    <Compile Include="Tests.cs"/><PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
+  </ItemGroup>
+</Project>
