@@ -107,6 +107,7 @@ namespace Werewolf_Node
                         + "\nChủ phòng · " + HostName
                         + "\n" + string.Join(", ", players.Select(p => Name(p.Name)));
                     rows.Add(new[] { InlineKeyboardButton.WithCallbackData("⏳ Gia hạn +60 giây", "extend|" + game.Guid) });
+                    rows.Add(new[] { InlineKeyboardButton.WithCallbackData("📣 Thông báo cho cả làng", "invite|" + game.Guid) });
                     if (missing == 0)
                         rows.Add(new[] { InlineKeyboardButton.WithCallbackData("▶️ Bắt đầu ngay", "begin|" + game.Guid) });
                     rows.Add(new[] { Open("Tham gia ván mới", "join" + Program.ClientId + game.Guid) });

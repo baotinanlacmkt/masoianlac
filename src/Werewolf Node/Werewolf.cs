@@ -2547,12 +2547,12 @@ namespace Werewolf_Node
                         switch (check.PlayerRole)
                         {
                             case IRole.WiseElder:
-                                SendWithQueue(GetLocaleString("Detonation", spumpkin.GetName(), check.GetName(), !DbGroup.HasFlag(GroupConfig.ShowRolesDeath) ? "" : $"{check.GetName()} {GetLocaleString("Was")} {GetDescription(check.PlayerRole)}"), artwork: "Skill");
+                                SendWithQueue(GetLocaleString("Detonation", spumpkin.GetName(), check.GetName(), !DbGroup.HasFlag(GroupConfig.ShowRolesDeath) ? "" : $"{check.GetName()} {GetLocaleString("Was")} {GetDescription(check.PlayerRole)}"), artwork: "PumpkinBurst");
                                 SendWithQueue(GetLocaleString("DetonatedWiseElder", spumpkin.GetName(), check.GetName()));
                                 Transform(spumpkin, IRole.Villager, TransformationMethod.KillElder);
                                 break;
                             default:
-                                SendWithQueue(GetLocaleString("Detonation", spumpkin.GetName(), check.GetName(), !DbGroup.HasFlag(GroupConfig.ShowRolesDeath) ? "" : $"{check.GetName()} {GetLocaleString("Was")} {GetDescription(check.PlayerRole)}"), artwork: "Skill");
+                                SendWithQueue(GetLocaleString("Detonation", spumpkin.GetName(), check.GetName(), !DbGroup.HasFlag(GroupConfig.ShowRolesDeath) ? "" : $"{check.GetName()} {GetLocaleString("Was")} {GetDescription(check.PlayerRole)}"), artwork: "PumpkinBurst");
                                 break;
                         }
                         KillPlayer(spumpkin, killMethod: null, killer: null, isNight: false);
@@ -2611,13 +2611,13 @@ namespace Werewolf_Node
         internal static bool BiteInfects(int roll) => roll < 25;
         internal static bool HeroIntervenes(int roll) => roll < 30;
 
-        private void BecomeJiangshi(IPlayer player, string reason)
+        private void BecomeJiangshi(IPlayer player, string reason, string artwork)
         {
             player.DormantJiangshi = false;
             player.Bitten = false;
             player.Choice = 0;
             player.Choice2 = 0;
-            Send(reason, player.Id);
+            _ = Program.SendEvent(player.Id, reason, artwork);
             Transform(player, IRole.Cultist, TransformationMethod.Jiangshi, hasUsedAbility: false);
         }
 
@@ -2639,11 +2639,11 @@ namespace Werewolf_Node
             }
             if (BiteInfects(Program.R.Next(100)))
             {
-                BecomeJiangshi(victim, "Vết cắn lạnh buốt. Bạn đã hóa Cương Thi và sẽ được chọn con mồi từ đêm sau.");
+                BecomeJiangshi(victim, "Vết cắn lạnh buốt. Bạn đã hóa Cương Thi và sẽ được chọn con mồi từ đêm sau.", "JiangshiBite");
                 return true;
             }
             KillPlayer(victim, KillMthd.Eat, killer: attacker);
-            Send("Bạn đã bị Cương Thi cắn chết.", victim.Id);
+            _ = Program.SendEvent(victim.Id, "Bạn đã bị Cương Thi cắn chết.", "JiangshiBite");
             return false;
         }
 
@@ -2654,8 +2654,8 @@ namespace Werewolf_Node
             if (hero == null || !HeroIntervenes(Program.R.Next(100))) return false;
             hero.SuccessfulHeroSacrifice = true;
             KillPlayer(hero, KillMthd.Eat, killers: wolves, killedByRole: IRole.Wolf);
-            Send("Bạn đã lao ra đỡ cú cắn và hy sinh thay " + target.GetName() + ".", hero.Id);
-            Send("Người hùng cảm tử đã hy sinh để cứu bạn khỏi Sói.", target.Id);
+            _ = Program.SendEvent(hero.Id, "Bạn đã lao ra đỡ cú cắn và hy sinh thay " + target.GetName() + ".", "HeroRescue");
+            _ = Program.SendEvent(target.Id, "Người hùng cảm tử đã hy sinh để cứu bạn khỏi Sói.", "HeroRescue");
             return true;
         }
 
@@ -2684,7 +2684,7 @@ namespace Werewolf_Node
             foreach (var sleeper in Players.Where(p => ShouldAwaken(p, GameDay)).ToList())
             {
                 sleeper.DormantJiangshi = false;
-                BecomeJiangshi(sleeper, "Tiếng mõ vẫn vọng ngoài đình, nhưng trong lồng ngực bạn, tiếng tim đã im.");
+                BecomeJiangshi(sleeper, "Tiếng mõ vẫn vọng ngoài đình, nhưng trong lồng ngực bạn, tiếng tim đã im.", "JiangshiWake");
             }
             foreach (var p in Players)
             {
@@ -3768,7 +3768,7 @@ namespace Werewolf_Node
                                 AddAchievement(chef, AchievementsReworked.FoodWaste);
                         }
                     }
-                    Send(actionTracked, chef.Id);
+                    _ = Program.SendEvent(chef.Id, actionTracked, "RiceTrail");
 
                     if (visitors >= 3)
                         AddAchievement(chef, AchievementsReworked.TrafficControl);
@@ -4843,7 +4843,7 @@ namespace Werewolf_Node
                     var killed = Players.FirstOrDefault(x => x.Id == hunter.Choice && !x.IsDead);
                     if (killed != null)
                     {
-                        SendWithQueue(GetLocaleString(method == KillMthd.Lynch ? "HunterKilledFinalLynched" : "HunterKilledFinalShot", hunter.GetName(), killed.GetName(), !DbGroup.HasFlag(GroupConfig.ShowRolesDeath) ? "" : $"{killed.GetName()} {GetLocaleString("Was")} {GetDescription(killed.PlayerRole)}"));
+                        SendWithQueue(GetLocaleString(method == KillMthd.Lynch ? "HunterKilledFinalLynched" : "HunterKilledFinalShot", hunter.GetName(), killed.GetName(), !DbGroup.HasFlag(GroupConfig.ShowRolesDeath) ? "" : $"{killed.GetName()} {GetLocaleString("Was")} {GetDescription(killed.PlayerRole)}"), artwork: "LastArrow");
                         if (killed.PlayerRole == IRole.WiseElder)
                         {
                             SendWithQueue(GetLocaleString("HunterKilledWiseElder", hunter.GetName(), killed.GetName()));

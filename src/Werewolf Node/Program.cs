@@ -58,6 +58,7 @@ namespace Werewolf_Node
         {
             foreach(var path in Directory.GetFiles(Path.Combine(root,"Languages"),"*.xml"))
                 Languages[Path.GetFileNameWithoutExtension(path)] = new LangFile(path);
+            UpdateHarlotText(Languages["Vietnamese"].Doc);
             English = Languages["English"].Doc;
             WWContext.Initialize();
             Bot = new TelegramBotClient(Environment.GetEnvironmentVariable("MASOI_TOKEN"));
@@ -384,7 +385,6 @@ namespace Werewolf_Node
                 }
                 if (lastFinished.TryRemove(id, out var oldBoard)) await oldBoard.CloseReplay();
                 await room.Ui.RefreshAsync(openManager:true);
-                await AnnounceLobby(id,host);
                 return null;
             }
             finally { gate.Release(); }
@@ -592,6 +592,28 @@ namespace Werewolf_Node
 
         static int BookGroup(IRole role) => GameBalancing.IsBad(role) ? 1 : 0;
 
+        static void UpdateHarlotText(XDocument language)
+        {
+            const string name = "Gái điếm";
+            const string story = "Khi làng lên đèn, bạn xách đèn dầu đi gặp khách. Chọn đúng cửa, bạn có thể thoát một đêm Sói săn.";
+            const string action = "Mỗi đêm, bạn có thể chọn một người để ghé trong tin riêng hoặc ở nhà. Nếu Sói đến nhà khi bạn đi vắng, chúng sẽ hụt mục tiêu.";
+            const string danger = "Bạn có thể mất mạng nếu ghé nhà Sói, Sát nhân đơn độc, nạn nhân của chúng trong đêm đó hoặc một căn nhà đang cháy.";
+
+            foreach (var entry in language.Descendants("string"))
+            {
+                foreach (var value in entry.Elements("value"))
+                {
+                    value.Value = (string)entry.Attribute("key") switch
+                    {
+                        "Harlot" => name + " 🌙",
+                        "RoleInfoHarlot" => $"<b>{name} 🌙 · Phe Dân</b>\n<i>{story}</i>\n\n{action} {danger} Bạn thắng cùng phe Dân.",
+                        "BookHarlot" => $"<b>Người Tốt</b>\n<i>{story}</i>\n\n<b>Cách chơi</b>\n{action} {danger} Nếu chuyến đi an toàn, bạn nhận tin về lần ghé thăm. Đôi khi bạn có thể phát hiện người mình ghé thuộc Giáo phái.\n\n<b>Điều kiện thắng</b>\nBạn thắng cùng phe Dân.",
+                        _ => value.Value.Replace("Khách đêm", name)
+                    };
+                }
+            }
+        }
+
         static string Card(string role,string prefix="") => Languages["Vietnamese"].Doc.Descendants("string").First(x=>(string)x.Attribute("key")==prefix+role).Element("value").Value;
         static InlineKeyboardButton BookButton(string title, int group, int page) =>
             InlineKeyboardButton.WithCallbackData(title, $"book|{group}|{page}");
@@ -738,6 +760,23 @@ namespace Werewolf_Node
             {
                 await Bot.AnswerCallbackQueryAsync(q.Id);
                 await BookCard(id, index);
+                return;
+            }
+            if (a.Length == 2 && a[0] == "invite")
+            {
+                if (!games.TryGetValue(id, out var room) || room.Guid != a[1] ||
+                    room.Ui.BoardMessageId != q.Message.MessageId || !room.IsJoining || room.KillTimer)
+                {
+                    await Bot.AnswerCallbackQueryAsync(q.Id, "Bảng sảnh này đã hết hiệu lực.");
+                    return;
+                }
+                if (room.Ui.HostId != uid)
+                {
+                    await Bot.AnswerCallbackQueryAsync(q.Id, "Chỉ trưởng phòng mới có thể gọi cả làng.");
+                    return;
+                }
+                await Bot.AnswerCallbackQueryAsync(q.Id, "Đang gọi dân làng vào bàn.");
+                await AnnounceLobby(id, q.From);
                 return;
             }
             if(a.Length==2 && (a[0]=="begin" || a[0]=="extend")){
