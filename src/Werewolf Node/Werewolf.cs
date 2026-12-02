@@ -523,8 +523,6 @@ namespace Werewolf_Node
                             Role = p.PlayerRole.ToString()
                         };
                         dbp.GamePlayers.Add(gamePlayer);
-
-                        //new Task(() => { ImageHelper.GetUserImage(p.TeleUser.Id); }).Start();
                     }
 
                     db.SaveChanges();

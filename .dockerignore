@@ -1,0 +1,30 @@
+# Git và công cụ
+.git
+.gitignore
+.dockerignore
+.vs
+.idea
+*.user
+
+# Kết quả build
+bin
+obj
+**/bin
+**/obj
+
+# Dữ liệu chạy và bí mật
+.env
+*.db
+*.db-shm
+*.db-wal
+lang.db
+/data
+
+# Tài liệu và bộ test không cần cho image
+docs
+tests
+README.md
+LICENSE.md
+CAP-NHAT-*.md
+So-vai-47-vai.html
+So-vai-47-vai.md
