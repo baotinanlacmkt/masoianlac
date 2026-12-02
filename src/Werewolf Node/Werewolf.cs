@@ -4169,7 +4169,8 @@ namespace Werewolf_Node
 
                 foreach (var player in Players)
                 {
-                    player.Won = HasPersonalVictory(player, team);
+                    player.Won = HasPersonalVictory(player, team) ||
+                        (tannerLynched && player.PlayerRole == IRole.Tanner);
                     GetDBGamePlayer(player, db).Won = player.Won;
                 }
                 game.Winner = team.ToString();

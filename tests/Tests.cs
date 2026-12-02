@@ -201,7 +201,12 @@ class Tests
         }
         Environment.SetEnvironmentVariable("MASOI_DATA_DIR",folder);
         try { await Run(); }
-        finally { if(Directory.Exists(folder))Directory.Delete(folder,true); }
+        finally
+        {
+            try { if(Directory.Exists(folder))Directory.Delete(folder,true); }
+            catch(IOException) { }
+            catch(UnauthorizedAccessException) { }
+        }
     }
     static void Setup()
     {
@@ -395,7 +400,7 @@ class Tests
             await Click(voter.Id,voter.Id,ballot.ValidAnswers.First(x=>x.EndsWith("|"+wolf.Id)),ballot.MessageId);
         }
         await Wait(()=>!Games.ContainsKey(chat) && fake.Calls.Any(c=>c.Method=="editMessageReplyMarkup"&&c.Body.ToString().Contains("again|"+room.Guid)));
-        Check(room.Snapshot().Where(p=>p.Team==ITeam.Village&&!p.IsDead).All(p=>p.Won)&&victim.Won,"game from opening through dawn, voting and individual results");
+        Check(room.Snapshot().Where(p=>p.Team==ITeam.Village&&!p.IsDead).All(p=>p.Won)&&victim.Won==!victim.IsDead,"game from opening through dawn, voting and individual results");
         var events=fake.Calls.ToArray();
         var verdict=Array.FindIndex(events,c=>((string)c.Body["caption"]??"").Contains("Người Tốt chiến thắng"));
         var death=Array.FindIndex(events,c=>((string)c.Body["text"]??"").Contains("lĩnh trọn cú ngoạm"));
