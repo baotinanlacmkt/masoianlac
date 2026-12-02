@@ -2421,7 +2421,7 @@ namespace Werewolf_Node
                                     if (Players.Where(x => !x.IsDead).All(x => x.Choice == lynched.Id))
                                         AddAchievement(lynched, AchievementsReworked.TannerOverkill);
                                     //end game
-                                    lynched.DiedLastNight = true; //store the tanner who should win (DG is too complicated to handle)
+                                    lynched.DiedLastNight = true;
                                     lynched.FulfilledTannerObjective = true;
                                     DoGameEnd(ITeam.Wolf, tannerLynched: true);
                                     return;
@@ -4144,7 +4144,7 @@ namespace Werewolf_Node
         }
 
         internal static bool HasPersonalVictory(IPlayer player, ITeam winner) =>
-            winner != ITeam.NoOne && player.Team == winner;
+            winner != ITeam.NoOne && !player.IsDead && player.Team == winner;
 
         private bool DoGameEnd(ITeam team, bool tannerLynched = false)
         {
@@ -4202,7 +4202,7 @@ namespace Werewolf_Node
                 SendWithQueue(msg);
                 var winners = Players.Where(p => p.Won).ToArray();
                 if (winners.Length == 0)
-                    SendWithQueue("Ván vừa rồi khép lại mà chưa phân thắng bại. Cả làng được 0 điểm lượt này.");
+                    SendWithQueue("Ván này không có người thắng cá nhân. Cả làng được 0 điểm.");
                 foreach (var batch in winners.Chunk(20))
                 {
                     var names = batch.Select(p => Program.Mention(p.Id,

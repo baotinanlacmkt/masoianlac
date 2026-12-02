@@ -58,7 +58,7 @@ namespace Werewolf_Node
         {
             foreach(var path in Directory.GetFiles(Path.Combine(root,"Languages"),"*.xml"))
                 Languages[Path.GetFileNameWithoutExtension(path)] = new LangFile(path);
-            UpdateHarlotText(Languages["Vietnamese"].Doc);
+            UpdateVietnameseRoleText(Languages["Vietnamese"].Doc);
             English = Languages["English"].Doc;
             WWContext.Initialize();
             Bot = new TelegramBotClient(Environment.GetEnvironmentVariable("MASOI_TOKEN"));
@@ -315,7 +315,7 @@ namespace Werewolf_Node
         static InlineKeyboardButton Open(string title,string cmd) =>
             InlineKeyboardButton.WithUrl(title,"https://t.me/"+Me.Username+"?start="+cmd);
         static Werewolf Mine(long uid) => games.Values.FirstOrDefault(g=>g.Snapshot().Any(p=>p.Id==uid));
-        internal static string Rules(Werewolf g) => g==null ? "Mỗi người nhận vai riêng. Đêm dùng kỹ năng, ngày bàn luận rồi bỏ phiếu. Điều kiện thắng tùy phe và vai. Gõ /choi trong nhóm để mở ván." :
+        internal static string Rules(Werewolf g) => g==null ? "Mỗi người nhận vai riêng. Đêm dùng kỹ năng, ngày bàn luận rồi bỏ phiếu. Chỉ người còn sống thuộc phe thắng lúc kết ván mới thắng và được cộng 1 điểm. Gõ /choi trong nhóm để mở ván." :
             $"Luật ván • {g.ChatGroup}\nBộ vai: {g.DeckName}.\nĐêm đầu {g.NightSeconds+15}s · Đêm sau {g.NightSeconds}s · Thảo luận tối đa {g.DaySeconds}s (rút ngắn khi còn tối đa 5 người) · Bỏ phiếu tối đa {g.VoteSeconds}s.\nPhiếu {(g.SecretLynch?"kín":"công khai")}. Khi bị loại: {(g.ShowRolesOnDeath?"lật vai":"giữ kín vai")}. Hai lượt bỏ phiếu liên tiếp không bầu có thể bị loại.";
         static Task<Message> SendHowToPlay(long chat, Werewolf room)
         {
@@ -337,7 +337,7 @@ namespace Werewolf_Node
 
                 🏮 <b>Ai được nghe hồi mõ cuối?</b>
                 <b>Người Tốt</b> thắng khi loại hết Người Xấu. <b>Người Xấu</b> thắng khi số Người Xấu còn sống bằng hoặc vượt số Người Tốt. Nếu cả làng cùng bị loại, ván hòa. Nếu làng bỏ phiếu xử Kẻ muốn bị xử, Người Xấu thắng ngay, kể cả khi Kẻ muốn bị xử là người xấu cuối cùng. Chết bởi Sói, lửa, súng hoặc liên kết tình nhân không kích hoạt chiến thắng này.
-                <b>Kết quả cá nhân</b> tính theo phe lúc kết ván. Mỗi thành viên phe thắng được 1 điểm cho bảng xếp hạng của làng, kể cả người đã bị loại. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Từ khi công bố người chết, Quản trò sẽ xóa tin nhóm của họ đến hết ván. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
+                <b>Kết quả cá nhân</b> tính theo phe và tình trạng sống lúc kết ván. Chỉ người còn sống thuộc phe thắng mới thắng và được cộng 1 điểm vào bảng xếp hạng làng. Tất cả người chơi còn lại đều thua. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Từ khi công bố người chết, Quản trò sẽ xóa tin nhóm của họ đến hết ván. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
 
                 /lang tìm bảng ván · /vai đọc lại lá bài riêng · /luot mở lượt đang chờ · /sovai tra cứu đủ 47 vai.
                 """;
@@ -592,9 +592,10 @@ namespace Werewolf_Node
 
         static int BookGroup(IRole role) => GameBalancing.IsBad(role) ? 1 : 0;
 
-        static void UpdateHarlotText(XDocument language)
+        static void UpdateVietnameseRoleText(XDocument language)
         {
             const string name = "Gái điếm";
+            const string villageVictory = "Bạn thắng nếu còn sống khi phe Dân thắng.";
             const string story = "Khi làng lên đèn, bạn xách đèn dầu đi gặp khách. Chọn đúng cửa, bạn có thể thoát một đêm Sói săn.";
             const string action = "Mỗi đêm, bạn có thể chọn một người để ghé trong tin riêng hoặc ở nhà. Nếu Sói đến nhà khi bạn đi vắng, chúng sẽ hụt mục tiêu.";
             const string danger = "Bạn có thể mất mạng nếu ghé nhà Sói, Sát nhân đơn độc, nạn nhân của chúng trong đêm đó hoặc một căn nhà đang cháy.";
@@ -606,9 +607,21 @@ namespace Werewolf_Node
                     value.Value = (string)entry.Attribute("key") switch
                     {
                         "Harlot" => name + " 🌙",
-                        "RoleInfoHarlot" => $"<b>{name} 🌙 · Phe Dân</b>\n<i>{story}</i>\n\n{action} {danger} Bạn thắng cùng phe Dân.",
-                        "BookHarlot" => $"<b>Người Tốt</b>\n<i>{story}</i>\n\n<b>Cách chơi</b>\n{action} {danger} Nếu chuyến đi an toàn, bạn nhận tin về lần ghé thăm. Đôi khi bạn có thể phát hiện người mình ghé thuộc Giáo phái.\n\n<b>Điều kiện thắng</b>\nBạn thắng cùng phe Dân.",
+                        "RoleInfoHarlot" => $"<b>{name} 🌙 · Phe Dân</b>\n<i>{story}</i>\n\n{action} {danger} {villageVictory}",
+                        "BookHarlot" => $"<b>Người Tốt</b>\n<i>{story}</i>\n\n<b>Cách chơi</b>\n{action} {danger} Nếu chuyến đi an toàn, bạn nhận tin về lần ghé thăm. Đôi khi bạn có thể phát hiện người mình ghé thuộc Giáo phái.\n\n<b>Điều kiện thắng</b>\n{villageVictory}",
+                        "RoleInfoTanner" => "<b>Kẻ muốn bị xử 🪢 · Người Xấu</b>\nNếu làng bỏ phiếu xử bạn, phe Người Xấu thắng ngay. Chỉ đồng đội còn sống mới được tính thắng và cộng điểm. Nếu bạn sống đến khi phe mình thắng, bạn cũng được tính thắng. Mở /sovai để xem chi tiết.",
                         _ => value.Value.Replace("Khách đêm", name)
+                            .Replace("thắng cùng phe Dân", "thắng nếu còn sống khi phe Dân thắng")
+                            .Replace("thắng cùng phe Sói", "thắng nếu còn sống khi phe Sói thắng")
+                            .Replace("thắng cùng Người Tốt", "thắng nếu còn sống khi Người Tốt thắng")
+                            .Replace("thắng cùng Người Xấu", "thắng nếu còn sống khi Người Xấu thắng")
+                            .Replace("Bạn thắng khi Quản trò xử thắng cho phe Dân.", villageVictory)
+                            .Replace("Mỗi người được tính thắng nếu thuộc phe thắng khi kết ván.", "Mỗi người được tính thắng nếu còn sống và thuộc phe thắng khi kết ván.")
+                            .Replace("Bạn được tính thắng nếu thuộc phe thắng khi kết ván.", "Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết ván.")
+                            .Replace("Bạn được tính thắng khi Người Tốt loại hết Người Xấu.", "Bạn được tính thắng nếu còn sống khi Người Tốt loại hết Người Xấu.")
+                            .Replace("Bạn được tính thắng khi phe hiện tại thắng.", "Bạn được tính thắng nếu còn sống khi phe hiện tại thắng.")
+                            .Replace("Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.", "Mỗi người còn sống thuộc phe thắng được cộng 1 điểm.")
+                            .Replace("toàn bộ Người Xấu thắng ngay", "phe Người Xấu thắng ngay")
                     };
                 }
             }
