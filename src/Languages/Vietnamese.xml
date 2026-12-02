@@ -27,7 +27,15 @@
   <string key="NotEnoughPlayers">
     <value>Làng chưa đủ mạng. Gõ /choi mở lại khi có ít nhất 5 đứa — chứ giờ vào cũng chỉ ngồi nhìn nhau.</value></string>
   <string key="StartingGameWait">
-    <value>Bạn vừa bước qua cổng làng. Bà cụ bán nước thu vội mấy chiếc ghế, dặn một câu: “Đêm có ai gọi tên cũng chớ mở cửa.” Quản trò rút một lá bài, dúi vào tay bạn. Cầm lấy. Đừng khoe. Khoe là chết.</value>
+    <value>🌑 &lt;b&gt;ĐÊM ẤY, CỔNG LÀNG ĐÓNG SỚM&lt;/b&gt;
+
+Ba hôm trước, ông thủ từ giữ đình ra đồng thăm lúa rồi không về. Người ta chỉ tìm thấy chiếc nón mê mắc trên bụi tre. Vành nón có bốn vết răng, sâu đến mức thủng cả lớp lá.
+
+Từ đó, đêm nào chó cả làng cũng tru về một hướng: hướng đình. Sáng ra, thành giếng có thêm mấy vệt cào. Bà cụ bán nước dọn hàng từ lúc mặt trời còn đỏ. Lúc đi ngang qua, bà ghé tai bạn: “Nó không ở ngoài rừng đâu con. Sáng nào nó cũng ngồi uống chè với cả làng đấy.”
+
+Tối nay, cả làng tụ về đình. Quản trò thắp một ngọn đèn dầu, xào bộ bài cũ rồi úp một lá vào lòng bàn tay từng người. Ngọn đèn chợt chao đi. Có ai đó vừa mỉm cười lâu hơn một chút.
+
+🃏 Lá bài của bạn sắp đến trong tin riêng. Đọc một mình. Giữ cho kín. Kể từ giây phút này, người ngồi cạnh bạn có thể không còn là người nữa.</value>
   </string>
   <string key="BannedForExploit" deprecated="true">
     

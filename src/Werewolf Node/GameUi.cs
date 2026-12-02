@@ -101,23 +101,24 @@ namespace Werewolf_Node
                 {
                     var missing = Math.Max(0, Settings.MinPlayers - players.Length);
                     var ready = players.Count(p => p.HasPM);
-                    var roster = string.Join(", ", players.Take(12).Select(p => Name(p.Name) + (p.HasPM ? " ✅" : " ⚠️")));
-                    if (players.Length > 12) roster += $" +{players.Length - 12} mạng nữa";
+                    var roster = string.Join("\n", players.Select((p, i) =>
+                        $"{i + 1}. {(p.HasPM ? "✅" : "⚠️")} {Name(p.Name)}"));
                     text = $"🏮 SÂN ĐÌNH · {players.Length}/{Settings.MaxPlayers} ghế\n"
-                        + $"Chủ phòng: {HostName} · Bộ vai: {game.DeckName}\n\n"
+                        + $"Chủ phòng: {HostName} · Bộ vai: {game.DeckName}\n"
+                        + $"⏳ Còn {Clock(seconds)} là chia bài\n\n"
+                        + $"════ Danh sách ({ready}/{players.Length} sẵn sàng) ════\n"
+                        + roster + "\n"
+                        + (ready < players.Length ? "⚠️ chưa mở tin riêng với Quản trò — sẽ không nhận được vai.\n" : "")
+                        + "\n"
                         + (missing > 0
-                            ? $"Thiếu {missing} mạng nữa mới mở ván. Đứng nhìn à?\n"
-                            : "Đủ ghế rồi. Bấm Bắt đầu đi, đừng để cả làng ngồi chờ.\n")
-                        + $"⏳ Còn {Clock(seconds)} là đóng cổng. Vào muộn thì nghe kể.\n"
-                        + $"Có mặt: {roster}\n"
-                        + $"Sẵn sàng {ready}/{players.Length}. ⚠️ là chưa mở tin riêng — đứa đó sẽ không nhận được vai.";
+                            ? $"Thiếu {missing} mạng nữa mới mở ván. Đứng nhìn à?"
+                            : "Đủ ghế rồi. Trưởng phòng bấm Bắt đầu đi.");
                     if (missing == 0)
                         rows.Add(new[] { InlineKeyboardButton.WithCallbackData("▶️ Bắt đầu ngay", "begin|" + game.Guid) });
                     rows.Add(new[] { Open("🙋 Tham gia", "join" + Program.ClientId + game.Guid) });
                     rows.Add(new[] {
                         InlineKeyboardButton.WithCallbackData("⏳ +60 giây", "extend|" + game.Guid),
                         InlineKeyboardButton.WithCallbackData("📣 Gọi làng", "invite|" + game.Guid) });
-                    rows.Add(new[] { Open("📖 Cách chơi", "help" + game.Guid), Open("⚙️ Quản lý bàn", "manage" + game.Guid) });
                 }
                 else if (game.IsInitializing || game.IsJoining && game.KillTimer)
                 {
@@ -129,15 +130,16 @@ namespace Werewolf_Node
                         : game.Time == Werewolf.GameTime.Lynch ? $"🗳 XỬ ÁN · NGÀY {game.GameDay}" : $"☀️ NGÀY {game.GameDay}";
                     text = (game.Paused ? "⏸ TẠM DỪNG" : game.ShotSeconds > 0 ? "🏹 PHÁT BẮN CUỐI" : phase)
                         + "\n"
-                        + (game.Paused ? "Chờ chủ phòng mở lại. Ngồi im."
-                            : game.ShotSeconds > 0 ? $"Thợ săn còn {Clock(game.ShotSeconds)} để chọn trong tin riêng."
-                            : seconds > 0 ? $"{Clock(seconds)} nữa là hết giờ."
-                            : "Đang kiểm phiếu. Đừng thở mạnh.")
-                        + $"\nCòn sống {players.Count(p => !p.PubliclyDead)}/{players.Length}\n"
-                        + string.Join(", ", players.Where(p => !p.PubliclyDead).Select(p => Name(p.Name)));
+                        + (game.Paused ? "Chờ trưởng phòng mở lại. Ngồi im."
+                            : game.ShotSeconds > 0 ? $"⏳ Thợ săn còn {Clock(game.ShotSeconds)} để chọn trong tin riêng."
+                            : seconds > 0 ? $"⏳ Còn {Clock(seconds)} là hết giờ"
+                            : "⏳ Đang kiểm phiếu. Đừng thở mạnh.")
+                        + $"\n════ Còn sống ({players.Count(p => !p.PubliclyDead)}/{players.Length}) ════\n"
+                        + string.Join("\n", players.Where(p => !p.PubliclyDead)
+                            .Select((p, i) => $"{i + 1}. {Name(p.Name)}"));
                     var dead = players.Where(p => p.PubliclyDead).ToArray();
                     if (dead.Length > 0)
-                        text += "\nĐã ngỏm: " + string.Join(", ", dead.Select(p =>
+                        text += "\n════ Đã ngỏm ════\n" + string.Join("\n", dead.Select(p =>
                             Name(p.Name) + (game.ShowRolesOnDeath ? " (" + Program.RoleName(p.PlayerRole) + ")" : "")));
                     if (!game.Paused)
                     {
@@ -195,7 +197,7 @@ namespace Werewolf_Node
                 rows.Add(new[] { Control("Nhịp · " + pace, "pace") });
                 rows.Add(new[] { Control("Lật vai khi chết · " + (game.ShowRolesOnDeath ? "Có" : "Không"), "death") });
                 rows.Add(new[] { Control("Bỏ phiếu · " + (game.SecretLynch ? "Kín" : "Công khai"), "ballot") });
-                rows.Add(new[] { Control("← Quay lại", "back") });
+                rows.Add(new[] { Control("📖 Cách chơi", "help"), Control("← Quay lại", "back") });
             }
             else
             {

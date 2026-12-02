@@ -317,29 +317,40 @@ namespace Werewolf_Node
         static Werewolf Mine(long uid) => games.Values.FirstOrDefault(g=>g.Snapshot().Any(p=>p.Id==uid));
         internal static string Rules(Werewolf g) => g==null ? "Mỗi đứa một vai. Đêm làm việc kín, ngày cãi nhau, chiều bỏ phiếu. Chỉ đứa còn sống và đứng đúng phe thắng mới được 1 điểm. Muốn chơi thì gõ /choi." :
             $"Luật ván • {g.ChatGroup}\nBộ vai: {g.DeckName}.\nĐêm đầu {g.NightSeconds+15}s · đêm sau {g.NightSeconds}s · cãi nhau tối đa {g.DaySeconds}s (còn ≤5 mạng thì cắt ngắn) · bỏ phiếu tối đa {g.VoteSeconds}s.\nPhiếu {(g.SecretLynch?"kín":"công khai")}. Chết thì {(g.ShowRolesOnDeath?"lật bài":"giấu mặt")}. Trượt hai lượt bầu liên tiếp là bị tống cổ.";
-        static Task<Message> SendHowToPlay(long chat, Werewolf room)
+        internal static Task<Message> SendHowToPlay(long chat, Werewolf room)
         {
             const string guide = """
-                🐺 <b>MA SÓI</b>
+                🐺 <b>MA SÓI · LUẬT CỦA LÀNG</b>
 
-                Sáng nay, người giữ mõ không ra đình. Bát chè trên bàn còn nguyên, cửa sau hé mở. Ngoài sân, một vệt chân dừng ngay chỗ đất chuyển sang nền gạch. Đến trưa, ai trong làng cũng kể rằng mình đã nghe tiếng động. Lạ một điều, chẳng có hai người nào nhớ cùng một giờ.
+                <i>Làng có sói. Sói biết mặt nhau, còn dân làng thì không. Đêm đêm lại có đèn tắt mãi mãi. Chiều chiều cả làng phải chỉ tay vào một người. Chỉ sai là tự tay chôn người vô tội.</i>
 
-                <b>Trước hồi mõ đầu tiên</b>
-                Ai cũng có thể gõ /choi trong nhóm. Người mở bàn đầu tiên là chủ phòng. Người chơi bấm <b>Tham gia</b> rồi mở tin riêng với Quản trò. Nếu Telegram hỏi, bấm <b>Start</b>. Khi đủ 5 người, chủ phòng bấm <b>▶️ Bắt đầu ngay</b> trên bảng sảnh của nhóm để chia vai. Lá bài riêng cho bạn biết phe, kỹ năng và điều kiện thắng. Giữ kín lá bài; những gì bạn kể với làng là lựa chọn của bạn.
+                🔔 <b>1. Gõ mõ tập hợp</b>
+                • Ai trong nhóm cũng gõ được /choi để mở bàn. Người mở bàn là <b>trưởng phòng</b> và tự có tên trong làng.
+                • Người khác bấm <b>🙋 Tham gia</b>, mở tin riêng với Quản trò, rồi bấm <b>Start</b> nếu Telegram hỏi. Tên có ✅ là đã sẵn sàng. Tên có ⚠️ là chưa mở tin riêng, nên sẽ không nhận được vai.
+                • Đủ 5 người, trưởng phòng bấm <b>▶️ Bắt đầu ngay</b>. Mỗi người nhận một lá bài riêng ghi phe, kỹ năng, điều kiện thắng. Giữ kín; nói thật hay nói dối là quyền của bạn.
 
-                🌙 <b>Khi các nhà tắt đèn</b>
-                Quản trò gọi người có việc trong đêm qua tin riêng. Tiên tri có thể soi một người, Người hộ mệnh chọn một người để bảo vệ. Nhận được lựa chọn thì bấm trước khi hết giờ; gõ /luot nếu cần mở lại. Dân làng thường chỉ cần chờ sáng.
-                Đàn Sói chọn con mồi. Sát nhân đơn độc và Kẻ phóng hỏa có hành động đêm riêng. Ở phòng từ 6 người, một Dân làng có thể thức tỉnh thành Cương Thi đầu đêm 2 hoặc đêm 3 (mỗi mốc 50%). Cả đàn có một vết cắn mỗi đêm. Người hùng cảm tử tự có 30% cơ hội chết thay người khác sắp bị Sói cắn chết. Khi đổi vai, hãy mở /vai để xem phe hiện tại.
+                🌙 <b>2. Đêm xuống: kẻ thức, người ngủ</b>
+                • Ai có việc ban đêm được Quản trò gọi trong tin riêng (Tiên tri soi, Người hộ mệnh che chở…). Chọn trước khi hết giờ; lỡ đóng thì gõ /luot.
+                • Đàn Sói bàn nhau chọn con mồi. Cả đàn chỉ có <b>một vết cắn</b> mỗi đêm. Sát nhân đơn độc và Kẻ phóng hỏa đi săn theo cách riêng.
+                • Ở phòng từ 6 người, một Dân làng có thể tỉnh dậy thành <b>Cương Thi</b> vào đầu đêm 2 hoặc đêm 3 (mỗi mốc 50%). <b>Người hùng cảm tử</b> có 30% cơ hội lao ra chết thay người sắp bị Sói cắn. Vai có thể đổi giữa ván; mở /vai để xem phe hiện tại.
 
-                ☀️ <b>Khi cả làng ra đình</b>
-                Đọc bản tin sáng trong nhóm. Có người vắng mặt, cũng có thể cả làng đều về đủ. Đừng vội theo người nói to nhất. Hãy hỏi một câu có thể kiểm chứng: “Hôm qua bạn nghi người thợ rèn. Sáng nay có chuyện gì khiến bạn đổi ý?” Một người có thể nhớ sai, giấu kỹ năng hoặc đang che cho đồng đội.
-                Đến giờ xử, bấm <b>Đi bỏ phiếu</b> và chọn người trong tin riêng. Thông thường, người nhiều phiếu nhất bị loại; nếu hòa ở vị trí đầu, làng không xử ai. Lỡ hai lần bầu chính liên tiếp sau khi nhận được phiếu sẽ khiến bạn bị loại vì vắng mặt. Hòa giải hủy các lượt xử còn lại hôm đó.
+                ☀️ <b>3. Trời sáng: cả làng ra đình</b>
+                • Bản tin sáng cho biết ai không còn thức dậy.
+                • Đừng theo người nói to nhất. Hãy hỏi những câu buộc người ta phải nhớ: “Hôm qua bạn nghi anh thợ rèn. Sao sáng nay lại đổi ý?” Kẻ nói dối hay quên lời mình đã nói.
+                • Đến giờ xử, bấm <b>🗳 Vào xiên</b> và chọn người trong tin riêng. Ai nhiều phiếu nhất bị xử; hòa ở vị trí đầu thì không ai bị xử. Nếu có người dùng kỹ năng <b>Hòa giải</b>, làng ngừng xử án đến hết ngày.
+                • Đã nhận phiếu mà bỏ lỡ hai lần bầu chính liên tiếp thì bị loại vì vắng mặt.
 
-                🏮 <b>Ai được nghe hồi mõ cuối?</b>
-                <b>Người Tốt</b> thắng khi loại hết Người Xấu. <b>Người Xấu</b> thắng khi số Người Xấu còn sống bằng hoặc vượt số Người Tốt. Nếu cả làng cùng bị loại, ván hòa. Nếu làng bỏ phiếu xử Thằng chán đời, Người Xấu thắng ngay, kể cả khi Thằng chán đời là người xấu cuối cùng. Chết bởi Sói, lửa, súng hoặc liên kết tình nhân không kích hoạt chiến thắng này.
-                <b>Kết quả cá nhân</b> tính theo phe và tình trạng sống lúc kết ván. Chỉ người còn sống thuộc phe thắng mới thắng và được cộng 1 điểm vào bảng xếp hạng làng. Tất cả người chơi còn lại đều thua. <b>Khi bị loại</b>, bạn có thể tiếp tục theo dõi. Hãy theo dõi trong nhóm và giữ kín manh mối. Từ khi công bố người chết, Quản trò sẽ xóa tin nhóm của họ đến hết ván. Nếu Quản trò gửi lượt kỹ năng cuối, hãy quyết định trong thời gian cho phép.
+                🏮 <b>4. Ai còn nghe được hồi mõ cuối?</b>
+                • <b>Người Tốt</b> thắng khi loại hết Người Xấu.
+                • <b>Người Xấu</b> thắng khi số Người Xấu còn sống bằng hoặc nhiều hơn số Người Tốt.
+                • Cả làng cùng bị loại thì ván hòa.
+                • Nếu làng bỏ phiếu xử <b>Thằng chán đời</b>, Người Xấu thắng ngay, kể cả khi hắn là người xấu cuối cùng. Hắn chết vì Sói, lửa, súng hay vì người yêu chết theo thì không tính.
+                • Chỉ ai <b>còn sống và thuộc phe thắng</b> mới thắng và được cộng 1 điểm vào bảng xếp hạng làng. Những người còn lại đều thua.
 
-                /lang tìm bảng ván · /vai đọc lại lá bài riêng · /luot mở lượt đang chờ · /sovai tra cứu đủ 47 vai.
+                👻 <b>Khi bạn đã bị loại</b>
+                Người chết không được nói: từ lúc bị công bố, tin nhắn của bạn trong nhóm sẽ bị xóa đến hết ván. Cứ ngồi xem và giữ kín manh mối. Nếu nhận lượt kỹ năng cuối, hãy quyết định trước khi hết giờ.
+
+                📜 /lang tìm bảng ván · /vai đọc lại lá bài · /luot mở lượt đang chờ · /sovai tra cứu đủ 47 vai · /luat đọc lại luật này
                 """;
             var settings = room == null
                 ? "Mặc định, phòng 5–7 người dùng bộ Cơ bản. Từ 8 người dùng bộ Nâng cao. Chủ phòng có thể chọn Nâng cao cho phòng nhỏ."
@@ -453,6 +464,10 @@ namespace Werewolf_Node
                     await OpenTurn(id, games.Values.FirstOrDefault(g => g.Guid == arg.Substring(4)));
                     return;
                 }
+                if (arg == "help") {
+                    await SendHowToPlay(id, Mine(uid));
+                    return;
+                }
                 if (arg.StartsWith("help")) {
                     var room = games.Values.FirstOrDefault(g => g.Guid == arg.Substring(4));
                     await SendHowToPlay(id, room);
@@ -485,11 +500,13 @@ namespace Werewolf_Node
             }
             if(cmd=="vai"){
                 if(!pm){await Say(id,"Mở tin riêng để xem lá bài.",Open("Xem vai riêng","vai"));return;}
-                game=Mine(uid);var p=game?.Players?.FirstOrDefault(x=>x.Id==uid);
-                if(p==null || !game.IsRunning || game.IsInitializing){await Say(id,"Bạn chưa nhận vai trong ván đang chơi.");return;}
-                await SendPlayerCard(game,p);
-                if(!p.IsDead && !p.HasUsedAbility && (p.PlayerRole==IRole.Mayor || p.PlayerRole==IRole.Pacifist)){
-                    bool mayor=p.PlayerRole==IRole.Mayor;
+                game=Mine(uid);
+                if(game==null || !game.IsRunning || game.IsInitializing){await Say(id,"Bạn chưa nhận vai trong ván đang chơi.");return;}
+                var card=game.Snapshot().FirstOrDefault(x=>x.Id==uid);
+                if(card==null){await Say(id,"Bạn chưa nhận vai trong ván đang chơi.");return;}
+                await SendPlayerCard(game,card);
+                if(!card.IsDead && !card.HasUsedAbility && (card.PlayerRole==IRole.Mayor || card.PlayerRole==IRole.Pacifist)){
+                    bool mayor=card.PlayerRole==IRole.Mayor;
                     if(abilityPrompts.TryRemove(uid,out var previousPrompt))
                         await ClearButtons(uid,previousPrompt.MessageId);
                     var prompt = await Say(uid,mayor?"Công khai để phiếu của bạn tính thành hai?":"Hòa giải để dừng bỏ phiếu hôm nay?",
@@ -499,9 +516,23 @@ namespace Werewolf_Node
                 return;
             }
             if(cmd=="sovai"){if(pm) await Book(id);else await Say(id,"Tra cứu riêng để giữ kín suy luận của bạn.",Open("Mở Sổ vai","sovai"));return;}
-            if(cmd=="luat"){await SendHowToPlay(id,pm?Mine(uid):game);return;}
+            if(cmd=="luat"){
+                if(!pm){await Say(id,"Mở tin riêng để đọc luật và giữ kín vai của bạn.",Open("Đọc luật riêng","help"));return;}
+                await SendHowToPlay(id,Mine(uid));return;
+            }
             if(cmd=="welcome" || cmd=="choi"){
-                await Say(id,"🏮 Quản trò chào bạn! Trong nhóm, gõ /choi rồi bấm Tham gia. Bạn nhận vai và dùng kỹ năng tại đây. Gõ /luat để xem hướng dẫn. Chủ phòng dùng /quantri để quản lý ván.");
+                var mine=games.Values.FirstOrDefault(g=>g.Snapshot().Any(p=>p.Id==uid));
+                var rows=new List<InlineKeyboardButton[]>();
+                rows.Add(new[]{
+                    InlineKeyboardButton.WithCallbackData("📖 Cách chơi","helpme"),
+                    InlineKeyboardButton.WithCallbackData("📜 Sổ vai","book")});
+                if(mine!=null)
+                    rows.Add(new[]{InlineKeyboardButton.WithCallbackData("📋 Lá bài của bạn","mycard")});
+                if(mine!=null && mine.Ui?.HostId==uid)
+                    rows.Add(new[]{InlineKeyboardButton.WithCallbackData("⚙️ Cài đặt bàn","mysettings")});
+                await Bot.SendTextMessageAsync(uid,
+                    "🏮 Quản trò chào bạn! Trong nhóm, gõ /choi rồi bấm Tham gia. Bạn nhận vai và dùng kỹ năng tại đây.",
+                    disableWebPagePreview:true,replyMarkup:new InlineKeyboardMarkup(rows));
                 foreach(var room in games.Values.Where(g=>g.Ui?.HostId==uid))
                     await room.Ui.RefreshAsync(openManager:true);
             }
@@ -708,6 +739,43 @@ namespace Werewolf_Node
         static async Task Click(CallbackQuery q){
             if(q.Message==null || q.Data==null)return;
             var a=q.Data.Split('|'); var id=q.Message.Chat.Id; var uid=q.From.Id;
+            if (id == uid && a.Length == 1 && (a[0] == "helpme" || a[0] == "mycard" || a[0] == "mysettings"))
+            {
+                if (a[0] == "helpme")
+                {
+                    await Bot.AnswerCallbackQueryAsync(q.Id);
+                    await SendHowToPlay(uid, Mine(uid));
+                    return;
+                }
+                if (a[0] == "mycard")
+                {
+                    var living = Mine(uid);
+                    var self = living?.Snapshot().FirstOrDefault(x => x.Id == uid);
+                    if (living == null || !living.IsRunning || living.IsInitializing || self == null)
+                    {
+                        await Bot.AnswerCallbackQueryAsync(q.Id, "Bạn chưa nhận vai trong ván đang chơi.");
+                        return;
+                    }
+                    await Bot.AnswerCallbackQueryAsync(q.Id);
+                    await SendPlayerCard(living, self);
+                    return;
+                }
+                var owned = games.Values.FirstOrDefault(g => g.Guid != null && g.Ui?.HostId == uid);
+                if (owned == null)
+                {
+                    await Bot.AnswerCallbackQueryAsync(q.Id, "Bạn đang không giữ bàn nào.");
+                    return;
+                }
+                if (!owned.IsJoining || owned.KillTimer)
+                {
+                    await Bot.AnswerCallbackQueryAsync(q.Id, "Ván đang chạy, đổi cài đặt không còn tác dụng.");
+                    return;
+                }
+                await Bot.AnswerCallbackQueryAsync(q.Id);
+                owned.Ui.ManagerView = "config";
+                await owned.Ui.RefreshAsync(openManager: true);
+                return;
+            }
             if (id == uid && a.Length == 2 && a[0] == "leave")
             {
                 var room = games.Values.FirstOrDefault(g => g.Guid == a[1]);
@@ -774,7 +842,7 @@ namespace Werewolf_Node
             }
             if(id == uid && a[0] == "book")
             {
-                if (a.Length == 2)
+                if (a.Length == 1)
                 {
                     await Bot.AnswerCallbackQueryAsync(q.Id);
                     await Book(id);
@@ -853,6 +921,11 @@ namespace Werewolf_Node
                     room.Ui.StopWasJoining=room.IsJoining; room.Ui.ManagerView="stop";
                 }
                 else if(action=="back") room.Ui.ManagerView="main";
+                else if(action=="help"){
+                    await Bot.AnswerCallbackQueryAsync(q.Id);
+                    await SendHowToPlay(uid, room);
+                    return;
+                }
                 else if(action=="end" && (room.IsJoining || room.IsRunning) && room.Ui.ManagerView=="stop" && room.Ui.StopWasJoining==room.IsJoining){
                     await Bot.AnswerCallbackQueryAsync(q.Id,"Đã dừng ván."); room.Kill(); return;
                 }
