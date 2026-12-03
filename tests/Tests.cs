@@ -217,9 +217,33 @@ class Tests
             Program.Languages[Path.GetFileNameWithoutExtension(path)]=new LangFile(path);
         Program.English=Program.Languages["English"].Doc;
     }
+    static void Content()
+    {
+        var doc = Program.Languages["Vietnamese"].Doc;
+        var books = doc.Descendants("string")
+            .Where(x => ((string)x.Attribute("key") ?? "").StartsWith("Book"))
+            .ToList();
+        Check(books.Count == 47, "47 role cards");
+        foreach (var entry in books)
+        {
+            var key = (string)entry.Attribute("key");
+            var text = entry.Element("value")?.Value ?? "";
+            Check(!string.IsNullOrWhiteSpace(text), key + " has text");
+            Check(text.Length <= 1024, key + " fits photo caption");
+            Check(text.Contains("<b>Thắng</b>") || text.Contains("<b>Thắng ngay</b>"), key + " states win condition");
+            Check(!text.Contains("thắng cùng phe"), key + " has no legacy team-win phrase");
+            Check(!text.Contains("kể cả người đã bị loại"), key + " has no dead-player scoring phrase");
+            Check(!text.Contains("· Phe Dân") && !text.Contains("· Phe Sói") &&
+                !text.Contains("phe Xấu") && !text.Contains("phe Dân"), key + " uses one faction vocabulary");
+            Check(!text.Contains("Kẻ Cầu Cơ"), key + " uses the new Medium name");
+        }
+        var medium = doc.Descendants("string").First(x => (string)x.Attribute("key") == "Medium").Element("value").Value;
+        Check(medium.Contains("Kẻ chiêu hồn"), "Medium uses the new name");
+    }
     static async Task Run()
     {
         Setup();
+        Content();
         fake.CanDelete=false;
         Check(await ChatModeration.Readiness(-100,ChatType.Group)==null && await ChatModeration.Readiness(-100,ChatType.Supergroup)!=null,
             "basic-group admin and supergroup delete permission");

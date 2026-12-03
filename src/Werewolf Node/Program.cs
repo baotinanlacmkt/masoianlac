@@ -58,7 +58,6 @@ namespace Werewolf_Node
         {
             foreach(var path in Directory.GetFiles(Path.Combine(root,"Languages"),"*.xml"))
                 Languages[Path.GetFileNameWithoutExtension(path)] = new LangFile(path);
-            UpdateVietnameseRoleText(Languages["Vietnamese"].Doc);
             English = Languages["English"].Doc;
             WWContext.Initialize();
             Bot = new TelegramBotClient(Environment.GetEnvironmentVariable("MASOI_TOKEN"));
@@ -205,7 +204,21 @@ namespace Werewolf_Node
             var visible = player.PlayerRole == IRole.Fool ? IRole.Seer : player.PlayerRole;
             var description = RoleName(visible) + "\n" + Card(visible.ToString(), "Book");
             await SendRoleCard(player.Id, player.PlayerRole, description);
-            var goal = player.PlayerRole is IRole.Mason or IRole.Beholder ? game.GetRoleInfo(player.PlayerRole) : "";
+            var goal = "";
+            if (player.PlayerRole == IRole.Mason)
+            {
+                var mates = game.Players.Where(p => !p.IsDead && p.PlayerRole == IRole.Mason && p.Id != player.Id)
+                    .Select(p => System.Net.WebUtility.HtmlEncode(p.Name)).ToList();
+                if (mates.Count > 0)
+                    goal += "\n" + game.GetLocaleString("MasonTeam", string.Join(", ", mates)).Trim();
+            }
+            else if (player.PlayerRole == IRole.Beholder)
+            {
+                var seer = game.Players.FirstOrDefault(p => !p.IsDead && p.PlayerRole == IRole.Seer);
+                goal += "\n" + (seer != null
+                    ? game.GetLocaleString("BeholderSeer", System.Net.WebUtility.HtmlEncode(seer.Name))
+                    : game.GetLocaleString("NoSeer"));
+            }
             if (previousTeam.HasValue)
                 goal += "\nBạn vừa nhận vai mới. Phe hiện tại: " + (player.Team == ITeam.Wolf ? "Người Xấu." : "Người Tốt.");
             if (player.InLove) goal += "\n" + RoleGuidance.LoveObjective;
@@ -644,41 +657,6 @@ namespace Werewolf_Node
             .ToArray();
 
         static int BookGroup(IRole role) => GameBalancing.IsBad(role) ? 1 : 0;
-
-        static void UpdateVietnameseRoleText(XDocument language)
-        {
-            const string name = "Gái điếm";
-            const string villageVictory = "Bạn thắng nếu còn sống khi phe Dân thắng.";
-            const string story = "Khi làng lên đèn, bạn xách đèn dầu đi gặp khách. Chọn đúng cửa, bạn có thể thoát một đêm Sói săn.";
-            const string action = "Mỗi đêm, bạn có thể chọn một người để ghé trong tin riêng hoặc ở nhà. Nếu Sói đến nhà khi bạn đi vắng, chúng sẽ hụt mục tiêu.";
-            const string danger = "Bạn có thể mất mạng nếu ghé nhà Sói, Sát nhân đơn độc, nạn nhân của chúng trong đêm đó hoặc một căn nhà đang cháy.";
-
-            foreach (var entry in language.Descendants("string"))
-            {
-                foreach (var value in entry.Elements("value"))
-                {
-                    value.Value = (string)entry.Attribute("key") switch
-                    {
-                        "Harlot" => name + " 🌙",
-                        "RoleInfoHarlot" => $"<b>{name} 🌙 · Phe Dân</b>\n<i>{story}</i>\n\n{action} {danger} {villageVictory}",
-                        "BookHarlot" => $"<b>Người Tốt</b>\n<i>{story}</i>\n\n<b>Cách chơi</b>\n{action} {danger} Nếu chuyến đi an toàn, bạn nhận tin về lần ghé thăm. Đôi khi bạn có thể phát hiện người mình ghé thuộc Giáo phái.\n\n<b>Điều kiện thắng</b>\n{villageVictory}",
-                        "RoleInfoTanner" => "<b>Thằng chán đời 🪢 · Người Xấu</b>\nNếu làng bỏ phiếu xử bạn, phe Người Xấu thắng ngay. Chỉ đồng đội còn sống mới được tính thắng và cộng điểm. Nếu bạn sống đến khi phe mình thắng, bạn cũng được tính thắng. Mở /sovai để xem chi tiết.",
-                        _ => value.Value.Replace("Khách đêm", name)
-                            .Replace("thắng cùng phe Dân", "thắng nếu còn sống khi phe Dân thắng")
-                            .Replace("thắng cùng phe Sói", "thắng nếu còn sống khi phe Sói thắng")
-                            .Replace("thắng cùng Người Tốt", "thắng nếu còn sống khi Người Tốt thắng")
-                            .Replace("thắng cùng Người Xấu", "thắng nếu còn sống khi Người Xấu thắng")
-                            .Replace("Bạn thắng khi Quản trò xử thắng cho phe Dân.", villageVictory)
-                            .Replace("Mỗi người được tính thắng nếu thuộc phe thắng khi kết ván.", "Mỗi người được tính thắng nếu còn sống và thuộc phe thắng khi kết ván.")
-                            .Replace("Bạn được tính thắng nếu thuộc phe thắng khi kết ván.", "Bạn được tính thắng nếu còn sống và thuộc phe thắng khi kết ván.")
-                            .Replace("Bạn được tính thắng khi Người Tốt loại hết Người Xấu.", "Bạn được tính thắng nếu còn sống khi Người Tốt loại hết Người Xấu.")
-                            .Replace("Bạn được tính thắng khi phe hiện tại thắng.", "Bạn được tính thắng nếu còn sống khi phe hiện tại thắng.")
-                            .Replace("Mỗi thành viên phe thắng được cộng 1 điểm, kể cả người đã bị loại.", "Mỗi người còn sống thuộc phe thắng được cộng 1 điểm.")
-                            .Replace("toàn bộ Người Xấu thắng ngay", "phe Người Xấu thắng ngay")
-                    };
-                }
-            }
-        }
 
         static string Card(string role,string prefix="") => Languages["Vietnamese"].Doc.Descendants("string").First(x=>(string)x.Attribute("key")==prefix+role).Element("value").Value;
         static InlineKeyboardButton BookButton(string title, int group, int page) =>

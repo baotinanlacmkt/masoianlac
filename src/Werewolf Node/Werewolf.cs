@@ -328,7 +328,7 @@ namespace Werewolf_Node
         /// <param name="key">The XML Key of the string needed</param>
         /// <param name="args">Any arguments to fill the strings {0} {n}</param>
         /// <returns></returns>
-        private string GetLocaleString(string key, params object[] args)
+        internal string GetLocaleString(string key, params object[] args)
         {
             try
             {
@@ -1239,78 +1239,6 @@ namespace Werewolf_Node
                 }
             });
             return failures == 0;
-        }
-
-        internal string GetRoleInfo(IRole role)
-        {
-            try
-            {
-                string msg;
-                switch (role)
-                {
-                    case IRole.Fool:
-                        return GetLocaleString("RoleInfoSeer");
-                    case IRole.Beholder:
-                        msg = GetLocaleString("RoleInfoBeholder");
-                        var seer = Players?.FirstOrDefault(x => x.PlayerRole == IRole.Seer && !x.IsDead);
-                        if (seer != null)
-                            msg += GetLocaleString("BeholderSeer", $"{seer.GetName()}");
-                        else
-                            msg += "  " + GetLocaleString("NoSeer");
-                        return msg;
-                    case IRole.Mason:
-                        msg = GetLocaleString("RoleInfoMason");
-                        if (Players?.Count(x => x?.PlayerRole == IRole.Mason && !x.IsDead) > 1)
-                        {
-                            msg += " " + GetLocaleString("MasonTeam", Players.Where(x => x.PlayerRole == IRole.Mason && !x.IsDead).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next)).Trim();
-                        }
-                        return msg;
-                    case IRole.Doppelgänger:
-                        return GetLocaleString("RoleInfoDoppelganger");
-                    case IRole.Thief:
-                        if (ThiefFull)
-                            return GetLocaleString("RoleInfoThiefFull");
-                        else
-                            return GetLocaleString("RoleInfoThief");
-                    case IRole.Wolf:
-                    case IRole.WolfCub:
-                    case IRole.AlphaWolf:
-                    case IRole.Lycan:
-                    case IRole.SnowWolf:
-                        msg = GetLocaleString($"RoleInfo{role}");
-                        var wolves = Players?.Where(x => !x.IsDead && (WolfRoles.Contains(x.PlayerRole) || x.PlayerRole == IRole.SnowWolf));
-                        if (wolves?.Count() > 1)
-                        {
-                            if (wolves.Any(x => x.PlayerRole == IRole.SnowWolf))
-                            {
-                                msg += " " + GetLocaleString("WolfPackSnowList",
-                                    wolves.Where(x => WolfRoles.Contains(x.PlayerRole)).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next),
-                                    wolves.First(x => x.PlayerRole == IRole.SnowWolf).GetName());
-                            }
-                            else
-                            {
-                                msg += " " + GetLocaleString("WolfPackList",
-                                    wolves.Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next));
-                            }
-                        }
-                        return msg;
-                    case IRole.Cultist:
-                        msg = GetLocaleString("RoleInfoCultist");
-                        if (Players?.Count(x => x.PlayerRole == IRole.Cultist && !x.IsDead) > 1)
-                        {
-                            msg += " " + GetLocaleString("CultistsList",
-                                Players?.Where(x => x.PlayerRole == IRole.Cultist && !x.IsDead).Select(x => x.GetName()).Aggregate((current, next) => current + ", " + next));
-                        }
-                        return msg;
-                    default:
-                        return GetLocaleString($"RoleInfo{role}");
-                }
-            }
-            catch (Exception e)
-            {
-                Send("Error in get role info: \n" + e.Message + "\n" + e.StackTrace, Program.ErrorGroup);
-            }
-            return "";
         }
 
         public void CheckRoleChanges(bool checkbitten = false)
