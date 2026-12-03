@@ -4076,7 +4076,7 @@ namespace Werewolf_Node
         }
 
         internal static bool HasPersonalVictory(IPlayer player, ITeam winner) =>
-            winner != ITeam.NoOne && !player.IsDead && player.Team == winner;
+            winner != ITeam.NoOne && player.Team == winner && !player.Fled && !player.DiedByFleeOrIdle;
 
         private bool DoGameEnd(ITeam team, bool tannerLynched = false)
         {

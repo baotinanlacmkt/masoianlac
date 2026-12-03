@@ -333,10 +333,13 @@ class Tests
         Call(protectedGame,"ResolveJiangshiBite",guard);
         Check(target.WasSavedLastNight&&!target.IsDead&&target.Team==ITeam.Village,"previously committed protection blocks Jiangshi even after guard dies");
         Check(Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village},ITeam.Village) &&
-            !Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true,SuccessfulHeroSacrifice=true},ITeam.Village) &&
-            !Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true},ITeam.Village) &&
+            Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true,SuccessfulHeroSacrifice=true},ITeam.Village) &&
+            Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true},ITeam.Village) &&
+            Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Wolf,IsDead=true},ITeam.Wolf) &&
             !Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Wolf},ITeam.Village) &&
-            !Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village},ITeam.NoOne),"only living players on the winning team win");
+            !Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village},ITeam.NoOne) &&
+            !Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true,DiedByFleeOrIdle=true},ITeam.Village) &&
+            !Werewolf.HasPersonalVictory(new IPlayer{Team=ITeam.Village,IsDead=true,Fled=true},ITeam.Village),"dead players on the winning team win; fleed and idle players do not");
         await PeaceOrder(-107,110,true);
         await PeaceOrder(-108,120,false);
         await Lifecycle();
@@ -424,7 +427,7 @@ class Tests
             await Click(voter.Id,voter.Id,ballot.ValidAnswers.First(x=>x.EndsWith("|"+wolf.Id)),ballot.MessageId);
         }
         await Wait(()=>!Games.ContainsKey(chat) && fake.Calls.Any(c=>c.Method=="editMessageReplyMarkup"&&c.Body.ToString().Contains("again|"+room.Guid)));
-        Check(room.Snapshot().Where(p=>p.Team==ITeam.Village&&!p.IsDead).All(p=>p.Won)&&victim.Won==!victim.IsDead,"game from opening through dawn, voting and individual results");
+        Check(room.Snapshot().Where(p=>p.Team==ITeam.Village&&!p.IsDead).All(p=>p.Won)&&victim.Won,"game from opening through dawn, voting and individual results, dead victors included");
         var events=fake.Calls.ToArray();
         var verdict=Array.FindIndex(events,c=>((string)c.Body["caption"]??"").Contains("Người Tốt chiến thắng"));
         var death=Array.FindIndex(events,c=>((string)c.Body["text"]??"").Contains("lĩnh trọn cú ngoạm"));
