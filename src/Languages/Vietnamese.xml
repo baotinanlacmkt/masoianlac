@@ -300,7 +300,7 @@ Tối nay, cả làng tụ về đình. Quản trò thắp một ngọn đèn d�
   <string key="VillageWins" isgif="true">
     <value>Người Tốt chiến thắng. Đêm nay làng được ngủ yên rồi!</value></string>
   <string key="TannerWins" isgif="true">
-    <value>Làng đã xử Thằng chán đời 🪢. Người Xấu thắng ngay và Thằng chán đời 🪢 hoàn thành nhiệm vụ!</value></string>
+    <value>Làng đã xử Thằng chán đời 🪢. Thằng chán đời 🪢 thắng một mình, tất cả những người còn lại đều thua!</value></string>
   <string key="RemainingPlayersEnd">
     <value>Danh sách cuối ván — đọc mà ngẫm:</value>
   </string>
@@ -312,7 +312,7 @@ Tối nay, cả làng tụ về đình. Quản trò thắp một ngọn đèn d�
   </string>
   <string key="CultHunterKilledCultVisit"><value>{0} đã bị bạn loại khi ghé nhà. Còn {1} Cương Thi 🧟.</value></string>
   <string key="CultConvertYou">
-    <value>Bạn đã hóa Cương Thi 🧟 và chuyển sang Người Xấu. Đọc hướng dẫn mới để biết lượt cắn và mục tiêu chiến thắng.</value></string>
+    <value>Bạn đã hóa Cương Thi 🧟 và chuyển sang phe Cương Thi. Đọc hướng dẫn mới để biết lượt cắn và mục tiêu chiến thắng.</value></string>
   <string key="CultTeam" deprecated="true">
     
     <value>Đàn Cương Thi 🧟: {0}</value></string>
@@ -322,7 +322,7 @@ Tối nay, cả làng tụ về đình. Quản trò thắp một ngọn đèn d�
     
     <value>{0} đã được cử tới nhà dụ dỗ {1}... nhưng không có ai ở nhà!</value>
   </string>
-  <string key="CultWins" isgif="true"><value>Phe Người Xấu chiến thắng. Cương Thi 🧟 đã góp phần khiến làng thất thủ.</value></string>
+  <string key="CultWins" isgif="true"><value>Phe Cương Thi 🧟 chiến thắng. Làng chỉ còn lại những thân thể không còn hơi ấm.</value></string>
   <string key="HunterVisitDead">
     
     <value>Bạn ra ngoài săn {0}, nhưng không kịp nữa rồi!</value>
@@ -729,13 +729,13 @@ A bit trigger happy are we? As the gunner, you are given 2 silver bullets at the
 Bạn là xạ thủ có 1 cây súng và 2 viên đạn bạc vào đầu ván đấu. Mỗi ngày bạn có cơ hội bắn 1 người chơi. Khi bạn bắn 1 người chơi thì tất cả sẽ biết bạn là xạ thủ! Cẩn thận nhé, bạn chỉ có 2 viên đạn mà thôi.</value>
   </string>
   <string key="AboutTanner">
-    <value>Thằng chán đời 🪢: mục tiêu của bạn là bị làng xử. Làng xử bạn thì phe Người Xấu thắng ngay, nhưng bạn đã chết nên không được tính thắng, chỉ đồng đội còn sống được điểm. Tự hiến thân cho thiên hạ.</value>
+    <value>Thằng chán đời 🪢: mục tiêu của bạn là bị làng xử. Bạn là phe riêng: làng xử bạn thì bạn thắng ngay một mình, mọi người khác đều thua. Chết theo cách khác hoặc sống đến cuối ván thì bạn thua.</value>
   </string>
   <string key="AboutFool">
     <value>Thầy lắc ống thẻ, nghe một quẻ rơi rồi tin chắc mình đã nhìn thấu người đối diện. Bạn nhận thẻ Tiên tri và mỗi đêm chọn một người để soi. Quẻ thường báo một vai ngẫu nhiên và có thể tình cờ đúng. Riêng khi soi Thầy cúng, bạn thấy Tiên tri. Danh tính thật của bạn chỉ hiện khi luật lật vai cho phép.</value>
   </string>
   <string key="AboutCult">
-    <value>Bạn khởi đầu là Dân làng, đến đêm 2 hoặc đêm 3 thì thức tỉnh thành Cương Thi 🧟. Mỗi đêm cả đàn cắn một Người Tốt: 75% nạn nhân chết, 25% hóa Cương Thi. Không có chiến thắng riêng cho giáo phái, bạn thắng khi phe Người Xấu thắng và bạn còn sống. Đừng mơ làm vua.</value>
+    <value>Bạn khởi đầu là Dân làng, đến đêm 2 hoặc đêm 3 thì thức tỉnh thành Cương Thi 🧟. Mỗi đêm cả đàn cắn một Người Tốt: 75% nạn nhân chết, 25% hóa Cương Thi. Sau khi thức tỉnh, bạn thuộc phe Cương Thi riêng: thắng khi Sói, Sát nhân và Kẻ phóng hỏa đã hết, và Cương Thi chiếm từ một nửa số người còn sống.</value>
   </string>
   <string key="AboutCH">
     <value>Bạn không có lượt chọn mục tiêu. Khi đàn Sói sắp cắn chết một người khác, bạn có 30% cơ hội lao ra chịu đòn thay. Anh hùng đấy, nhưng chết thật.</value>
@@ -772,7 +772,7 @@ A trigger happy, vindictive player. As the hunter, you try to keep to yourself. 
 Một thợ săn dày dặn và hoang tưởng. Bạn giữ kín vai trò của mình. Nếu người chơi khác ghé thăm bạn thì họ có thể bị bắn chết, bởi vì bạn bị hoang tưởng và bắn họ. Nếu sói tấn công bạn thì bạn có khả năng sẽ kéo được 1 con sói chết cùng (30%).Nếu chỉ có 1 sói tấn công thì bạn có 30 % giết sói và sống sót . Với mỗi con sói trong bầy tấn công bạn thì bạn có thêm 20 % kéo được 1 sói chết cùng (2 sói là 50%, 3 sói là 70%) nhưng khi có nhiều hơn 1 sói tấn công bạn chắc chắn sẽ chết. Khi giáo phái cố chiêu mộ bạn, họ chỉ có 50% khả năng thành công- nếu họ thất bại thì bạn có 50% giết 1 môn đồ của giáo phái.</value>
   </string>
   <string key="AboutSK">
-    <value>Sát nhân đơn độc 🗡️: mỗi đêm giết một người, bất kể ai. Nhưng đừng tưởng mình là phe riêng, bạn vẫn thuộc phe Người Xấu: phe Xấu thắng và bạn còn sống thì bạn thắng. Nếu Sói đụng vào bạn, 20% bạn bị ăn, 80% bạn xử một con Sói rồi sống tiếp.</value>
+    <value>Sát nhân đơn độc 🗡️: mỗi đêm giết một người, bất kể ai. Bạn là phe riêng: thắng khi chỉ còn bạn và tối đa một người khác (không phải Kẻ phóng hỏa). Nếu Sói đụng vào bạn, 20% bạn bị ăn, 80% bạn xử một con Sói rồi sống tiếp.</value>
   </string>
   <string key="AboutPara">
     <value>Para is a silly developer that likes to bark at people. Maybe he's been messing with werewolves too long.... Messing with werewolves is a very bad idea. (Ông này hình như là developer của Quản trò game này thì phải :D:D)</value>
@@ -1095,12 +1095,13 @@ Bạn là Sói Đầu Đàn ,kẻ bị nguyền đầu tiên, khởi nguyên c�
   </string>
   <string key="WolfTeamEnd"><value>Người Xấu</value></string>
   <string key="SerialKillerTeamEnd">
-    <value>Người Xấu</value></string>
+    <value>Sát nhân đơn độc</value></string>
   <string key="CultTeamEnd">
-    <value>Người Xấu</value></string>
+    <value>Cương Thi</value></string>
   <string key="TannerTeamEnd">
-    <value>Team Chán Đời</value>
+    <value>Thằng chán đời</value>
   </string>
+  <string key="LoversTeamEnd"><value>Cặp tình nhân</value></string>
   <string key="CultConvertWolf">
     <value>Phe giáo phái cử {0} đến truyền đạo cho {1}, Nhưng thật buồn, đầu {0}bị đá văng ra khỏi cửa sổ...  {0} đã chết...</value>
   </string>
@@ -1878,7 +1879,7 @@ Kẻ gây rối đang dậy thì nên rất bất ổn và khó chịu, chức n
 	<value>Arsonist and Serial Killer in same game are now {0}.</value>
   </string>
   <string key="AboutArsonist">
-	<value>Kẻ phóng hỏa 🔥: mỗi đêm tẩm dầu nhà một người, khi đủ vui thì châm lửa, thiêu cả chủ nhà lẫn khách trong đó. Bạn thuộc phe Người Xấu, phe Xấu thắng và bạn còn sống thì bạn thắng. Đốt cho khéo, đừng tự thiêu.</value>
+	<value>Kẻ phóng hỏa 🔥: mỗi đêm tẩm dầu nhà một người, khi đủ vui thì châm lửa, thiêu cả chủ nhà lẫn khách trong đó. Bạn là phe riêng: thắng khi chỉ còn bạn và tối đa một người không biết giết (không phải Sói, Cương Thi hay Sát nhân). Đốt cho khéo, đừng tự thiêu.</value>
   </string>
   
   <string key="Arsonist">
@@ -2035,12 +2036,12 @@ Kẻ gây rối đang dậy thì nên rất bất ổn và khó chịu, chức n
 
 &lt;b&gt;Ban ngày&lt;/b&gt; · Bạn có hai viên đạn cho cả ván. Chọn một người để bắn hoặc giữ đạn.
 &lt;b&gt;Cần nhớ&lt;/b&gt; · Nổ súng làm lộ thân phận. Bắn trúng Già làng 📜 có thể khiến bạn mất kỹ năng và thành Dân làng.
-&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Tốt thắng.</value></string><string key="BookTanner"><value>&lt;b&gt;Người Xấu · Mục tiêu riêng&lt;/b&gt;
+&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Tốt thắng.</value></string><string key="BookTanner"><value>&lt;b&gt;Phe độc lập · Thằng chán đời&lt;/b&gt;
 &lt;i&gt;Bạn cần cả làng tin rằng mình đáng bị xử, rồi để chính lá phiếu của họ trao chiến thắng cho bạn.&lt;/i&gt;
 
 &lt;b&gt;Mục tiêu&lt;/b&gt; · Khiến làng bỏ phiếu xử mình. Ban ngày hãy đưa ra lời khai đủ đáng nghi để nhận nhiều phiếu nhất.
-&lt;b&gt;Thắng ngay&lt;/b&gt; · Khi bị làng xử, Người Xấu thắng; bạn và đồng đội còn sống được tính thắng.
-&lt;b&gt;Nếu không bị xử&lt;/b&gt; · Thắng như thành viên Người Xấu còn sống khi Người Xấu thắng.
+&lt;b&gt;Thắng ngay&lt;/b&gt; · Khi bị làng xử, bạn thắng một mình; tất cả người khác thua.
+&lt;b&gt;Nếu không bị xử&lt;/b&gt; · Bạn thua, dù phe nào thắng.
 &lt;b&gt;Cần nhớ&lt;/b&gt; · Phiếu hòa không xử ai. Bị bắn, bị Sói ăn, bị thiêu hoặc chết theo người yêu không kích hoạt.</value></string><string key="BookFool"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Thầy lắc ống thẻ, nghe một quẻ rơi rồi tin chắc mình đã nhìn thấu người đối diện.&lt;/i&gt;
 
@@ -2061,12 +2062,12 @@ Kẻ gây rối đang dậy thì nên rất bất ổn và khó chịu, chức n
 
 &lt;b&gt;Cách chơi&lt;/b&gt; · Khi không còn ai thật sự mang vai Tiên tri 🔮 còn sống, bạn nhận vai Tiên tri và mở kỹ năng soi từ lượt tiếp theo.
 &lt;b&gt;Cần nhớ&lt;/b&gt; · Thầy Bói Mù 🃏 không chặn việc kế nhiệm; người đó không phải Tiên tri thật.
-&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Tốt thắng.</value></string><string key="BookCultist"><value>&lt;b&gt;Khởi đầu Người Tốt → chuyển sang Người Xấu&lt;/b&gt;
+&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Tốt thắng.</value></string><string key="BookCultist"><value>&lt;b&gt;Khởi đầu Người Tốt → chuyển sang phe Cương Thi&lt;/b&gt;
 &lt;i&gt;Đêm đầu bạn vẫn là dân làng. Rồi tiếng mõ vọng ngoài đình, và tim bạn ngừng đập.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt; · Đêm đầu bạn nhận thẻ Dân làng 🏡. Quản trò bí mật chọn đêm 2 hoặc đêm 3; nếu còn sống, bạn thức tỉnh thành Cương Thi 🧟.
 &lt;b&gt;Khi thức tỉnh&lt;/b&gt; · Cùng nhóm Cương Thi chọn một Người Tốt để cắn. 75% nạn nhân chết, 25% hóa Cương Thi từ đêm sau. Người hộ mệnh 🛡️ chặn được vết cắn.
-&lt;b&gt;Thắng&lt;/b&gt; · Trước khi thức tỉnh: còn sống khi Người Tốt thắng. Sau khi thức tỉnh: còn sống khi Người Xấu thắng.</value></string><string key="BookCultistHunter"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+&lt;b&gt;Thắng&lt;/b&gt; · Trước khi thức tỉnh: còn sống khi Người Tốt thắng. Sau khi thức tỉnh: phe Cương Thi thắng khi Sói, Sát nhân, Kẻ phóng hỏa đã hết và Cương Thi chiếm từ một nửa số người sống.</value></string><string key="BookCultistHunter"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Bạn đứng giữa làng, nhưng mỗi bước chân của đàn Sói đều có thể dừng lại trước bạn.&lt;/i&gt;
 
 &lt;b&gt;Cách chơi&lt;/b&gt; · Mỗi lần Sói cắn một người, bạn có 30% lao ra đỡ thay và chết.
@@ -2091,12 +2092,12 @@ Kẻ gây rối đang dậy thì nên rất bất ổn và khó chịu, chức n
 
 &lt;b&gt;Khi chết&lt;/b&gt; · Bạn có 30 giây để chọn một người còn sống và bắn, hoặc bỏ qua. Bị làng xử cũng kích hoạt lượt này.
 &lt;b&gt;Cần nhớ&lt;/b&gt; · Phát bắn cuối không cứu được bạn; nó chỉ kéo theo người khác. Đừng bắn khi chưa chắc.
-&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Tốt thắng.</value></string><string key="BookSerialKiller"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
-&lt;i&gt;Bạn ra tay một mình, nhưng vẫn thuộc Người Xấu: Người Xấu thắng và bạn còn sống thì bạn thắng.&lt;/i&gt;
+&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Tốt thắng.</value></string><string key="BookSerialKiller"><value>&lt;b&gt;Phe độc lập · Sát nhân đơn độc&lt;/b&gt;
+&lt;i&gt;Bạn ra tay một mình và chỉ chiến thắng cho chính mình.&lt;/i&gt;
 
 &lt;b&gt;Mỗi đêm&lt;/b&gt; · Chọn một người để giết. Bạn giết độc lập với đàn Sói và có thể giết cả Người Xấu.
 &lt;b&gt;Cần nhớ&lt;/b&gt; · Người hộ mệnh 🛡️ có thể chặn đòn. Khách đến nhà bạn có thể bị giết.
-&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Xấu thắng.</value></string><string key="BookSorcerer"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+&lt;b&gt;Thắng&lt;/b&gt; · Khi chỉ còn bạn và tối đa một người khác (không phải Kẻ phóng hỏa).</value></string><string key="BookSorcerer"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
 &lt;i&gt;Bạn lần tìm ngọn đèn tiên tri để trao hướng đi cho bóng tối.&lt;/i&gt;
 
 &lt;b&gt;Mỗi đêm&lt;/b&gt; · Chọn một người để dò. Bạn nhận ra Ma Sói, Sói đầu đàn, Sói con (hiện chung là Ma Sói 🐺), Sói băng ❄️ hoặc Tiên tri 🔮.
@@ -2192,12 +2193,12 @@ Kẻ gây rối đang dậy thì nên rất bất ổn và khó chịu, chức n
 
 &lt;b&gt;Mỗi sáng&lt;/b&gt; · Bạn biết tên một vai đang vắng mặt trong làng. Mỗi vai chỉ được báo một lần.
 &lt;b&gt;Cần nhớ&lt;/b&gt; · Dòng tên khuyết là manh mối, không phải bằng chứng. Hãy đối chiếu với lời nhận vai của người còn sống.
-&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Tốt thắng.</value></string><string key="BookArsonist"><value>&lt;b&gt;Người Xấu&lt;/b&gt;
+&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Tốt thắng.</value></string><string key="BookArsonist"><value>&lt;b&gt;Phe độc lập · Kẻ phóng hỏa&lt;/b&gt;
 &lt;i&gt;Bạn để lại một vệt dầu giữa đêm yên, chờ lúc nhiều mái nhà cùng bừng sáng.&lt;/i&gt;
 
 &lt;b&gt;Mỗi đêm&lt;/b&gt; · Chọn tẩm dầu một người hoặc châm lửa những người đã tẩm. Bạn có thể chuẩn bị nhiều đêm rồi mới đốt.
 &lt;b&gt;Cần nhớ&lt;/b&gt; · Người hộ mệnh 🛡️ có thể gột dầu hoặc cứu mục tiêu. Lượt của bạn diễn ra riêng với cuộc săn của Sói.
-&lt;b&gt;Thắng&lt;/b&gt; · Còn sống khi Người Xấu thắng.</value></string><string key="Spumpkin"><value>Bí ngô nổ 🎃</value></string><string key="BookSpumpkin"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
+&lt;b&gt;Thắng&lt;/b&gt; · Khi chỉ còn bạn và tối đa một người không biết giết (không phải Sói, Cương Thi, Sát nhân).</value></string><string key="Spumpkin"><value>Bí ngô nổ 🎃</value></string><string key="BookSpumpkin"><value>&lt;b&gt;Người Tốt&lt;/b&gt;
 &lt;i&gt;Bên trong vẻ ngoài ngộ nghĩnh là một tiếng nổ có thể làm sân đình im bặt.&lt;/i&gt;
 
 &lt;b&gt;Ban ngày&lt;/b&gt; · Chọn một người để ôm bí ngô đến gần. Có 40% quả bí nổ: cả bạn và mục tiêu cùng chết.

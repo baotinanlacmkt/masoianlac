@@ -1107,6 +1107,23 @@ namespace Werewolf_Node
             lock (publicQueueGate) publicQueue = DeliverAfter(publicQueue, text, artwork, requestPM);
         }
 
+        // Nhịp kịch tính giữa các thông báo công khai. MASOI_BEAT_SCALE=0 tắt hẳn (dùng cho test), 0.5 = nhanh gấp đôi.
+        static readonly double BeatScale = double.TryParse(Environment.GetEnvironmentVariable("MASOI_BEAT_SCALE"),
+            System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var beatScale) ? Math.Max(0, beatScale) : 1;
+
+        private void Beat(int milliseconds)
+        {
+            var delay = (int)(milliseconds * BeatScale);
+            if (stopRequested || delay <= 0) return;
+            lock (publicQueueGate) publicQueue = PauseAfter(publicQueue, delay);
+        }
+
+        private static async Task PauseAfter(Task previous, int milliseconds)
+        {
+            await previous.ConfigureAwait(false);
+            await Task.Delay(milliseconds).ConfigureAwait(false);
+        }
+
         private async Task DeliverAfter(Task previous, string text, string artwork, bool requestPM)
         {
             await previous.ConfigureAwait(false);
@@ -1218,8 +1235,17 @@ namespace Werewolf_Node
             }
         }
 
-        internal static ITeam StartingTeam(IRole role) =>
-            GameBalancing.IsBad(role) ? ITeam.Wolf : ITeam.Village;
+        /// <summary>
+        /// Phe khởi đầu của từng vai. Vai Xấu mặc định thuộc Bầy Sói; các vai tự săn mồi hoặc có mục tiêu riêng tách thành phe độc lập.
+        /// </summary>
+        internal static ITeam StartingTeam(IRole role) => role switch
+        {
+            IRole.SerialKiller => ITeam.SerialKiller,
+            IRole.Arsonist => ITeam.Arsonist,
+            IRole.Tanner => ITeam.Tanner,
+            IRole.Cultist => ITeam.Cult,
+            _ => GameBalancing.IsBad(role) ? ITeam.Wolf : ITeam.Village
+        };
 
         private bool NotifyRoles()
         {
@@ -1839,8 +1865,11 @@ namespace Werewolf_Node
         private void NotifyRoleUpdate(IPlayer player, ITeam previousTeam)
         {
             if (previousTeam != player.Team)
-                foreach (var ally in Players.Where(p => !p.IsDead && p != player && p.Team == ITeam.Wolf))
-                    _ = Send($"{player.GetName()} " + (player.Team == ITeam.Wolf ? "vừa gia nhập phe Người Xấu." : "đã rời phe Người Xấu."), ally.Id);
+                foreach (var ally in Players.Where(p => !p.IsDead && p != player && p.Team is ITeam.Wolf or ITeam.Cult
+                    && (p.Team == player.Team || p.Team == previousTeam)))
+                    _ = Send($"{player.GetName()} " + (ally.Team == player.Team
+                        ? $"vừa gia nhập phe {Program.TeamName(player.Team)}."
+                        : $"đã rời phe {Program.TeamName(previousTeam)}."), ally.Id);
             try { Program.SendPlayerCard(this, player, previousTeam).GetAwaiter().GetResult(); }
             catch (Exception error) { Console.WriteLine("Chưa gửi được hướng dẫn đổi vai: " + error.GetType().Name); }
         }
@@ -2297,7 +2326,10 @@ namespace Werewolf_Node
                         tally.Add($"{candidate.GetName()} · {candidate.Votes} phiếu{people}");
                     }
                     if (tally.Count == 1) tally.Add("Không có phiếu hợp lệ.");
+                    SendWithQueue("⏳ Hết giờ. Quản trò đang kiểm phiếu…");
+                    Beat(2500);
                     SendWithQueue(string.Join("\n", tally));
+                    Beat(3000);
                     if (candidates.Count == 0) { CheckForGameEnd(); return; }
                     var maxVotes = candidates.Max(x => x.Votes);
                     var choices = candidates.Where(x => x.Votes == maxVotes).ToList();
@@ -2357,7 +2389,7 @@ namespace Werewolf_Node
                                     //end game
                                     lynched.DiedLastNight = true;
                                     lynched.FulfilledTannerObjective = true;
-                                    DoGameEnd(ITeam.Wolf, tannerLynched: true);
+                                    DoGameEnd(ITeam.Tanner, tannerLynched: true);
                                     return;
                             }
 
@@ -2411,6 +2443,7 @@ namespace Werewolf_Node
             SendWithQueue(GetLocaleString("Day", GameDay.ToBold()));
             SendPlayerList();
             SendDayActions();
+            Beat(1500);
             SendWithQueue($"Có {duration} giây. Bạn nghi ai, và vì sao? Nói đi, đừng ngồi im như thóc.");
             FlushPublic();
             Ui?.BeginPhase(duration);
@@ -2562,7 +2595,7 @@ namespace Werewolf_Node
             var votes = Players.Where(p => !p.IsDead && !p.Frozen && p.PlayerRole == IRole.Cultist && p.Choice > 0)
                 .GroupBy(p => p.Choice).OrderByDescending(g => g.Count()).ThenBy(g => Program.R.Next()).FirstOrDefault();
             if (votes == null) return false;
-            var victim = Players.FirstOrDefault(p => p.Id == votes.Key && !p.IsDead && p.Team == ITeam.Village);
+            var victim = Players.FirstOrDefault(p => p.Id == votes.Key && !p.IsDead && p.Team != ITeam.Cult);
             if (victim == null) return false;
             var attacker = votes.First();
             attacker.VisitingSameNightCount++;
@@ -2666,6 +2699,7 @@ namespace Werewolf_Node
                     AddAchievement(w, AchievementsReworked.ThanksJunior);
             }
 
+            Beat(3000);
             SendWithQueue(GetLocaleString("NightTime", nightTime.ToBold()), artwork: "Night");
             SendPlayerList();
             var eligibleAtNightfall = Players.Where(p => !p.IsDead && !p.Drunk).ToArray();
@@ -3944,6 +3978,7 @@ namespace Werewolf_Node
                         SendWithQueue(msg2);
                     var lover = Players.FirstOrDefault(x => x.Id == p.LoverId && !string.IsNullOrEmpty(x.LoverMsg));
                     if (lover != null) SendWithQueue(lover.LoverMsg);
+                    Beat(2000);
                     if (p.FinalShotDelay.HasValue) hunterFinalShot[p] = p.FinalShotDelay.Value;
                     if (lover?.FinalShotDelay.HasValue ?? false) hunterFinalShot[lover] = lover.FinalShotDelay.Value;
                 }
@@ -3966,7 +4001,10 @@ namespace Werewolf_Node
             else
             {
                 if (IsRunning)
+                {
+                    Beat(2000);
                     SendWithQueue(GetLocaleString("NoAttack"), artwork: "DawnPeace");
+                }
             }
 
             #endregion
@@ -4064,19 +4102,49 @@ namespace Werewolf_Node
                     Transform(traitor, IRole.Wolf, TransformationMethod.Traitor);
             }
 
-            var winner = WinningTeam(alivePlayers.Count(p => p.Team == ITeam.Village), alivePlayers.Count(p => p.Team == ITeam.Wolf));
+            var winner = WinningTeam(alivePlayers.ToList());
             return winner.HasValue && DoGameEnd(winner.Value);
         }
 
-        internal static ITeam? WinningTeam(int good, int bad)
+        /// <summary>
+        /// Thứ tự xét thắng: Cặp tình nhân → Sát nhân → Phóng hỏa → Bầy Sói / Cương Thi → Người Tốt.
+        /// Trả về null khi ván phải tiếp tục.
+        /// </summary>
+        internal static ITeam? WinningTeam(IReadOnlyCollection<IPlayer> alive)
         {
-            if (good + bad == 0) return ITeam.NoOne;
-            if (bad == 0) return ITeam.Village;
-            return bad >= good ? ITeam.Wolf : null;
+            int total = alive.Count;
+            if (total == 0) return ITeam.NoOne;
+            int Count(ITeam team) => alive.Count(p => p.Team == team);
+            int wolves = Count(ITeam.Wolf), cult = Count(ITeam.Cult);
+            int killers = Count(ITeam.SerialKiller), arsonists = Count(ITeam.Arsonist);
+
+            // Hai người cuối cùng là một cặp đôi khác phe: tình yêu thắng.
+            if (total == 2)
+            {
+                var a = alive.First();
+                var b = alive.Last();
+                if (a.InLove && b.InLove && a.LoverId == b.Id && a.Team != b.Team) return ITeam.Lovers;
+            }
+
+            // Sát nhân hạ được bất kỳ ai: thắng khi chỉ còn tối đa một người khác (trừ Kẻ phóng hỏa).
+            if (killers > 0 && arsonists == 0 && total - killers <= 1) return ITeam.SerialKiller;
+            // Kẻ phóng hỏa thắng khi người còn lại không phải phe biết giết.
+            if (arsonists > 0 && killers == 0 && wolves == 0 && cult == 0 && total - arsonists <= 1) return ITeam.Arsonist;
+            if (killers + arsonists > 0) return null;
+
+            // Hai phe săn theo bầy thắng khi áp đảo số người còn lại và phe săn kia đã hết.
+            if (cult == 0 && wolves > 0 && wolves >= total - wolves) return ITeam.Wolf;
+            if (wolves == 0 && cult > 0 && cult >= total - cult) return ITeam.Cult;
+            if (wolves == 0 && cult == 0) return ITeam.Village;
+            return null;
         }
 
-        internal static bool HasPersonalVictory(IPlayer player, ITeam winner) =>
-            winner != ITeam.NoOne && player.Team == winner && !player.Fled && !player.DiedByFleeOrIdle;
+        internal static bool HasPersonalVictory(IPlayer player, ITeam winner)
+        {
+            if (winner == ITeam.NoOne || player.Fled || player.DiedByFleeOrIdle) return false;
+            if (winner == ITeam.Lovers) return player.InLove && !player.IsDead;
+            return player.Team == winner;
+        }
 
         private bool DoGameEnd(ITeam team, bool tannerLynched = false)
         {
@@ -4097,8 +4165,9 @@ namespace Werewolf_Node
 
                 foreach (var player in Players)
                 {
-                    player.Won = HasPersonalVictory(player, team) ||
-                        (tannerLynched && player.PlayerRole == IRole.Tanner);
+                    player.Won = tannerLynched
+                        ? player.FulfilledTannerObjective && !player.Fled && !player.DiedByFleeOrIdle
+                        : HasPersonalVictory(player, team);
                     GetDBGamePlayer(player, db).Won = player.Won;
                 }
                 game.Winner = team.ToString();
@@ -4107,6 +4176,10 @@ namespace Werewolf_Node
                     ITeam.Village => "Bình minh cuối cùng đã đến: làng sạch bóng kẻ thù, những người còn sống thở phào.",
                     ITeam.Wolf => "Đêm nay không còn ai gọi tên nhau nữa. Người Xấu đã chiếm làng.",
                     ITeam.NoOne => "Không ai còn đủ sức mở miệng. Ván khép lại mà không có phe thắng.",
+                    ITeam.Cult => "Tiếng mõ cuối cùng tắt hẳn. Cả làng giờ chỉ còn những thân thể lạnh ngắt của Cương Thi.",
+                    ITeam.SerialKiller => "Con dao cuối cùng được lau sạch. Sát nhân đơn độc đứng một mình giữa làng.",
+                    ITeam.Arsonist => "Mái nhà cuối cùng sụp xuống trong lửa. Kẻ phóng hỏa ngắm tro tàn và mỉm cười.",
+                    ITeam.Lovers => "Chỉ còn hai người đứng lại, và họ chọn nhau thay vì chọn phe.",
                     _ => ""
                 };
                 db.SaveChanges();
@@ -4129,9 +4202,11 @@ namespace Werewolf_Node
                     _timePlayed = game.TimeEnded.Value - game.TimeStarted.Value;
                     msg += "\n" + GetLocaleString("EndTime", _timePlayed.Value.ToString(@"hh\:mm\:ss"));
                 }
+                Beat(3000);
                 FlushPublic();
                 Program.PublishResult(this, team, resultCaption, tannerLynched);
                 PublishingResult = false;
+                Beat(2500);
                 SendWithQueue(msg);
                 var winners = Players.Where(p => p.Won).ToArray();
                 if (winners.Length == 0)
@@ -4440,7 +4515,7 @@ namespace Werewolf_Node
                 }
                 else if (role == IRole.Medium && GameDay >= 3)
                 {
-                    var pool = RoleConfigHelper.GetRoles().Where(r => GameBalancing.IsBad(r) &&
+                    var pool = RoleConfigHelper.GetRoles().Where(r => StartingTeam(r) == ITeam.Wolf &&
                         !((IRole)(DbGroup.RoleFlags ?? 0)).HasFlag(r)).ToList();
                     if (pool.Count == 0) continue;
                     target.DormantJiangshi = false;
@@ -4527,7 +4602,7 @@ namespace Werewolf_Node
                             msg = null;
                         break;
                     case IRole.Cultist:
-                        targets = targetBase.Where(p => p.Team == ITeam.Village).ToList();
+                        targets = targetBase.Where(p => p.Team != ITeam.Cult).ToList();
                         msg = "Chọn con mồi. Cả đàn Cương Thi chỉ cắn một người mỗi đêm.";
                         qtype = QuestionType.Convert;
                         break;

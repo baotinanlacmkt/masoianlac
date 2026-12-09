@@ -155,18 +155,26 @@ class Tests
             {
                 bool chaos=pass%5==0;
                 var roles=GameBalancing.Balance(IRole.None,size,chaos,true,out _);
-                if(roles.Count!=size || roles.Count(GameBalancing.IsBad)!=(size+1)/4 + (size==6 && roles.Contains(IRole.Cultist) ? 1 : 0) ||
+                int badCount=roles.Count(GameBalancing.IsBad);
+                bool wolf=roles.Any(r=>GameBalancing.WolfRoles.Contains(r));
+                if(roles.Count!=size || badCount<1 || badCount>GameBalancing.BadSeats(size,chaos) || (size==5&&!chaos&&badCount!=1) ||
                     !roles.Any(r=>GameBalancing.WolfRoles.Contains(r) || ((chaos || size==5) && (r is IRole.SerialKiller or IRole.Arsonist))) || roles.Count(r=>r==IRole.Mason)==1 ||
                     (!chaos && !roles.Any(r=>r is IRole.Seer or IRole.ApprenticeSeer or IRole.Detective)) ||
                     (!chaos&&size>=6&&!roles.Any(r=>r is IRole.GuardianAngel or IRole.CultistHunter or IRole.Blacksmith or IRole.Sandman)) ||
-                    (size<6&&roles.Contains(IRole.Cultist)) || (!chaos&&size>5&&size<8&&roles.Any(r=>r is IRole.SerialKiller or IRole.Arsonist)))
-                    throw new Exception("Invalid deal at "+size);
+                    (size<6&&roles.Contains(IRole.Cultist)) || (!chaos&&size<14&&roles.Count(r=>r is IRole.SerialKiller or IRole.Arsonist)>1) ||
+                    (!wolf&&roles.Any(r=>r is IRole.Traitor or IRole.Cursed or IRole.Sorcerer or IRole.Shaman or IRole.Medium)) ||
+                    (roles.Contains(IRole.CultistHunter)&&!roles.Contains(IRole.Cultist)) ||
+                    (!chaos&&size>=6&&roles.Count(r=>r==IRole.Villager)<size/6) ||
+                    (!chaos&&roles.Where(r=>r is IRole.SerialKiller or IRole.Arsonist or IRole.Cultist or IRole.Tanner).Distinct().Count()>(size<18?1:2)) ||
+                    (!chaos&&roles.Contains(IRole.Cultist)&&(size<10||roles.Any(r=>r is IRole.SerialKiller or IRole.Arsonist))))
+                    throw new Exception("Invalid deal at "+size+(chaos?" (chaos): ":": ")+string.Join(",",roles));
                 n++;
             }
         Check(n==21700,"21700 deals, 5-35 seats, regular and chaos, verify pack / information / defense / pairs / attack limits");
     }
     static async Task Main(string[] args)
     {
+        Environment.SetEnvironmentVariable("MASOI_BEAT_SCALE","0");
         if (args.Length == 2)
         {
             Environment.SetEnvironmentVariable("MASOI_DATA_DIR",args[1]);
@@ -290,7 +298,21 @@ class Tests
         }
         var legal=Room(-103,Player(21,IRole.Villager),Player(22,IRole.Villager),Player(23,IRole.Villager),Player(24,IRole.Wolf),Player(25,IRole.Tanner));
         await Ballot(legal,25,legal.Players.Take(4).ToArray());
-        Check(!legal.IsRunning && legal.Players[^1].Won && legal.Players[3].Won,"legitimate Tanner verdict ends game for Bad");
+        Check(!legal.IsRunning && legal.Players[^1].Won && !legal.Players[3].Won && !legal.Players[0].Won,"legitimate Tanner verdict: Tanner wins alone");
+        IPlayer[] Alive(params IRole[] roles) => roles.Select((r,i)=>Player(900+i,r)).ToArray();
+        var couple=Alive(IRole.Wolf,IRole.Villager);couple[0].InLove=couple[1].InLove=true;couple[0].LoverId=couple[1].Id;couple[1].LoverId=couple[0].Id;
+        Check(Werewolf.WinningTeam(Alive(IRole.SerialKiller,IRole.Villager))==ITeam.SerialKiller &&
+            Werewolf.WinningTeam(Alive(IRole.SerialKiller,IRole.Wolf))==ITeam.SerialKiller &&
+            Werewolf.WinningTeam(Alive(IRole.SerialKiller,IRole.Villager,IRole.Villager))==null &&
+            Werewolf.WinningTeam(Alive(IRole.Arsonist,IRole.Villager))==ITeam.Arsonist &&
+            Werewolf.WinningTeam(Alive(IRole.Arsonist,IRole.Wolf))==null &&
+            Werewolf.WinningTeam(Alive(IRole.Wolf,IRole.Villager))==ITeam.Wolf &&
+            Werewolf.WinningTeam(Alive(IRole.Wolf,IRole.Villager,IRole.Villager))==null &&
+            Werewolf.WinningTeam(Alive(IRole.Cultist,IRole.Villager))==ITeam.Cult &&
+            Werewolf.WinningTeam(Alive(IRole.Cultist,IRole.Wolf))==null &&
+            Werewolf.WinningTeam(Alive(IRole.Villager,IRole.Tanner))==ITeam.Village &&
+            Werewolf.WinningTeam(couple)==ITeam.Lovers &&
+            Werewolf.WinningTeam(Array.Empty<IPlayer>())==ITeam.NoOne,"faction win conditions");
         var missing=Room(-104,Player(31,IRole.Villager),Player(32,IRole.Villager),Player(33,IRole.Villager),Player(34,IRole.Wolf),Player(35,IRole.Tanner));
         fake.DenyDelivery=35;missing.Players[^1].NonVote=1;
         await Ballot(missing,34,missing.Players.Take(3).ToArray());

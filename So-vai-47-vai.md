@@ -363,12 +363,12 @@
 
 ## Cương Thi 🧟
 
-**Khởi đầu Người Tốt → chuyển sang Người Xấu**
+**Khởi đầu Người Tốt → chuyển sang phe Cương Thi**
 *Đêm đầu bạn vẫn là dân làng. Rồi tiếng mõ vọng ngoài đình, và tim bạn ngừng đập.*
 
 **Cách chơi** · Đêm đầu bạn nhận thẻ Dân làng 🏡. Quản trò bí mật chọn đêm 2 hoặc đêm 3; nếu còn sống, bạn thức tỉnh thành Cương Thi 🧟.
 **Khi thức tỉnh** · Cùng nhóm Cương Thi chọn một Người Tốt để cắn. 75% nạn nhân chết, 25% hóa Cương Thi từ đêm sau. Người hộ mệnh 🛡️ chặn được vết cắn.
-**Thắng** · Trước khi thức tỉnh: còn sống khi Người Tốt thắng. Sau khi thức tỉnh: còn sống khi Người Xấu thắng.
+**Thắng** · Trước khi thức tỉnh: thắng cùng Người Tốt. Sau khi thức tỉnh: phe Cương Thi thắng khi Sói, Sát nhân, Kẻ phóng hỏa đã hết và Cương Thi chiếm từ một nửa số người sống.
 
 ## Người hùng cảm tử 🦸
 
@@ -381,31 +381,31 @@
 
 ## Thằng chán đời 🪢
 
-**Người Xấu · Mục tiêu riêng**
+**Phe độc lập · Thằng chán đời**
 *Bạn cần cả làng tin rằng mình đáng bị xử, rồi để chính lá phiếu của họ trao chiến thắng cho bạn.*
 
 **Mục tiêu** · Khiến làng bỏ phiếu xử mình. Ban ngày hãy đưa ra lời khai đủ đáng nghi để nhận nhiều phiếu nhất.
-**Thắng ngay** · Khi bị làng xử, Người Xấu thắng; bạn và đồng đội còn sống được tính thắng.
-**Nếu không bị xử** · Thắng như thành viên Người Xấu còn sống khi Người Xấu thắng.
+**Thắng ngay** · Khi bị làng xử, bạn thắng một mình; tất cả người khác thua.
+**Nếu không bị xử** · Bạn thua, dù phe nào thắng.
 **Cần nhớ** · Phiếu hòa không xử ai. Bị bắn, bị Sói ăn, bị thiêu hoặc chết theo người yêu không kích hoạt.
 
 ## Sát nhân đơn độc 🗡️
 
-**Người Xấu**
-*Bạn ra tay một mình, nhưng vẫn thuộc Người Xấu: Người Xấu thắng và bạn còn sống thì bạn thắng.*
+**Phe độc lập · Sát nhân đơn độc**
+*Bạn ra tay một mình và chỉ chiến thắng cho chính mình.*
 
 **Mỗi đêm** · Chọn một người để giết. Bạn giết độc lập với đàn Sói và có thể giết cả Người Xấu.
 **Cần nhớ** · Người hộ mệnh 🛡️ có thể chặn đòn. Khách đến nhà bạn có thể bị giết.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi chỉ còn bạn và tối đa một người khác (không phải Kẻ phóng hỏa).
 
 ## Kẻ phóng hỏa 🔥
 
-**Người Xấu**
+**Phe độc lập · Kẻ phóng hỏa**
 *Bạn để lại một vệt dầu giữa đêm yên, chờ lúc nhiều mái nhà cùng bừng sáng.*
 
 **Mỗi đêm** · Chọn tẩm dầu một người hoặc châm lửa những người đã tẩm. Bạn có thể chuẩn bị nhiều đêm rồi mới đốt.
 **Cần nhớ** · Người hộ mệnh 🛡️ có thể gột dầu hoặc cứu mục tiêu. Lượt của bạn diễn ra riêng với cuộc săn của Sói.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi chỉ còn bạn và tối đa một người không biết giết (không phải Sói, Cương Thi, Sát nhân).
 
 ## Thầy cúng 🔔
 

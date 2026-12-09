@@ -58,13 +58,16 @@ Các lệnh chính:
 - Kết ván, người thuộc phe thắng được **1 điểm**, kể cả đã chết trong ván.
 - Người bỏ ván hoặc bị loại vì treo máy không được tính thắng.
 - Bảng điểm của mỗi làng reset lúc **00:00 thứ Hai** theo giờ Việt Nam.
-- Nếu làng bỏ phiếu xử **Thằng chán đời**, phe Người Xấu thắng ngay.
+- Ngoài Người Tốt và Người Xấu (Bầy Sói) còn có các phe độc lập: **Cương Thi**, **Sát nhân đơn độc**, **Kẻ phóng hỏa**, **Thằng chán đời**. Cặp tình nhân khác phe thắng riêng nếu là hai người cuối cùng còn sống.
+- Nếu làng bỏ phiếu xử **Thằng chán đời**, ván kết thúc và chỉ Thằng chán đời thắng.
 
 ## Vai và hình ảnh
 
 - Mở `So-vai-47-vai.html` để xem tên, cách chơi và tranh của 47 vai trong `media/roles`.
 - Khi chia vai, bot gửi tranh kèm mô tả qua tin nhắn riêng.
 - Phòng 5–7 người dùng bộ **Cơ bản**; từ 8 người dùng bộ **Nâng cao**. Chủ phòng có thể đổi trong `/quantri`.
+- Bộ Nâng cao chia theo số người: 1 Sói dưới 7 người, 2 Sói từ 7, 3 Sói từ 12, 4 Sói từ 17, 5 Sói từ 23. Chế độ thường có tối đa 1 phe độc lập dưới 18 người, 2 phe từ 18 người. Luôn có vai soi; từ 6 người luôn có vai bảo vệ. Khoảng 1/6 bàn là Dân thường. Chế độ **Hỗn loạn** cho nhiều vai Xấu và phe độc lập hơn, không bắt buộc vai soi và vai bảo vệ.
+- Bot nghỉ vài giây giữa các thông báo quan trọng (kiểm phiếu, công bố người chết, kết ván). Đặt biến `MASOI_BEAT_SCALE` để chỉnh độ dài: `0.5` nhanh gấp đôi, `0` tắt.
 
 ## Cập nhật bot
 

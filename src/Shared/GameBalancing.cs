@@ -41,6 +41,22 @@ namespace Shared
             return roles;
         }
 
+        static readonly IRole[] SoloKillers = { IRole.SerialKiller, IRole.Arsonist };
+        static readonly IRole[] Independents = { IRole.SerialKiller, IRole.Arsonist, IRole.Cultist, IRole.Tanner };
+        static readonly IRole[] WolfHelpers = { IRole.Sorcerer, IRole.Shaman, IRole.Medium };
+        static readonly IRole[] InfoRoles = { IRole.Seer, IRole.ApprenticeSeer, IRole.Detective };
+        static readonly IRole[] VillageShooters = { IRole.Gunner, IRole.Chemist, IRole.Spumpkin };
+
+        /// <summary>Upper bound of evil seats (wolves + wolf helpers + independents).</summary>
+        public static int BadSeats(int playerCount, bool chaos) =>
+            chaos ? Math.Max(1, (playerCount + 1) / 3) : Math.Max(1, (playerCount + 2) / 4);
+
+        public static int WolfSeats(int playerCount) =>
+            playerCount < 7 ? 1 : playerCount < 12 ? 2 : playerCount < 17 ? 3 : playerCount < 23 ? 4 : 5;
+
+        static int IndependentSlots(int playerCount, bool chaos) =>
+            (playerCount < 6 ? 0 : playerCount < 18 ? 1 : 2) + (chaos ? 1 : 0);
+
         public static List<IRole> Balance(IRole roleflags, int playerCount, bool chaos, bool burningOverkill, out List<IRole> possibleRoles, bool validationMode = false)
         {
             var disabled = roleflags.HasFlag(IRole.VALID) || validationMode ? roleflags : IRole.None;
@@ -50,30 +66,70 @@ namespace Shared
             var bad = possibleRoles.Where(IsBad).ToList();
             Shuffle(good);
             Shuffle(bad);
-            int badSeats = Math.Max(1, (playerCount + 1) / 4);
-            var pack = bad.Where(role => WolfRoles.Contains(role) || ((chaos || playerCount == 5) && FivePlayerAttackers.Contains(role))).ToList();
-            if (pack.Count == 0 || good.Count == 0)
+            var core = bad.Where(WolfRoles.Contains).ToList();
+            var smallAttackers = bad.Where(FivePlayerAttackers.Contains).ToList();
+            bool soloAllowed = chaos || playerCount == 5;
+            if (good.Count == 0 || (core.Count == 0 && !(soloAllowed && smallAttackers.Count > 0)))
                 throw new IndexOutOfRangeException("Bộ vai cần có vai Xấu có thể tấn công và Người Tốt.");
-            var result = chaos ? bad.Take(badSeats).ToList() : new List<IRole> { pack[0] };
-            if (chaos && !result.Any(pack.Contains))
-                result[result.Count - 1] = pack[0];
-            if ((chaos || playerCount == 5) && !result.Any(WolfRoles.Contains)) good.Remove(IRole.Traitor);
-            int extraAttacks = chaos ? badSeats : playerCount < 8 ? 0 : playerCount < 15 ? 1 : 2;
-            // On three of four deals, try non-wolf roles first for the remaining seats.
-            var remaining = bad.Where(role => role != pack[0] && (playerCount >= 8 || role != IRole.Cultist));
-            if (!chaos && RandomNumberGenerator.GetInt32(4) != 0)
-                remaining = remaining.OrderBy(role => WolfRoles.Contains(role) || role == IRole.SnowWolf);
-            foreach (var role in remaining)
+
+            int badSeats = BadSeats(playerCount, chaos);
+            var result = new List<IRole>();
+
+            // 1. Kẻ tấn công chính. Bàn 5 người có thể là Sói, Sát nhân hoặc Phóng hỏa.
+            IRole first = playerCount == 5 || core.Count == 0
+                ? smallAttackers[RandomNumberGenerator.GetInt32(smallAttackers.Count)]
+                : core[0];
+            result.Add(first);
+            bool hasWolf = WolfRoles.Contains(first);
+
+            // 2. Bầy sói theo số người. Hỗn loạn có thể bớt một sói để nhường chỗ cho phe độc lập.
+            int wolves = Math.Min(WolfSeats(playerCount), badSeats);
+            if (chaos && wolves > 1 && RandomNumberGenerator.GetInt32(2) == 0) wolves--;
+            if (hasWolf)
             {
-                if (result.Count >= badSeats) break;
-                if (role is IRole.Arsonist or IRole.SerialKiller or IRole.Cultist)
+                var wolfPool = bad.Where(r => (WolfRoles.Contains(r) || r == IRole.SnowWolf) && r != first).ToList();
+                var plainWolf = possibleRoles.Contains(IRole.Wolf) ? IRole.Wolf : first;
+                for (int i = 1; i < wolves; i++)
                 {
-                    if (extraAttacks == 0) continue;
-                    extraAttacks--;
+                    bool special = wolfPool.Count > 0 && (chaos || RandomNumberGenerator.GetInt32(2) == 0);
+                    if (special) { result.Add(wolfPool[0]); wolfPool.RemoveAt(0); }
+                    else result.Add(plainWolf);
+                }
+            }
+
+            // 3. Phe độc lập: mỗi slot có ~2/3 khả năng xuất hiện để mỗi ván một khác.
+            int indieSlots = IndependentSlots(playerCount, chaos);
+            int killers = SoloKillers.Contains(first) ? 1 : 0;
+            int killerCap = (playerCount < 14 ? 1 : 2) + (chaos ? 1 : 0);
+            foreach (var role in bad.Where(r => Independents.Contains(r) && r != first))
+            {
+                if (indieSlots == 0 || result.Count >= badSeats) break;
+                // Ít phe hơn: Cương thi chỉ từ 10 người và không đi chung kẻ giết người độc lập.
+                if (!chaos && role == IRole.Cultist && (playerCount < 10 || killers > 0)) continue;
+                if (!chaos && SoloKillers.Contains(role) && result.Contains(IRole.Cultist)) continue;
+                indieSlots--;
+                if (!chaos && RandomNumberGenerator.GetInt32(3) == 0) continue;
+                if (SoloKillers.Contains(role))
+                {
+                    if (killers >= killerCap) continue;
+                    killers++;
                 }
                 result.Add(role);
             }
-            while (result.Count < badSeats) result.Add(pack[0]);
+
+            // 4. Vai hỗ trợ sói chỉ có khi có sói và bàn đủ lớn.
+            if (hasWolf && (chaos || playerCount >= 9))
+                foreach (var role in bad.Where(WolfHelpers.Contains))
+                {
+                    if (result.Count >= badSeats) break;
+                    if (!chaos && RandomNumberGenerator.GetInt32(2) == 0) continue;
+                    result.Add(role);
+                }
+
+            // 5. Phe Làng.
+            bool anyWolf = result.Any(WolfRoles.Contains);
+            if (!anyWolf) { good.Remove(IRole.Traitor); good.Remove(IRole.Cursed); }
+            if (!result.Contains(IRole.Cultist)) good.Remove(IRole.CultistHunter);
 
             void Reserve(params IRole[] options)
             {
@@ -82,24 +138,29 @@ namespace Shared
                 result.Add(good[index]);
                 good.RemoveAt(index);
             }
-            if (!chaos) Reserve(IRole.Seer, IRole.ApprenticeSeer, IRole.Detective);
+            if (!chaos) Reserve(InfoRoles);
             if (!chaos && playerCount >= 6)
                 Reserve(IRole.GuardianAngel, IRole.CultistHunter, IRole.Blacksmith, IRole.Sandman);
-            int villageAttackSlots = chaos ? playerCount : playerCount < 10 ? 1 : 3;
+            if (result.Contains(IRole.Cultist)) Reserve(IRole.CultistHunter);
+
+            int minVillagers = chaos || !possibleRoles.Contains(IRole.Villager) ? 0 : playerCount / 6;
+            int specialLimit = playerCount - minVillagers;
+            int shooterSlots = chaos ? playerCount : playerCount < 10 ? 1 : playerCount < 18 ? 2 : 3;
             foreach (var role in good)
             {
-                if (result.Count >= playerCount) break;
+                if (result.Count >= specialLimit) break;
+                if (role == IRole.Villager) continue;
                 if (role == IRole.Mason)
                 {
-                    if (playerCount - result.Count < 2) continue;
+                    if (playerCount < 8 || specialLimit - result.Count < 2) continue;
                     result.Add(role);
                 }
-                if (role is IRole.Gunner or IRole.Chemist or IRole.Spumpkin)
+                if (VillageShooters.Contains(role))
                 {
-                    if (villageAttackSlots == 0) continue;
-                    villageAttackSlots--;
+                    if (shooterSlots == 0) continue;
+                    shooterSlots--;
                 }
-                if (role == IRole.Beholder && !result.Any(r => r is IRole.Seer or IRole.ApprenticeSeer)) continue;
+                if ((role == IRole.Beholder || role == IRole.ApprenticeSeer) && !result.Contains(IRole.Seer)) continue;
                 result.Add(role);
             }
             var filler = possibleRoles.Contains(IRole.Villager) ? IRole.Villager :
@@ -107,12 +168,6 @@ namespace Shared
             if (result.Count < playerCount && filler == IRole.None)
                 throw new IndexOutOfRangeException("Thiếu vai Người Tốt có thể chia.");
             while (result.Count < playerCount) result.Add(filler);
-            if ((playerCount == 6 || (!chaos && playerCount == 7)) && possibleRoles.Contains(IRole.Cultist) && RandomNumberGenerator.GetInt32(4) == 0)
-            {
-                // At six seats the sole hunter must stay. Protect paired Masons and reserved roles.
-                int seat = playerCount == 7 ? 1 : result.FindLastIndex(role => !IsBad(role) && role != IRole.Mason);
-                if (seat >= 0) result[seat] = IRole.Cultist;
-            }
             return result;
         }
 

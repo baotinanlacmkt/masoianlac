@@ -220,10 +220,10 @@ namespace Werewolf_Node
                     : game.GetLocaleString("NoSeer"));
             }
             if (previousTeam.HasValue)
-                goal += "\nBạn vừa nhận vai mới. Phe hiện tại: " + (player.Team == ITeam.Wolf ? "Người Xấu." : "Người Tốt.");
+                goal += "\nBạn vừa nhận vai mới. Phe hiện tại: " + TeamName(player.Team) + ".";
             if (player.InLove) goal += "\n" + RoleGuidance.LoveObjective;
-            if (player.Team == ITeam.Wolf)
-                goal += "\nĐồng đội còn sống: " + string.Join(", ", game.Players.Where(p => !p.IsDead && p.Id != player.Id && p.Team == ITeam.Wolf).Select(p => System.Net.WebUtility.HtmlEncode(p.Name)).DefaultIfEmpty("chỉ có bạn"));
+            if (player.Team is ITeam.Wolf or ITeam.Cult)
+                goal += "\nĐồng đội còn sống: " + string.Join(", ", game.Players.Where(p => !p.IsDead && p.Id != player.Id && p.Team == player.Team).Select(p => System.Net.WebUtility.HtmlEncode(p.Name)).DefaultIfEmpty("chỉ có bạn"));
             if (!string.IsNullOrWhiteSpace(goal)) await Send(goal.Trim(), player.Id);
         }
 
@@ -649,14 +649,32 @@ namespace Werewolf_Node
 
         const int RolesPerPage = 8;
         static readonly IRole[] Roles = RoleConfigHelper.GetRoles().ToArray();
-        static readonly string[] BookGroups = { "🏮 Người Tốt", "🌑 Người Xấu" };
+        static readonly string[] BookGroups = { "🏮 Người Tốt", "🌑 Người Xấu", "🎲 Phe độc lập" };
         static readonly int[][] RoleGroups = Enumerable.Range(0, BookGroups.Length)
             .Select(group => Enumerable.Range(0, Roles.Length).Where(i => BookGroup(Roles[i]) == group)
                 .OrderBy(i => Roles[i] is IRole.Villager or IRole.Seer or IRole.GuardianAngel or IRole.Wolf ? 0 : 1)
                 .ToArray())
             .ToArray();
 
-        static int BookGroup(IRole role) => GameBalancing.IsBad(role) ? 1 : 0;
+        static int BookGroup(IRole role) => Werewolf.StartingTeam(role) switch
+        {
+            ITeam.Village => 0,
+            ITeam.Wolf => 1,
+            _ => 2
+        };
+
+        internal static string TeamName(ITeam team) => team switch
+        {
+            ITeam.Village => "Người Tốt",
+            ITeam.Wolf => "Người Xấu (Bầy Sói)",
+            ITeam.Cult => "Cương Thi",
+            ITeam.SerialKiller => "Sát nhân đơn độc",
+            ITeam.Arsonist => "Kẻ phóng hỏa",
+            ITeam.Tanner => "Thằng chán đời",
+            ITeam.Lovers => "Cặp tình nhân",
+            ITeam.Thief => "Kẻ trộm vai",
+            _ => "Trung lập"
+        };
 
         static string Card(string role,string prefix="") => Languages["Vietnamese"].Doc.Descendants("string").First(x=>(string)x.Attribute("key")==prefix+role).Element("value").Value;
         static InlineKeyboardButton BookButton(string title, int group, int page) =>
