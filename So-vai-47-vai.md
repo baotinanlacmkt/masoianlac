@@ -7,7 +7,7 @@
 
 **Ban ngày** · Nghe lời khai, đối chiếu diễn biến, rồi bỏ phiếu cho người bạn nghi nhất.
 **Cần nhớ** · Bạn không có kỹ năng đêm. Lá phiếu và lý lẽ là tất cả những gì bạn có.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Tiên tri 🔮
 
@@ -16,7 +16,7 @@
 
 **Mỗi đêm** · Chọn một người để soi; Quản trò gửi kết quả riêng.
 **Cần nhớ** · Sói đầu đàn 🐺 và Sói con 🐾 hiện thành Ma Sói 🐺. Sói ẩn mình 🌒 hiện thành Dân làng 🏡. Dân mang dấu Sói 🐺 hiện thành Ma Sói 🐺. Kẻ phản bội 🎭 có 50% hiện Ma Sói, 50% hiện Dân làng. Bạn có thể bị Sói băng ❄️ chặn lượt.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Tiên tri tập sự ✨
 
@@ -25,7 +25,7 @@
 
 **Cách chơi** · Khi không còn ai thật sự mang vai Tiên tri 🔮 còn sống, bạn nhận vai Tiên tri và mở kỹ năng soi từ lượt tiếp theo.
 **Cần nhớ** · Thầy Bói Mù 🃏 không chặn việc kế nhiệm; người đó không phải Tiên tri thật.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Thầy Bói Mù 🃏
 
@@ -34,7 +34,7 @@
 
 **Mỗi đêm** · Bạn nhận thẻ Tiên tri 🔮 và chọn một người để soi. Quẻ trả về một vai ngẫu nhiên, có thể tình cờ đúng.
 **Cần nhớ** · Khi soi Thầy cúng 🔔, bạn thấy Tiên tri. Kết quả của bạn không đáng tin; hãy đọc phản ứng của người bị soi.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Tri kỷ Tiên tri 👁️
 
@@ -43,7 +43,7 @@
 
 **Cách chơi** · Bạn được biết ai là Tiên tri 🔮 thật nếu người đó còn sống. Bạn không có lượt soi riêng.
 **Cần nhớ** · Nếu Tiên tri chết, manh mối của bạn cũng mất. Đừng để lộ người đó quá sớm.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Thám tử 🕵️
 
@@ -52,7 +52,7 @@
 
 **Ban ngày** · Chọn một người để điều tra; Quản trò trả vai của họ trong tin riêng.
 **Cần nhớ** · Mỗi lần điều tra có 40% đàn Sói biết bạn là Thám tử. Kết quả soi Thầy cúng 🔔 hiện thành Tiên tri 🔮.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Nhà tiên đoán 🌠
 
@@ -61,7 +61,7 @@
 
 **Mỗi đêm** · Chọn một người; Quản trò cho biết một vai mà người đó không mang. Vai này lấy từ những vai đang có ở người còn sống.
 **Cần nhớ** · Một vai bị loại trừ chưa đủ để kết tội. Hãy ghi lại nhiều đêm rồi đối chiếu.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Thầy đồ 📜
 
@@ -70,7 +70,7 @@
 
 **Mỗi sáng** · Bạn biết tên một vai đang vắng mặt trong làng. Mỗi vai chỉ được báo một lần.
 **Cần nhớ** · Dòng tên khuyết là manh mối, không phải bằng chứng. Hãy đối chiếu với lời nhận vai của người còn sống.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Người hộ mệnh 🛡️
 
@@ -79,7 +79,7 @@
 
 **Mỗi đêm** · Chọn một người khác để bảo vệ. Lượt bảo vệ vẫn có hiệu lực nếu bạn chết trong đêm đó.
 **Cần nhớ** · Chặn được vết cắn của Sói và Cương Thi 🧟; có thể chặn Sát nhân, lửa hoặc đóng băng tùy tình huống. Ghé bảo vệ Sói có 50% nguy cơ chết nếu không cứu được họ; ghé Sát nhân có thể chết.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Gái điếm 🌙
 
@@ -88,7 +88,7 @@
 
 **Mỗi đêm** · Chọn một người để ghé hoặc ở nhà. Nếu Sói đến nhà khi bạn vắng, chúng sẽ hụt mục tiêu.
 **Cần nhớ** · Ghé nhà Sói, Sát nhân, nạn nhân của chúng trong đêm hoặc một căn nhà đang cháy có thể khiến bạn mất mạng. Đôi khi bạn phát hiện người mình ghé là Cương Thi 🧟.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Thợ xây 🧱
 
@@ -97,7 +97,7 @@
 
 **Cách chơi** · Bạn biết các Thợ xây 🧱 khác còn sống. Nếu chỉ có một mình, bạn không có đồng đội để nhận diện.
 **Cần nhớ** · Thợ xây là Người Tốt. Đừng để lộ cả nhóm chỉ vì một người bị nghi.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Xạ thủ 🔫
 
@@ -106,7 +106,7 @@
 
 **Ban ngày** · Bạn có hai viên đạn cho cả ván. Chọn một người để bắn hoặc giữ đạn.
 **Cần nhớ** · Nổ súng làm lộ thân phận. Bắn trúng Già làng 📜 có thể khiến bạn mất kỹ năng và thành Dân làng.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Thợ săn 🏹
 
@@ -115,7 +115,7 @@
 
 **Khi chết** · Bạn có 30 giây để chọn một người còn sống và bắn, hoặc bỏ qua. Bị làng xử cũng kích hoạt lượt này.
 **Cần nhớ** · Phát bắn cuối không cứu được bạn; nó chỉ kéo theo người khác. Đừng bắn khi chưa chắc.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Trưởng làng 📣
 
@@ -124,7 +124,7 @@
 
 **Một lần mỗi ván** · Công khai thân phận. Từ lúc đó, phiếu của bạn được tính thành hai phiếu.
 **Cần nhớ** · Công khai giúp làng tin bạn, nhưng cũng đặt bia ngắm lên lưng. Mở /vai để dùng khi còn hiệu lực.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Hoàng tử 👑
 
@@ -133,7 +133,7 @@
 
 **Một lần mỗi ván** · Lần đầu bị làng bỏ phiếu xử, bạn lộ thân phận và không chết. Cuộc bỏ phiếu đó kết thúc mà bạn được tha.
 **Cần nhớ** · Chỉ một lần. Sau đó, lá phiếu của làng có thể lấy mạng bạn như bất kỳ ai.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Gã hậu đậu 🤦
 
@@ -142,7 +142,7 @@
 
 **Mỗi lần bỏ phiếu** · Bạn chọn như mọi người, nhưng có 50% phiếu bị chuyển sang một người khác.
 **Cần nhớ** · Bạn không kiểm soát được lá phiếu của mình. Đừng hứa chắc với ai.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Thợ rèn 🔨
 
@@ -151,7 +151,7 @@
 
 **Một lần mỗi ván** · Vào ban ngày, khi Quản trò mời, chọn rải bạc để chặn cuộc săn của Sói trong đêm đó.
 **Cần nhớ** · Kỹ năng chỉ dùng được một lần. Chọn đêm có người quan trọng cần sống.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Thần ru ngủ 💤
 
@@ -160,7 +160,7 @@
 
 **Một lần mỗi ván** · Vào ban ngày, khi Quản trò mời, chọn ru ngủ cả làng: đêm đó bị bỏ qua hoàn toàn, mọi kỹ năng đêm đều không chạy.
 **Cần nhớ** · Kể cả đồng minh cũng mất lượt. Đây là lá chắn, không phải đòn tấn công.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Sứ giả hòa bình 🕊️
 
@@ -169,7 +169,7 @@
 
 **Một lần mỗi ván** · Dừng việc bỏ phiếu xử người trong ngày, kể cả lượt xử thêm của Kẻ khuấy động 🥁.
 **Cần nhớ** · Mở /vai trong tin riêng để dùng khi còn hiệu lực. Nếu làng đã xử một người, kết quả đó vẫn tính.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Kẻ khuấy động 🥁
 
@@ -178,7 +178,7 @@
 
 **Một lần mỗi ván** · Vào ban ngày, khi Quản trò mời, chọn mở thêm một lượt bỏ phiếu trong cùng ngày.
 **Cần nhớ** · Hòa giải của Sứ giả hòa bình 🕊️ sẽ hủy lượt xử còn lại. Dùng khi có hai nghi phạm rõ ràng.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Già làng 📜
 
@@ -187,7 +187,7 @@
 
 **Cách chơi** · Bạn sống sót lần đầu bị Sói cắn. Lần cắn tiếp theo có thể giết bạn.
 **Cần nhớ** · Nếu Xạ thủ 🔫 hoặc Thợ săn 🏹 bắn bạn, người đó mất kỹ năng và thành Dân làng. Vết cắn chuyển hóa của Sói đầu đàn 🐺 được xử riêng.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Thần se duyên 💘
 
@@ -196,7 +196,7 @@
 
 **Đêm đầu** · Chọn hai người khác nhau để se duyên; có thể chọn chính mình. Hai người yêu được thông báo riêng.
 **Cần nhớ** · Se duyên không đổi phe. Khi một người chết, người kia chết theo. Đừng ghép hai người vừa nghi nhau là Sói.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Nhà hóa học ⚗️
 
@@ -205,7 +205,7 @@
 
 **Mỗi đêm** · Đêm đầu bạn pha hai lọ, một độc một lành. Từ đêm sau, chọn một người để mời uống: họ chọn ngẫu nhiên một lọ, bạn uống lọ còn lại.
 **Cần nhớ** · 50% mục tiêu chết, 50% chính bạn chết. Ghé Sát nhân có thể bị đâm; ghé nhà đang cháy có thể chết.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Người đào huyệt 🪦
 
@@ -214,7 +214,7 @@
 
 **Mỗi đêm** · Khi có người chết, bạn ra ngoài đào huyệt. Trong lúc đó, Sói đến nhà sẽ hụt mục tiêu; khách ghé nhà có thể rơi xuống huyệt.
 **Cần nhớ** · Càng nhiều huyệt, nguy cơ gặp Sói hoặc Sát nhân càng cao. Nếu đêm trước không có ai chết, bạn ở nhà.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Đầu bếp 🍚
 
@@ -223,7 +223,7 @@
 
 **Ban ngày** · Chọn một nhà để rắc gạo. Sau đêm, bạn biết chủ nhà có ra ngoài không và có bao nhiêu người ghé.
 **Cần nhớ** · Một dấu chân cũng có thể là đồng minh. Đừng vội kết tội chỉ vì có người ghé.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Chủ quán rượu 🍶
 
@@ -232,7 +232,7 @@
 
 **Mỗi đêm** · Quán của bạn mở. Một Dân làng 🏡 ghé đủ ba lần sẽ thành Bợm rượu 🍺 và vẫn thuộc Người Tốt.
 **Cần nhớ** · Bạn không chọn khách; Quản trò chọn ngẫu nhiên trong số Dân làng. Dùng số lượt ghé để đối chiếu lời khai.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Bợm rượu 🍺
 
@@ -241,7 +241,7 @@
 
 **Cách chơi** · Nếu Sói ăn bạn, những Sói tham gia sẽ say và mất cuộc săn kế tiếp.
 **Cần nhớ** · Bạn chết, nhưng đổi lại đàn Sói mất một đêm. Đừng chết vô ích.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Bí ngô nổ 🎃
 
@@ -250,7 +250,7 @@
 
 **Ban ngày** · Chọn một người để ôm bí ngô đến gần. Có 40% quả bí nổ: cả bạn và mục tiêu cùng chết.
 **Cần nhớ** · Đây là đòn đánh đổi mạng. Vai chỉ xuất hiện trong dịp cuối tháng 10.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Kẻ mang lời nguyền 🩸
 
@@ -259,7 +259,7 @@
 
 **Cách chơi** · Nếu bị Sói cắn, bạn hóa Ma Sói 🐺 thay vì chết và nhận thông tin về đàn.
 **Cần nhớ** · Chỉ vết cắn của Sói kích hoạt lời nguyền. Bị bắn, bị xử hoặc chết theo người yêu thì không.
-**Thắng** · Trước khi hóa Sói: còn sống khi Người Tốt thắng. Sau khi hóa: còn sống khi Người Xấu thắng.
+**Thắng** · Trước khi hóa Sói: khi Người Tốt thắng. Sau khi hóa: khi Người Xấu thắng.
 
 ## Kẻ phản bội 🎭
 
@@ -268,7 +268,7 @@
 
 **Cách chơi** · Khi không còn Ma Sói, Sói đầu đàn, Sói con hoặc Sói ẩn mình nào sống, bạn hóa thành Ma Sói 🐺 và tiếp tục cuộc săn.
 **Cần nhớ** · Trước khi chuyển, bạn thắng với Người Tốt; sau khi chuyển, thắng với Người Xấu. Đừng để lộ quá sớm.
-**Thắng** · Còn sống khi phe hiện tại của bạn thắng.
+**Thắng** · Khi phe hiện tại của bạn thắng.
 
 ## Đứa trẻ hoang 🌿
 
@@ -277,7 +277,7 @@
 
 **Đêm đầu** · Chọn một người làm hình mẫu. Khi người đó chết, bạn hóa Ma Sói 🐺 và nhận thông tin về đàn.
 **Cần nhớ** · Trước đó bạn là Người Tốt; sau đó là Người Xấu. Đừng chọn người quá dễ chết.
-**Thắng** · Còn sống khi phe hiện tại của bạn thắng.
+**Thắng** · Khi phe hiện tại của bạn thắng.
 
 ## Kẻ thế thân 🪞
 
@@ -286,7 +286,7 @@
 
 **Đêm đầu** · Chọn một hình mẫu. Khi họ chết, bạn thừa hưởng đúng vai họ đang mang lúc đó và được thông báo vai mới.
 **Cần nhớ** · Phe và mục tiêu của bạn đổi theo vai nhận được. Nếu hình mẫu chết vì bị xử, bạn nhận vai ngay sau đó.
-**Thắng** · Còn sống khi phe của vai bạn nhận được thắng.
+**Thắng** · Khi phe của vai bạn nhận được thắng.
 
 ## Kẻ trộm vai 🗝️
 
@@ -296,7 +296,7 @@
 **Chế độ thường** · Đêm đầu, chọn một người để lấy vai. Thành công: bạn nhận vai đó, người kia thành Dân làng 🏡. Nếu không chọn, Quản trò chọn ngẫu nhiên.
 **Chế độ mở rộng** · Mỗi đêm, thử lấy vai một người với 50% thành công. Người bị lấy thành Kẻ trộm mới.
 **Cần nhớ** · Không lấy được vai Sói hoặc Cương Thi 🧟. Ghé Sát nhân đơn độc 🗡️ có thể khiến bạn chết.
-**Thắng** · Còn sống khi phe của vai bạn nhận được thắng.
+**Thắng** · Khi phe của vai bạn nhận được thắng.
 
 ## Ma Sói 🐺
 
@@ -305,7 +305,7 @@
 
 **Mỗi đêm** · Chọn mục tiêu trong tin riêng. Quản trò tổng hợp lựa chọn của đàn; hòa thì bốc thăm.
 **Cần nhớ** · Ban ngày bạn vẫn thảo luận và bỏ phiếu như Người Tốt. Đừng để lộ đàn.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi Người Xấu thắng.
 
 ## Sói đầu đàn 🐺
 
@@ -314,7 +314,7 @@
 
 **Mỗi đêm** · Bạn săn cùng đàn. Khi bạn tham gia cuộc cắn, có 20% vết cắn chuyển hóa nạn nhân thành Sói thay vì giết.
 **Cần nhớ** · Chỉ áp dụng khi bạn có mặt trong cuộc săn; vai và tình huống của mục tiêu có thể ảnh hưởng kết quả.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi Người Xấu thắng.
 
 ## Sói con 🐾
 
@@ -323,7 +323,7 @@
 
 **Cách chơi** · Bạn săn cùng đàn. Khi bạn chết, đàn có thể chọn hai mục tiêu vào đêm kế tiếp.
 **Cần nhớ** · Cái chết của bạn là một đòn trả thù. Đừng để lộ mình quá sớm.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi Người Xấu thắng.
 
 ## Sói ẩn mình 🌒
 
@@ -332,7 +332,7 @@
 
 **Cách chơi** · Bạn nhận đồng đội và tham gia cuộc săn như Ma Sói 🐺. Khi Tiên tri 🔮 soi, bạn hiện thành Dân làng 🏡.
 **Cần nhớ** · Kẻ chỉ điểm 🧙 cũng không nhận ra bạn. Hãy để làng tin vào kết quả soi.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi Người Xấu thắng.
 
 ## Sói băng ❄️
 
@@ -341,7 +341,7 @@
 
 **Mỗi đêm** · Chọn một người ngoài đàn để đóng băng, chặn kỹ năng đêm của họ. Không đóng băng cùng một người trong hai đêm liên tiếp.
 **Cần nhớ** · Bạn không tham gia cuộc cắn chung. Người hộ mệnh 🛡️ có thể chặn đóng băng.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi Người Xấu thắng.
 
 ## Kẻ chỉ điểm 🧙
 
@@ -350,7 +350,7 @@
 
 **Mỗi đêm** · Chọn một người để dò. Bạn nhận ra Ma Sói, Sói đầu đàn, Sói con (hiện chung là Ma Sói 🐺), Sói băng ❄️ hoặc Tiên tri 🔮.
 **Cần nhớ** · Các vai khác trả về "không nhận ra". Bạn không có đòn giết; hãy dùng thông tin để dẫn đàn.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi Người Xấu thắng.
 
 ## Dân mang dấu Sói 🐺
 
@@ -359,7 +359,7 @@
 
 **Cách chơi** · Bạn là Người Tốt, nhưng Tiên tri 🔮 soi bạn thấy Ma Sói 🐺. Bạn không đi săn và không biết danh tính đàn Sói.
 **Cần nhớ** · Nếu bị tố, hãy đưa ra lời khai và người đối chứng. Người soi bạn có thể đang nói thật.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Cương Thi 🧟
 
@@ -377,7 +377,7 @@
 
 **Cách chơi** · Mỗi lần Sói cắn một người, bạn có 30% lao ra đỡ thay và chết.
 **Cần nhớ** · Bạn không chọn mục tiêu. Không kích hoạt khi Sói cắn chính bạn, khi đòn đã được bảo vệ, khi Sói chỉ chuyển hóa, hoặc khi Cương Thi 🧟, Sát nhân hay lửa gây hại.
-**Thắng** · Còn sống khi Người Tốt thắng.
+**Thắng** · Khi Người Tốt thắng.
 
 ## Thằng chán đời 🪢
 
@@ -415,7 +415,7 @@
 **Cách chơi** · Ai soi bạn cũng thấy Tiên tri 🔮. Từ đêm 2, bạn biết những Sói còn sống.
 **Mỗi đêm** · Chọn một Sói và một Người Tốt. Nếu bạn và cả hai người được chọn còn sống khi nghi lễ xong, họ trao đổi vai và phe.
 **Cần nhớ** · Bạn không có đòn giết. Một cú tráo đúng có thể biến Sói thành Dân và ngược lại.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi Người Xấu thắng.
 
 ## Kẻ chiêu hồn 🕯️
 
@@ -424,4 +424,4 @@
 
 **Từ đêm 3** · Mỗi đêm chọn một Người Tốt. Cuối đêm, nếu bạn và người đó còn sống và người đó vẫn thuộc Người Tốt, họ nhận ngẫu nhiên một vai Xấu đang có trong ván và chuyển sang Người Xấu.
 **Cần nhớ** · Bạn không biết trước vai họ nhận. Một người vừa bị biến đổi có thể trở thành đồng minh bất đắc dĩ.
-**Thắng** · Còn sống khi Người Xấu thắng.
+**Thắng** · Khi Người Xấu thắng.

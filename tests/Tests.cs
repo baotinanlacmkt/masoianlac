@@ -436,7 +436,8 @@ class Tests
         await Click(chat,host,start,room.Ui.BoardMessageId);
         Check(room.KillTimer,"host locks lobby immediately from group");
         await Wait(()=>room.IsRunning && !room.IsInitializing && room.GameDay==1);
-        var wolf=room.Snapshot().Single(p=>p.Team==ITeam.Wolf);
+        // Bàn 5 người: kẻ tấn công duy nhất có thể là Sói, Sát nhân hoặc Phóng hỏa (mỗi vai một phe).
+        var wolf=room.Snapshot().Single(p=>p.Team is ITeam.Wolf or ITeam.SerialKiller or ITeam.Arsonist);
         var victim=room.Snapshot().First(p=>p.PlayerRole==IRole.Villager);
         var action = wolf.PlayerRole switch { IRole.SerialKiller => QuestionType.SerialKill, IRole.Arsonist => QuestionType.Douse, _ => QuestionType.Kill };
         await Wait(()=>wolf.CurrentQuestion?.QType==action);
